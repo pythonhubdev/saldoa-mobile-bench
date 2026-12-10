@@ -9,7 +9,7 @@ The shared app specification is [SPEC.md](SPEC.md). **The Android numbers come f
 | --- | --- | --- | --- |
 | Flutter | 3.50.2 (Dart 3.14.2) | release | release |
 | DartNative | 1.12.0 (Dart 3.12.2), needs a licence key | release | release |
-| NSH ("NativeShell", longbridge/nsh) | 0.9.0, in Rust (`apps/nsh-rust`) and TypeScript (`apps/nsh`) | release, both | release, Rust only |
+| NSH ("NativeShell", longbridge/nsh) | 0.9.0, in Rust (`apps/nsh-rust`) and TypeScript (`apps/nsh`) | release, both | release, both |
 | Exact ("Expo (Exact)", expo/exact) | commit 36d9b3271a84798c05ec074a32bc71bb530e8832, no releases | release | release |
 | React Native | 0.89.0 with React Compiler | release | release |
 | React Native + Loom | 0.89.0-rc.4 (source ac77996a843570701fb76856da9382f91c78fe0c) with React Compiler | release | release |
@@ -46,6 +46,7 @@ Each Android row records the host load and the emulator's priority so a bad run 
 
 ## Data
 
+- `results/iphone/raw/nshts.jsonl` and `results/android/raw/nshts.jsonl`: NSH in TypeScript and Rust side by side. The published ranking uses TypeScript: its iPhone rows from here and its Android rows from `final1.jsonl`, with Rust left out.
 - `results/iphone/raw/final1.jsonl` and `final1-whisker.jsonl`: the iPhone run that is ranked (3 rounds). Whisker's round 0 failed and was repeated.
 - `results/android/raw/final1.jsonl`: **the Android run that is ranked** (5 rounds).
 - Everything below is from before the apps were changed to follow the frameworks' performance guides, and is superseded.
@@ -70,3 +71,5 @@ Each Android row records the host load and the emulator's priority so a bad run 
 ## Build scripts
 
 `tools/build/` holds the scripts used to build and sign every app, copied as run. Set TEAM_ID to your Apple team; `$S` is a scratch folder.
+
+NSH in TypeScript builds its trimmed release runner only with `BINDGEN_EXTRA_CLANG_ARGS_aarch64_apple_ios="-isysroot $(xcrun --sdk iphoneos --show-sdk-path)"` set; without it `nsh package` warns and silently ships the larger prebuilt one.
