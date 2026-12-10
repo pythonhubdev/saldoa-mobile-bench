@@ -47,18 +47,26 @@ class _ShellState extends State<Shell> {
     brightness: Brightness.light,
     body: SafeArea(
       bottom: false,
-      child: IndexedStack(
-        index: tab,
-        children: [const Overview(), visited ? const Activity() : const SizedBox()],
-      ),
+      child: IndexedStack(index: tab, children: [const Overview(), visited ? const Activity() : const SizedBox()]),
     ),
+    // DartNative already keeps this bar above the gesture area, so no SafeArea here. Its Border draws every side, so
+    // the top rule is a box.
     bottomNavigationBar: Container(
-      decoration: const BoxDecoration(color: raised, border: Border(top: BorderSide(color: sunken))),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 56,
-          child: Row(children: [for (final (i, l) in const ['Overview', 'Activity'].indexed) _tab(i, l)]),
+      color: raised,
+      child: SizedBox(
+        height: 57,
+        child: Column(
+          children: [
+            Container(height: 1, color: sunken),
+            SizedBox(
+              height: 56,
+              child: Row(
+                children: [
+                  for (final (i, l) in const ['Overview', 'Activity'].indexed) _tab(i, l),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     ),
@@ -110,33 +118,40 @@ class TxRow extends StatelessWidget {
   final Tx tx;
   final double inset;
   @override
-  Widget build(BuildContext context) => Container(
-    height: 64,
-    padding: EdgeInsets.symmetric(horizontal: inset),
-    decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: sunken))),
-    child: Row(
-      children: [
-        Container(
-          width: 36,
-          height: 36,
-          color: sunken,
-          alignment: Alignment.center,
-          child: Text(tx.mark, style: ts(15, weight: FontWeight.w600)),
+  Widget build(BuildContext context) => Column(
+    children: [
+      Container(
+        height: 63,
+        padding: EdgeInsets.symmetric(horizontal: inset),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              color: sunken,
+              alignment: Alignment.center,
+              child: Text(tx.mark, style: ts(15, weight: FontWeight.w600)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(tx.merchant, maxLines: 1, style: ts(15, weight: FontWeight.w500)),
+                  Text(tx.meta, maxLines: 1, style: ts(12, color: inkMuted)),
+                ],
+              ),
+            ),
+            Text(
+              tx.amount,
+              style: ts(15, color: tx.income ? emerald : ink, weight: FontWeight.w600),
+            ),
+          ],
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(tx.merchant, maxLines: 1, style: ts(15, weight: FontWeight.w500)),
-              Text(tx.meta, maxLines: 1, style: ts(12, color: inkMuted)),
-            ],
-          ),
-        ),
-        Text(tx.amount, style: ts(15, color: tx.income ? emerald : ink, weight: FontWeight.w600)),
-      ],
-    ),
+      ),
+      Container(height: 1, color: sunken),
+    ],
   );
 }
 
@@ -185,7 +200,9 @@ class _OverviewState extends State<Overview> {
             spacing: 2,
             children: [
               for (var j = 0; j < 48; j++)
-                Expanded(child: Container(height: chart(range, j), color: j == 47 ? ink : emerald)),
+                Expanded(
+                  child: Container(height: chart(range, j), color: j == 47 ? ink : emerald),
+                ),
             ],
           ),
         ),
@@ -219,13 +236,19 @@ class _OverviewState extends State<Overview> {
                 children: [
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [Text(name, style: ts(14)), Text(amount, style: ts(14))],
+                    children: [
+                      Text(name, style: ts(14)),
+                      Text(amount, style: ts(14)),
+                    ],
                   ),
                   Container(
                     height: 6,
                     color: sunken,
                     alignment: Alignment.centerLeft,
-                    child: FractionallySizedBox(widthFactor: part, child: Container(color: emerald)),
+                    child: FractionallySizedBox(
+                      widthFactor: part,
+                      child: Container(color: emerald),
+                    ),
                   ),
                 ],
               ),

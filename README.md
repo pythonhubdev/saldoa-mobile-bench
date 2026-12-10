@@ -8,7 +8,7 @@ Two Saldoa screens built the same way in eight frameworks, measured on the Andro
 | Framework | Version | Android | iOS Simulator |
 | --- | --- | --- | --- |
 | Flutter | 3.50.2 (Dart 3.14.2) | release | debug only |
-| DartNative | 1.12.0 | built; not measured, needs a licence key | not built |
+| DartNative | 1.12.0 (Dart 3.12.2) | release, needs a licence key | not built |
 | NSH ("NativeShell", longbridge/nsh) | 0.9.0 | release | release |
 | Exact ("Expo (Exact)", expo/exact) | commit 36d9b3271a84798c05ec074a32bc71bb530e8832, no releases | release | release |
 | React Native | 0.89.0 | release | release |
@@ -40,6 +40,7 @@ Each Android row records the host load and the emulator's priority so a bad run 
 ## Data
 
 - `results/android/raw/main2.jsonl`: the Android run that is ranked (5 rounds, 175 rows).
+- `results/android/raw/dartnative1.jsonl`: DartNative, run later the same evening with Flutter and NSH as controls. The ranking uses only its DartNative rows.
 - `results/android/raw/main1.jsonl`: **discarded**, kept for transparency. The display slept partway through it.
 - `results/ios/raw/main.jsonl`: the iOS run (5 rounds, 140 rows). NitroUI's session rows have `"alive": false`; ignore their `open_cpu_ms`.
 

@@ -1,14 +1,15 @@
 app          score   launch  taps  scroll  memory   bootstrap places
-flutter       1.28   2.06   1.00   1.09   1.21   #1 90%, #2 9%, #3 1%
-nitroui       1.33   1.32   1.85   1.00   1.30   #1 5%, #2 64%, #3 31%
-nsh           1.35   1.37   1.96   1.22   1.00   #1 4%, #2 27%, #3 68%
-whisker       1.90   1.00   3.89   2.78   1.20   #4 100%
-loom          2.25   1.64   4.62   1.55   2.19   #5 100%
-reactnative   2.68   1.81   5.24   2.07   2.63   #6 83%, #7 17%
-exact         2.74   2.26  12.61   1.36   1.46   #6 17%, #7 83%
+flutter       1.28   2.06   1.00   1.09   1.21   #1 87%, #2 10%, #3 3%, #4 0%
+nitroui       1.33   1.32   1.85   1.00   1.30   #1 4%, #2 40%, #3 36%, #4 20%
+nsh           1.35   1.37   1.96   1.22   1.00   #1 4%, #2 15%, #3 25%, #4 56%
+dartnative    1.35   1.29   1.59   1.15   1.41   #1 5%, #2 36%, #3 36%, #4 23%
+whisker       1.90   1.00   3.89   2.78   1.20   #5 100%
+loom          2.25   1.64   4.62   1.55   2.19   #6 100%
+reactnative   2.68   1.81   5.24   2.07   2.63   #7 83%, #8 17%
+exact         2.74   2.26  12.61   1.36   1.46   #7 17%, #8 83%
 
 leave one part out:
-  without launch  flutter > nsh > nitroui > whisker > loom > exact > reactnative
-  without taps    nsh > nitroui > flutter > whisker > exact > loom > reactnative
-  without scroll  flutter > nsh > nitroui > whisker > loom > reactnative > exact
-  without memory  flutter > nitroui > nsh > whisker > loom > reactnative > exact
+  without launch  flutter > nsh > nitroui > dartnative > whisker > loom > exact > reactnative
+  without taps    nsh > nitroui > dartnative > flutter > whisker > exact > loom > reactnative
+  without scroll  flutter > nsh > dartnative > nitroui > whisker > loom > reactnative > exact
+  without memory  flutter > dartnative > nitroui > nsh > whisker > loom > reactnative > exact
