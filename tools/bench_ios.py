@@ -10,7 +10,7 @@ import psutil
 
 ROOT = Path(__file__).resolve().parent.parent
 UDID = os.environ.get("SIM", "256B9DF6-DEF4-45FD-94C8-996800D1F84D")
-APPS = ["flutter", "nsh", "exact", "reactnative", "loom", "whisker", "nitroui"]
+APPS = ["flutter", "dartnative", "nsh", "nshrust", "exact", "reactnative", "loom", "whisker", "nitroui", "one"]
 
 
 def run(*cmd, **kw): return subprocess.run(cmd, capture_output=True, text=True, **kw).stdout

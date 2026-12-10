@@ -6,8 +6,23 @@ import 'data.dart';
 const paper = Color(0xFFF1EFE7), raised = Color(0xFFF8F7F1), sunken = Color(0xFFE6E3D9);
 const ink = Color(0xFF0E0D0B), inkMuted = Color(0xFF55524A), emerald = Color(0xFF00724F);
 
-TextStyle ts(double size, {Color color = ink, FontWeight weight = FontWeight.w400}) =>
-    TextStyle(fontSize: size, color: color, fontWeight: weight);
+// Constant, so that a rebuild allocates no styles.
+const ink14w400 = TextStyle(fontSize: 14, color: ink, fontWeight: FontWeight.w400);
+const ink15w600 = TextStyle(fontSize: 15, color: ink, fontWeight: FontWeight.w600);
+const ink15w500 = TextStyle(fontSize: 15, color: ink, fontWeight: FontWeight.w500);
+const inkMuted12w400 = TextStyle(fontSize: 12, color: inkMuted, fontWeight: FontWeight.w400);
+const emerald15w600 = TextStyle(fontSize: 15, color: emerald, fontWeight: FontWeight.w600);
+const inkMuted14w400 = TextStyle(fontSize: 14, color: inkMuted, fontWeight: FontWeight.w400);
+const ink22w600 = TextStyle(fontSize: 22, color: ink, fontWeight: FontWeight.w600);
+const inkMuted11w400 = TextStyle(fontSize: 11, color: inkMuted, fontWeight: FontWeight.w400);
+const ink40w700 = TextStyle(fontSize: 40, color: ink, fontWeight: FontWeight.w700);
+const emerald14w400 = TextStyle(fontSize: 14, color: emerald, fontWeight: FontWeight.w400);
+const inkMuted13w400 = TextStyle(fontSize: 13, color: inkMuted, fontWeight: FontWeight.w400);
+const ink20w600 = TextStyle(fontSize: 20, color: ink, fontWeight: FontWeight.w600);
+const ink16w600 = TextStyle(fontSize: 16, color: ink, fontWeight: FontWeight.w600);
+const tabOnStyle = TextStyle(fontSize: 14, color: emerald, fontWeight: FontWeight.w600);
+const tabOffStyle = TextStyle(fontSize: 14, color: inkMuted, fontWeight: FontWeight.w400);
+const segmentOnStyle = TextStyle(fontSize: 14, color: Colors.white, fontWeight: FontWeight.w400);
 
 void main() {
   DartNativePluginRegistrant.registerAll();
@@ -41,6 +56,11 @@ class _ShellState extends State<Shell> {
   int tab = 0;
   bool visited = false;
 
+  void _choose(int i) => setState(() {
+    tab = i;
+    visited = visited || i == 1;
+  });
+
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: paper,
@@ -62,7 +82,7 @@ class _ShellState extends State<Shell> {
               height: 56,
               child: Row(
                 children: [
-                  for (final (i, l) in const ['Overview', 'Activity'].indexed) _tab(i, l),
+                  for (final (i, l) in const ['Overview', 'Activity'].indexed) Expanded(child: TabButton(label: l, on: tab == i, onTap: () => _choose(i))),
                 ],
               ),
             ),
@@ -71,21 +91,18 @@ class _ShellState extends State<Shell> {
       ),
     ),
   );
+}
 
-  Widget _tab(int i, String label) => Expanded(
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => setState(() {
-        tab = i;
-        visited = visited || i == 1;
-      }),
-      child: Center(
-        child: Text(
-          label,
-          style: ts(14, color: tab == i ? emerald : inkMuted, weight: tab == i ? FontWeight.w600 : FontWeight.w400),
-        ),
-      ),
-    ),
+class TabButton extends StatelessWidget {
+  const TabButton({super.key, required this.label, required this.on, required this.onTap});
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: onTap,
+    child: Center(child: Text(label, style: on ? tabOnStyle : tabOffStyle)),
   );
 }
 
@@ -105,7 +122,7 @@ class Segments extends StatelessWidget {
               height: 36,
               color: i == selected ? emerald : sunken,
               alignment: Alignment.center,
-              child: Text(label, style: ts(14, color: i == selected ? Colors.white : ink)),
+              child: Text(label, style: i == selected ? segmentOnStyle : ink14w400),
             ),
           ),
         ),
@@ -130,7 +147,7 @@ class TxRow extends StatelessWidget {
               height: 36,
               color: sunken,
               alignment: Alignment.center,
-              child: Text(tx.mark, style: ts(15, weight: FontWeight.w600)),
+              child: Text(tx.mark, style: ink15w600),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -138,14 +155,14 @@ class TxRow extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(tx.merchant, maxLines: 1, style: ts(15, weight: FontWeight.w500)),
-                  Text(tx.meta, maxLines: 1, style: ts(12, color: inkMuted)),
+                  Text(tx.merchant, maxLines: 1, style: ink15w500),
+                  Text(tx.meta, maxLines: 1, style: inkMuted12w400),
                 ],
               ),
             ),
             Text(
               tx.amount,
-              style: ts(15, color: tx.income ? emerald : ink, weight: FontWeight.w600),
+              style: tx.income ? emerald15w600 : ink15w600,
             ),
           ],
         ),
@@ -162,8 +179,6 @@ class Overview extends StatefulWidget {
 }
 
 class _OverviewState extends State<Overview> {
-  int range = 0;
-
   @override
   void initState() {
     super.initState();
@@ -180,32 +195,19 @@ class _OverviewState extends State<Overview> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Good morning', style: ts(14, color: inkMuted)),
-            Text('Saldoa', style: ts(22, weight: FontWeight.w600)),
+            Text('Good morning', style: inkMuted14w400),
+            Text('Saldoa', style: ink22w600),
           ],
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('NET WORTH', style: ts(11, color: inkMuted)),
-            Text('₹24,86,320', style: ts(40, weight: FontWeight.w700)),
-            Text('+₹42,180 this month', style: ts(14, color: emerald)),
+            Text('NET WORTH', style: inkMuted11w400),
+            Text('₹24,86,320', style: ink40w700),
+            Text('+₹42,180 this month', style: emerald14w400),
           ],
         ),
-        Segments(labels: ranges, selected: range, onSelect: (i) => setState(() => range = i)),
-        SizedBox(
-          height: 132,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            spacing: 2,
-            children: [
-              for (var j = 0; j < 48; j++)
-                Expanded(
-                  child: Container(height: chart(range, j), color: j == 47 ? ink : emerald),
-                ),
-            ],
-          ),
-        ),
+        const RangeChart(),
         Row(
           spacing: 12,
           children: [
@@ -217,8 +219,8 @@ class _OverviewState extends State<Overview> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(label, style: ts(13, color: inkMuted)),
-                      Text(value, style: ts(20, weight: FontWeight.w600)),
+                      Text(label, style: inkMuted13w400),
+                      Text(value, style: ink20w600),
                     ],
                   ),
                 ),
@@ -229,7 +231,7 @@ class _OverviewState extends State<Overview> {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 12,
           children: [
-            Text('Where it went', style: ts(16, weight: FontWeight.w600)),
+            Text('Where it went', style: ink16w600),
             for (final (name, amount, part) in spend)
               Column(
                 spacing: 6,
@@ -237,8 +239,8 @@ class _OverviewState extends State<Overview> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(name, style: ts(14)),
-                      Text(amount, style: ts(14)),
+                      Text(name, style: ink14w400),
+                      Text(amount, style: ink14w400),
                     ],
                   ),
                   Container(
@@ -257,12 +259,44 @@ class _OverviewState extends State<Overview> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Recent', style: ts(16, weight: FontWeight.w600)),
+            Text('Recent', style: ink16w600),
             for (var i = 0; i < 6; i++) TxRow(transactions[i]),
           ],
         ),
       ],
     ),
+  );
+}
+
+/// Holds the range state, so that a tap rebuilds only the cells and the chart.
+class RangeChart extends StatefulWidget {
+  const RangeChart({super.key});
+  @override
+  State<RangeChart> createState() => _RangeChartState();
+}
+
+class _RangeChartState extends State<RangeChart> {
+  int range = 0;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    spacing: 24,
+    children: [
+      Segments(labels: ranges, selected: range, onSelect: (i) => setState(() => range = i)),
+      SizedBox(
+        height: 132,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          spacing: 2,
+          children: [
+            for (var j = 0; j < 48; j++)
+              Expanded(
+                child: Container(height: chart(range, j), color: j == 47 ? ink : emerald),
+              ),
+          ],
+        ),
+      ),
+    ],
   );
 }
 
@@ -306,8 +340,8 @@ class _ActivityState extends State<Activity> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Activity', style: ts(22, weight: FontWeight.w600)),
-            Text('${rows.length} transactions', style: ts(14, color: inkMuted)),
+            Text('Activity', style: ink22w600),
+            Text('${rows.length} transactions', style: inkMuted14w400),
             const SizedBox(height: 16),
             Segments(labels: filters, selected: filter, onSelect: _choose),
           ],

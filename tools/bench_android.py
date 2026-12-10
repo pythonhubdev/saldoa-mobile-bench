@@ -9,7 +9,7 @@ from perfetto.trace_processor import TraceProcessor
 
 ROOT = Path(__file__).resolve().parent.parent
 ADB = [os.path.expanduser("~/Library/Android/sdk/platform-tools/adb"), "-s", os.environ.get("SERIAL", "emulator-5560")]
-APPS = ["flutter", "dartnative", "nsh", "exact", "reactnative", "loom", "whisker", "nitroui"]
+APPS = ["flutter", "dartnative", "nsh", "nshrust", "exact", "reactnative", "loom", "whisker", "nitroui"]
 TRACE = "/data/misc/perfetto-traces/saldoa.pb"
 CFG = """buffers { size_kb: 65536 fill_policy: RING_BUFFER }
 data_sources { config { name: "android.surfaceflinger.frame" } }
