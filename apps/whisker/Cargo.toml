@@ -1,0 +1,37 @@
+# `saldoabench` — a Whisker app. See README.md for usage.
+#
+# Single-crate workspace: the same `Cargo.toml` carries `[package]`
+# for cargo's package resolution and `[workspace]` so `whisker run`
+# can find a workspace root. Add sibling crates by listing them in
+# `workspace.members`.
+
+[workspace]
+members = ["."]
+resolver = "2"
+
+[package]
+name = "saldoabench"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["rlib"]
+
+[[bin]]
+name = "whisker-config"
+path = "whisker.rs"
+required-features = ["whisker-config"]
+test = false
+bench = false
+
+[features]
+whisker-config = ["whisker-cng/generate"]
+
+[dependencies]
+whisker = "0.19"
+whisker-cng = { version = "0.19.4", default-features = false }
+whisker-safe-area = "0.14.9"
+
+[profile.release]
+lto = true
+codegen-units = 1

@@ -1,0 +1,30 @@
+{
+  "host": {
+    "web": {},
+    "ios": {
+      "minimumOS": "17.0",
+      "deviceFamily": [
+        "iphone"
+      ]
+    },
+    "android": {}
+  },
+  "deploy": {
+    "store": {
+      "web": "0",
+      "ios": "0"
+    }
+  },
+  "$schema": ".exact/checkout/scripts/app.schema.json",
+  "name": "Saldoa Exact",
+  "short_name": "Saldoa Exact",
+  "id": "in.saldoa.bench.exact",
+  "start_url": "/",
+  "display": "standalone",
+  "app": {
+    "id": "in.saldoa.bench.exact",
+    "name": "Saldoa Exact"
+  },
+  "orientation": "portrait",
+  "background_color": "#F1EFE7"
+}

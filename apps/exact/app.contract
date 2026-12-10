@@ -1,0 +1,123 @@
+// Saldoa benchmark: Overview and Activity (SPEC.md). app.ts supplies the 10,000 transactions.
+shape Tx
+  id: string
+  income: bool
+  review: bool
+  merchant: string
+  mark: string
+  meta: string
+  amount: string
+
+shape Ack
+  ok: bool
+
+shape Spend
+  name: string
+  amount: string
+  share: string
+
+fn ranges(): string[] = ["1M", "3M", "6M", "1Y"]
+fn filters(): string[] = ["All", "Income", "Spending", "Review"]
+fn spending(): Spend[] = [Spend(name="Food", amount="₹18,240", share="82%"), Spend(name="Groceries", amount="₹14,310", share="64%"), Spend(name="Shopping", amount="₹11,480", share="51%"), Spend(name="Bills", amount="₹8,560", share="38%"), Spend(name="Travel", amount="₹4,930", share="22%")]
+fn mod(n: number, d: number): number = n - d * floor(n / d)
+fn bar(r: number, j: number): number = 24 + mod(j * 37 + r * 53, 60) + j
+fn firstOf(f: number): string = f == 1 ? "tx-4" : f == 3 ? "tx-6" : "tx-0"
+
+component App
+  state tab = 0
+  state visited = false
+  state span = 0
+  state filter = 0
+  resource all = transactions() as shape Tx[] else empty()
+  mutation logged as shape Ack
+  derive rows = filter == 1 ? all.filter(t => t.income) : filter == 2 ? all.filter(t => not t.income) : filter == 3 ? all.filter(t => t.review) : all
+
+  task ready mount
+    after(1, homeReady)
+  task activity when visited
+    after(1, activityReady)
+
+  action homeReady
+    send logged = marker("home_ready")
+  action activityReady
+    send logged = marker("activity_ready")
+  action choose(i: number)
+    tab = i
+    if i == 1
+      visited = true
+  action setRange(i: number)
+    span = i
+  action setFilter(i: number)
+    filter = i
+    scrollIntoView(firstOf(i), block="start")
+
+  view
+    main viewport-fit="cover" width="100%" height="100%" display="flex" flex-direction="column" background-color="#F1EFE7" color="#0E0D0B" padding-top="env(safe-area-inset-top)" box-sizing="border-box"
+      column flex=1 min-height=0 display=(tab == 0 ? "flex" : "none")
+        scroll flex=1 min-height=0 overflow-x="hidden" testId="overview"
+          column padding=20 gap=24
+            column
+              text "Good morning" font-size=14 color="#55524A"
+              text "Saldoa" font-size=22 font-weight=600
+            column
+              text "NET WORTH" font-size=11 color="#55524A"
+              text "₹24,86,320" font-size=40 font-weight=700
+              text "+₹42,180 this month" font-size=14 color="#00724F"
+            row
+              for label, i in ranges() key=label
+                column press=setRange(i) testId=label flex=1 height=36 display="flex" align-items="center" justify-content="center" background-color=(span == i ? "#00724F" : "#E6E3D9")
+                  text label font-size=14 color=(span == i ? "#FFFFFF" : "#0E0D0B")
+            row height=132 align-items="flex-end" gap=2
+              for j in range(48) key=j
+                view flex=1 height=bar(span, j) background-color=(j == 47 ? "#0E0D0B" : "#00724F")
+            row gap=12
+              column flex=1 padding=16 background-color="#F8F7F1"
+                text "Income" font-size=13 color="#55524A"
+                text "₹1,84,000" font-size=20 font-weight=600
+              column flex=1 padding=16 background-color="#F8F7F1"
+                text "Spending" font-size=13 color="#55524A"
+                text "₹96,420" font-size=20 font-weight=600
+            column gap=12
+              text "Where it went" font-size=16 font-weight=600
+              for s in spending() key=s.name
+                column gap=6
+                  row justify-content="space-between"
+                    text s.name font-size=14
+                    text s.amount font-size=14
+                  view height=6 background-color="#E6E3D9"
+                    view height=6 width=s.share background-color="#00724F"
+            column
+              text "Recent" font-size=16 font-weight=600
+              for tx in all.slice(0, 6) key=tx.id
+                TxRow(tx=tx, inset=0)
+      if visited
+        column flex=1 min-height=0 display=(tab == 1 ? "flex" : "none")
+          column padding=20 flex-shrink=0
+            text "Activity" font-size=22 font-weight=600
+            text `${rows.length} transactions` font-size=14 color="#55524A"
+            view height=16
+            row
+              for label, i in filters() key=label
+                column press=setFilter(i) testId=label flex=1 height=36 display="flex" align-items="center" justify-content="center" background-color=(filter == i ? "#00724F" : "#E6E3D9")
+                  text label font-size=14 color=(filter == i ? "#FFFFFF" : "#0E0D0B")
+          list virtualized=true testId="list" flex=1 min-height=0 estimated-item-height=64
+            for tx in rows key=tx.id
+              column id=tx.id
+                TxRow(tx=tx, inset=20)
+      row flex-shrink=0 background-color="#F8F7F1" border-top-width=1 border-top-style="solid" border-top-color="#E6E3D9" padding-bottom="env(safe-area-inset-bottom)"
+        for label, i in ["Overview", "Activity"] key=label
+          column press=choose(i) testId=`tab-${label}` flex=1 height=56 display="flex" align-items="center" justify-content="center"
+            text label font-size=14 font-weight=(tab == i ? 600 : 400) color=(tab == i ? "#00724F" : "#55524A")
+
+component TxRow
+  props
+    tx: Tx
+    inset: number
+  view
+    row height=64 flex-shrink=0 box-sizing="border-box" align-items="center" padding-left=inset padding-right=inset border-bottom-width=1 border-bottom-style="solid" border-bottom-color="#E6E3D9"
+      column width=36 height=36 flex-shrink=0 margin-right=12 align-items="center" justify-content="center" background-color="#E6E3D9"
+        text tx.mark font-size=15 font-weight=600 color="#0E0D0B"
+      column flex=1 min-width=0
+        text tx.merchant font-size=15 font-weight=500 color="#0E0D0B" white-space="nowrap" overflow="hidden"
+        text tx.meta font-size=12 color="#55524A" white-space="nowrap" overflow="hidden"
+      text tx.amount font-size=15 font-weight=600 color=(tx.income ? "#00724F" : "#0E0D0B")
