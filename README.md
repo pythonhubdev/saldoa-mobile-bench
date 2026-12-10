@@ -66,3 +66,7 @@ Each Android row records the host load and the emulator's priority so a bad run 
 - Exact draws for about 400 ms after each press by design (`ExactView.kt`, `HOLD_MS`), which raises its CPU per tap.
 
 `tools/ios-runner` is adapted from [whiskerrs/benchmarks](https://github.com/whiskerrs/benchmarks) (MIT, copyright 2026 itome).
+
+## Build scripts
+
+`tools/build/` holds the scripts used to build and sign every app, copied as run. Set TEAM_ID to your Apple team; `$S` is a scratch folder.
