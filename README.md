@@ -14,12 +14,14 @@ Two Saldoa screens built the same way in eight frameworks, measured on the Andro
 | React Native | 0.89.0 | release | release |
 | React Native + Loom | 0.89.0-rc.4 (source ac77996a843570701fb76856da9382f91c78fe0c) | release | release |
 | Whisker | 0.19.4 (whisker-safe-area 0.14.9) | release | release |
-| NitroUI | 0.5.0 | release | release; crashes when its list opens |
+| NitroUI | 0.5.0 | release | release; its list cannot open on this simulator (see below) |
 
 Host: Apple M3 Max, 48 GB, macOS 27.3 (26C60), Xcode 27.2 (27B52).
 Android: emulator 37.2.12.0, Android 16 (BE2A.250530.026.D1, arm64, Google Play image), Pixel 9 profile, 4 cores, 4096 MB, host GPU, 1080x2424 at 420 dpi, 60 Hz.
 iOS: iPhone 17 Pro simulator, iOS 26.0 beta (23A5260l).
 Whisker's Android id is `com.saldoa.bench.whisker`, because its Kotlin package cannot start with the keyword `in`.
+
+**NitroUI on this simulator:** the crash is not NitroUI's. iOS 26.0 beta (23A5260l) misreads `String.utf8Span` in binaries built with Xcode 27.2; a short Swift program without NitroUI crashes or returns wrong values the same way. Use a release iOS runtime.
 
 ## Run it
 
