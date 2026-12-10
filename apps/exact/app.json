@@ -26,5 +26,13 @@
     "name": "Saldoa Exact"
   },
   "orientation": "portrait",
-  "background_color": "#F1EFE7"
+  "background_color": "#F1EFE7",
+  "icons": [
+    {
+      "src": "assets/icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }

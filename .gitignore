@@ -19,3 +19,4 @@ local.properties
 .DS_Store
 *.log
 *.apk
+results/iphone/shots/
