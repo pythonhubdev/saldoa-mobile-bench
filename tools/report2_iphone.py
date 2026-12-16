@@ -50,17 +50,33 @@ def summarise(paths):
     return out
 
 
+def add_frames(s, path):
+    """Instruments frame pass (bench2_iphone_trace.py): hitches and hitch time per second, by phase, summed over rounds."""
+    acc = defaultdict(lambda: defaultdict(float))
+    for line in open(path):
+        r = json.loads(line)
+        if r["exit"] != 0 or r["app"] not in s: continue
+        for ph in ("eye", "chips", "fling"):
+            v = r["phases"][ph]
+            acc[r["app"]][ph + "_s"] += v["seconds"]; acc[r["app"]][ph + "_hms"] += v["hitch_ms"]; acc[r["app"]][ph + "_n"] += v["hitches"]
+    for a, v in acc.items():
+        for ph, key in (("eye", "eye"), ("chips", "chip"), ("fling", "fling")):
+            s[a][key + "_hitch"] = v[ph + "_hms"] / v[ph + "_s"]  # ms of hitch per second, as Apple reports it
+            s[a][key + "_hitches"] = v[ph + "_n"]
+
+
 def order(s): return sorted(s, key=lambda a: s[a]["chip_cpu"])
 
 
 def table(s):
     head = ["App", "Welcome: cold launch (ms)", "Home: CPU per eye tap (ms)", "Activity: CPU per chip tap (ms)",
-            "Activity: CPU per fling (ms)", "Memory on Home / after Activity flings (MB)", "Peak memory (MB)", "Rounds"]
+            "Activity: CPU per fling (ms)", "Activity: chip hitch time (ms/s)", "Activity: fling hitch time (ms/s)",
+            "Memory on Home / after Activity flings (MB)", "Peak memory (MB)", "Rounds"]
     rows = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for a in order(s):
         v = s[a]
         rows.append(f"| {label(a)} | {v['launch_ms']:.0f} | {v['eye_cpu']:.1f} | {v['chip_cpu']:.1f} | "
-                    f"{v['fling_cpu']:.0f} | {v['home_mb']:.0f} / {v['activity_mb']:.0f} | {v['peak_mb']:.0f} | {v['rounds']} |")
+                    f"{v['fling_cpu']:.0f} | {v['chip_hitch']:.1f} | {v['fling_hitch']:.1f} | {v['home_mb']:.0f} / {v['activity_mb']:.0f} | {v['peak_mb']:.0f} | {v['rounds']} |")
     return "\n".join(rows)
 
 
@@ -71,12 +87,14 @@ def chart(s, title, path, footnote):
         ("Home: CPU per eye tap (ms)", ["eye_cpu"], "App CPU time per hide/show tap. Work, not latency."),
         ("Activity: CPU per filter chip tap (ms)", ["chip_cpu"], "Each tap rebuilds the 10,000-row list."),
         ("Activity: CPU per fling (ms)", ["fling_cpu"], "App CPU time per fling."),
+        ("Activity: chip hitch time (ms per s)", ["chip_hitch"], "Instruments: time frames ran late while tapping chips."),
+        ("Activity: fling hitch time (ms per s)", ["fling_hitch"], "Instruments: time frames ran late while flinging."),
         ("Memory (MB, physical)", ["home_mb", "activity_mb"], "On Home, and on Activity after the flings."),
         ("Peak memory (MB)", ["peak_mb"], "Highest physical footprint in any test."),
     ]
     plt.rcParams.update({"font.family": "Helvetica", "font.size": 10, "axes.edgecolor": GRID, "text.color": INK,
                          "axes.labelcolor": MUTED, "xtick.color": MUTED, "ytick.color": INK})
-    fig, axes = plt.subplots(2, 3, figsize=(20, 11), dpi=180)
+    fig, axes = plt.subplots(2, 4, figsize=(26, 11), dpi=180)
     legends = {"eye_hitch": "Home eye taps", "chip_hitch": "Activity chips", "fling_hitch": "Activity flings",
                "home_mb": "On Home", "activity_mb": "After Activity flings"}
     colors = [BAR, MARK, "#0B3A75"]
@@ -98,7 +116,7 @@ def chart(s, title, path, footnote):
         ax.set_xlim(0, (top or 1) * 1.25)
     fig.suptitle(title, x=0.01, ha="left", fontsize=15, fontweight="bold")
     fig.text(0.01, 0.925, "Lower is better everywhere. Each panel names the screen it was measured on. Release builds, except where marked. "
-             "Apps ordered by CPU per filter chip tap.\nCPU is work, not latency: XCTest gives no tap-to-frame times on a phone, and its hitch metric read 0 for every app here, so frame data will come from a separate Instruments pass."
+             "Apps ordered by CPU per filter chip tap.\nCPU is work, not latency: XCTest gives no tap-to-frame times on a phone. XCTest's hitch metric read 0 for every app, so hitch time comes from one Instruments Animation Hitches pass per app."
              + ("\n" + footnote if footnote else ""), fontsize=9.5, color=MUTED)
     fig.tight_layout(rect=(0, 0, 1, 0.9), h_pad=4, w_pad=3)
     fig.savefig(path, facecolor="white")
@@ -106,9 +124,11 @@ def chart(s, title, path, footnote):
 
 def main():
     a = argparse.ArgumentParser(); a.add_argument("paths", nargs="+"); a.add_argument("--title", default="iPhone")
-    a.add_argument("--note", default=""); a.add_argument("--out", required=True); a.add_argument("--exclude", default=""); a = a.parse_args()
+    a.add_argument("--note", default=""); a.add_argument("--out", required=True); a.add_argument("--exclude", default="")
+    a.add_argument("--frames", required=True, help="bench2_iphone_trace.py output"); a = a.parse_args()
     s = summarise(a.paths)
     for x in filter(None, a.exclude.split(",")): s.pop(x, None)
+    add_frames(s, a.frames)
     Path(a.out + ".md").write_text(f"# {a.title}\n\n" + table(s) + "\n")
     Path(a.out + ".json").write_text(json.dumps(s, indent=1))
     chart(s, a.title, a.out + ".png", a.note)

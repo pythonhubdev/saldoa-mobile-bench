@@ -4,13 +4,13 @@
 
 Three screens from the Saldoa redesign (Doop canvas), built the same way in nine frameworks: [SPEC2.md](SPEC2.md).
 What is measured and why, what is fair and what is not, and every deviation per app: [METHODOLOGY.md](METHODOLOGY.md).
-The Mi 11X Pro run is the first real device; the emulator and Simulator charts are for ordering only. An iPhone run is next.
+The Mi 11X Pro and iPhone 15 Pro Max runs are the real devices; the emulator and Simulator charts are for ordering only.
 
 | Chart | Data |
 | --- | --- |
 | Android emulator, 10 frameworks × 6 rounds: [results/android2/emulator-run3.png](results/android2/emulator-run3.png), [table](results/android2/emulator-run3.md) | `results/android2/raw/emu3.jsonl`, `emu3-dartnative.jsonl` |
 | **Real phone:** Mi 11X Pro (Snapdragon 870, Android 14, 120 Hz), 9 frameworks × 6 rounds: [results/android2/mi11xpro-run1.png](results/android2/mi11xpro-run1.png), [table](results/android2/mi11xpro-run1.md) | `results/android2/raw/mi11xpro1.jsonl` |
-| **Real iPhone:** iPhone 15 Pro Max (iOS 27.3), 8 frameworks × 3 rounds × 5 iterations (launch, CPU, memory; frames to come): [results/ios2/iphone-run1.png](results/ios2/iphone-run1.png), [table](results/ios2/iphone-run1.md) | `results/ios2/raw/iphone1.jsonl`, `iphone1-whisker.jsonl` |
+| **Real iPhone:** iPhone 15 Pro Max (iOS 27.3), 9 frameworks × 3 rounds × 5 iterations (launch, CPU, memory), plus one Instruments Animation Hitches pass per app (hitch time): [results/ios2/iphone-run1.png](results/ios2/iphone-run1.png), [table](results/ios2/iphone-run1.md); overall score: `tools/rank2_iphone.py results/ios2/iphone-run1.json` | `results/ios2/raw/iphone1.jsonl`, `iphone1-whisker.jsonl`, `iphone1-dartnative.jsonl` (rerun once its local-network prompt was handled; the blocked first run is in `iphone1-dartnative-blocked.jsonl`), `iphone1-frames.jsonl` |
 | iOS Simulator, 8 frameworks × 5 rounds: [results/ios2/simulator-run1.png](results/ios2/simulator-run1.png), [table](results/ios2/simulator-run1.md) | `results/ios2/raw/sim1.jsonl` |
 
 `emu1.jsonl` (5 apps) and `emu2.jsonl` (6 apps) are earlier emulator runs from the same night, before every port was done.
