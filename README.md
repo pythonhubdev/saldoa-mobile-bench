@@ -10,6 +10,7 @@ The Mi 11X Pro run is the first real device; the emulator and Simulator charts a
 | --- | --- |
 | Android emulator, 10 frameworks × 6 rounds: [results/android2/emulator-run3.png](results/android2/emulator-run3.png), [table](results/android2/emulator-run3.md) | `results/android2/raw/emu3.jsonl`, `emu3-dartnative.jsonl` |
 | **Real phone:** Mi 11X Pro (Snapdragon 870, Android 14, 120 Hz), 9 frameworks × 6 rounds: [results/android2/mi11xpro-run1.png](results/android2/mi11xpro-run1.png), [table](results/android2/mi11xpro-run1.md) | `results/android2/raw/mi11xpro1.jsonl` |
+| **Real iPhone:** iPhone 15 Pro Max (iOS 27.3), 8 frameworks × 3 rounds × 5 iterations (launch, CPU, memory; frames to come): [results/ios2/iphone-run1.png](results/ios2/iphone-run1.png), [table](results/ios2/iphone-run1.md) | `results/ios2/raw/iphone1.jsonl`, `iphone1-whisker.jsonl` |
 | iOS Simulator, 8 frameworks × 5 rounds: [results/ios2/simulator-run1.png](results/ios2/simulator-run1.png), [table](results/ios2/simulator-run1.md) | `results/ios2/raw/sim1.jsonl` |
 
 `emu1.jsonl` (5 apps) and `emu2.jsonl` (6 apps) are earlier emulator runs from the same night, before every port was done.

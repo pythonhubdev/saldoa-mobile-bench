@@ -147,3 +147,135 @@ final class DeviceTests: XCTestCase {
         add(shot)  // to check by eye that the touches landed
     }
 }
+
+/// The v2 journey (SPEC2: Welcome, Home, Activity) on a real iPhone, measured only through XCTest's own metrics,
+/// since the host cannot read the app's process or frames there. Results are read from the .xcresult bundle by
+/// bench2_iphone.py. Touches go through SpringBoard's coordinate space, in points, from the host (POINTS env).
+final class Device2Tests: XCTestCase {
+    private let env = ProcessInfo.processInfo.environment
+    private var app: XCUIApplication { XCUIApplication(bundleIdentifier: env["BUNDLE_ID"]!) }
+    private var iterations: XCTMeasureOptions {
+        let options = XCTMeasureOptions()
+        options.iterationCount = Int(env["ITERATIONS"] ?? "5")!
+        return options
+    }
+
+    override func setUp() { continueAfterFailure = false }
+
+    private func point(_ key: String) -> (CGFloat, CGFloat) {
+        let v = env[key]!.split(separator: ",").map { CGFloat(Double($0)!) }
+        return (v[0], v[1])
+    }
+
+    private func shot() {
+        let s = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        s.lifetime = .keepAlways
+        add(s)  // to check by eye that the touches landed
+    }
+
+    /// Fresh launch, then Log in (and the Activity tab if asked). Returns the app and a point-to-coordinate function.
+    private func opened(activity: Bool) -> (XCUIApplication, CGSize, ((CGFloat, CGFloat)) -> XCUICoordinate) {
+        let app = app
+        app.terminate()
+        app.launch()
+        let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let size = screen.frame.size, origin = screen.coordinate(withNormalizedOffset: .zero)
+        let at: ((CGFloat, CGFloat)) -> XCUICoordinate = { origin.withOffset(CGVector(dx: $0.0, dy: $0.1)) }
+        sleep(2)
+        // A profile build (DartNative) asks for local-network access on launch; the alert would swallow the taps.
+        let alert = screen.alerts.firstMatch
+        if alert.waitForExistence(timeout: 2), alert.buttons["Allow"].exists { alert.buttons["Allow"].tap(); sleep(1) }
+        at(point("LOGIN")).tap()
+        sleep(2)
+        if activity { at(point("TAB")).tap(); sleep(2) }
+        return (app, size, at)
+    }
+
+    /// Welcome: process start to first frame. XCTest runs one extra launch first and discards it.
+    func testLaunch() {
+        let app = app
+        measure(metrics: [XCTApplicationLaunchMetric()], options: iterations) { app.launch() }
+        app.terminate()
+    }
+
+    /// Home: eight eye taps (hide and show every amount) per iteration.
+    func testHome() {
+        let (app, _, at) = opened(activity: false)
+        measure(metrics: [XCTHitchMetric(application: app), XCTCPUMetric(application: app), XCTMemoryMetric(application: app)], options: iterations) {
+            for _ in 0..<8 { at(point("EYE")).tap(); usleep(300_000) }
+        }
+        XCTAssertEqual(app.state, .runningForeground)
+        shot()
+    }
+
+    /// Activity: eight filter-chip taps (each rebuilds the 10,000-row list) per iteration.
+    func testChips() {
+        let (app, _, at) = opened(activity: true)
+        let chipY = CGFloat(Double(env["CHIP_Y"]!)!)
+        let chipX = env["CHIP_X"]!.split(separator: ",").map { CGFloat(Double($0)!) }
+        measure(metrics: [XCTHitchMetric(application: app), XCTCPUMetric(application: app), XCTMemoryMetric(application: app)], options: iterations) {
+            for i in [1, 2, 3, 0, 1, 2, 3, 0] { at((chipX[i], chipY)).tap(); usleep(300_000) }
+        }
+        XCTAssertEqual(app.state, .runningForeground)
+        shot()
+    }
+
+    /// Activity: four flings down the list per iteration.
+    func testFling() {
+        let (app, size, at) = opened(activity: true)
+        measure(metrics: [XCTHitchMetric(application: app), XCTCPUMetric(application: app), XCTMemoryMetric(application: app)], options: iterations) {
+            for _ in 0..<4 {
+                at((size.width / 2, size.height * 0.75)).press(forDuration: 0.02, thenDragTo: at((size.width / 2, size.height * 0.35)),
+                                                              withVelocity: 3000, thenHoldForDuration: 0)
+            }
+            sleep(1)
+        }
+        XCTAssertEqual(app.state, .runningForeground)
+        shot()
+    }
+}
+
+/// The same v2 journey with no XCTest metrics, for a frame trace recorded from the host with Instruments
+/// (xctrace, Animation Hitches): XCTHitchMetric reports zero for every app on the iPhone, so frames come from there.
+/// Phase times go to the test log as "PHASE name start end" (Unix seconds) for the host to cut the trace.
+final class Trace2Tests: XCTestCase {
+    private let env = ProcessInfo.processInfo.environment
+
+    private func point(_ key: String) -> (CGFloat, CGFloat) {
+        let v = env[key]!.split(separator: ",").map { CGFloat(Double($0)!) }
+        return (v[0], v[1])
+    }
+
+    private func phase(_ name: String, _ body: () -> Void) {
+        let start = Date().timeIntervalSince1970
+        body()
+        print("PHASE \(name) \(start) \(Date().timeIntervalSince1970)")
+    }
+
+    func testJourney() {
+        let app = XCUIApplication(bundleIdentifier: env["BUNDLE_ID"]!)
+        app.terminate()
+        app.launch()
+        let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let size = screen.frame.size, origin = screen.coordinate(withNormalizedOffset: .zero)
+        let at: ((CGFloat, CGFloat)) -> XCUICoordinate = { origin.withOffset(CGVector(dx: $0.0, dy: $0.1)) }
+        let chipY = CGFloat(Double(env["CHIP_Y"]!)!)
+        let chipX = env["CHIP_X"]!.split(separator: ",").map { CGFloat(Double($0)!) }
+        sleep(3)
+        // A profile build (DartNative) asks for local-network access on launch; the alert would swallow the taps.
+        let alert = screen.alerts.firstMatch
+        if alert.waitForExistence(timeout: 2), alert.buttons["Allow"].exists { alert.buttons["Allow"].tap(); sleep(1) }
+        phase("login") { at(point("LOGIN")).tap(); sleep(2) }
+        phase("eye") { for _ in 0..<16 { at(point("EYE")).tap(); usleep(500_000) } }
+        phase("tab") { at(point("TAB")).tap(); sleep(2) }
+        phase("chips") { for i in [1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0] { at((chipX[i], chipY)).tap(); usleep(700_000) } }
+        phase("fling") {
+            for _ in 0..<12 {
+                at((size.width / 2, size.height * 0.75)).press(forDuration: 0.02, thenDragTo: at((size.width / 2, size.height * 0.35)),
+                                                              withVelocity: 3000, thenHoldForDuration: 0)
+                sleep(2)
+            }
+        }
+        XCTAssertEqual(app.state, .runningForeground)
+    }
+}

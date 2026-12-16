@@ -115,3 +115,12 @@ Known unfairness that remains:
   the display presenting it (GPU and compositor).
 - **Host load.** The harness waits when the Mac's 1-minute load is above 12, and logs the load with each row.
   Nothing else was built or run while it measured.
+
+- **The iPhone run (v2) uses XCTest's own metrics** (`tools/bench2_iphone.py`, `Device2Tests`): launch, and app CPU
+  and physical memory around 8 eye taps on Home, 8 filter-chip taps on Activity and 4 flings on Activity, 5 iterations
+  each. XCTHitchMetric reported 0 for every app (as it did in v1), so it is not shown; frames will come from an
+  Instruments (Animation Hitches) pass, `tools/bench2_iphone_trace.py`. A free developer account keeps three apps on
+  the phone and ten app ids a week, so each app is installed, measured and removed, and NSH (TS) and One were signed
+  with Exact's unused id. DartNative's profile build asks for local-network access on launch; in the first run that
+  prompt swallowed the taps, so its rows are excluded and the tests now accept it. Screenshots stay out of git: they
+  can catch notifications.
