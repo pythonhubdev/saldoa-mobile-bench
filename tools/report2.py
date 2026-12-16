@@ -15,6 +15,11 @@ import matplotlib.pyplot as plt
 
 NAMES = {"flutter": "Flutter", "reactnative": "React Native", "loom": "RN + Loom", "nitroui": "NitroUI", "one": "One",
          "dartnative": "DartNative", "nsh": "NSH (TS)", "nshrust": "NSH (Rust)", "whisker": "Whisker", "exact": "Exact"}
+# Apps measured from a profile build, not release: DartNative's free licence tier refuses a release build at launch.
+PROFILE = {"dartnative"}
+
+
+def label(a): return NAMES.get(a, a) + (" (profile)" if a in PROFILE else "")
 
 
 def pct(xs, p):
@@ -75,7 +80,7 @@ def table(s):
     for a in order:
         x = s[a]
         lines.append(
-            f"| {NAMES.get(a, a)} | {x['launch_p50']:.0f} ms | {x['login_p50']:.0f} ms "
+            f"| {label(a)} | {x['launch_p50']:.0f} ms | {x['login_p50']:.0f} ms "
             f"| {x['eye_p50']:.1f} / {x['eye_p95']:.1f} / {x['eye_p99']:.1f} | {x['tab_p50']:.0f} ms "
             f"| {x['chip_p50']:.1f} / {x['chip_p95']:.1f} / {x['chip_p99']:.1f} "
             f"| {x['fling_p50']:.1f} / {x['fling_p95']:.1f} / {x['fling_p99']:.1f} | {x['fling_missed_pct']:.1f}% ({x['fling_dropped_per']:.1f} per fling) "
@@ -88,7 +93,7 @@ INK, MUTED, GRID, BAR, MARK = "#1f1f1f", "#6b6b6b", "#e6e6e6", "#84b9f3", "#1757
 
 def chart(s, title, path):
     order = sorted(s, key=lambda a: s[a]["tap_p95"])
-    labels = [NAMES.get(a, a) for a in order]
+    labels = [label(a) for a in order]
     panels = [
         ("Welcome: cold launch (ms)", "launch_p50", "Launch intent to Welcome's first frame. Median."),
         ("Screen changes (ms)", "screens", "Welcome to Home (Log in), Home to Activity (tab). Median."),
@@ -129,7 +134,7 @@ def chart(s, title, path):
             for yy, v in zip(y, vals): ax.text(v, yy, f" {v:.1f}" if v < 10 else f" {v:.0f}", va="center", fontsize=8.5, color=INK)
             ax.set_xlim(0, max(max(vals) * 1.2, 1))
     fig.suptitle(title, x=0.01, ha="left", fontsize=15, fontweight="bold")
-    fig.text(0.01, 0.925, "Lower is better everywhere. Apps ordered by P95 tap latency (both screens pooled). Each panel names the screen it was measured on. Release builds. See METHODOLOGY.md for what these numbers can and cannot say.",
+    fig.text(0.01, 0.925, "Lower is better everywhere. Apps ordered by P95 tap latency (both screens pooled). Each panel names the screen it was measured on. Release builds, except where marked. See METHODOLOGY.md for what these numbers can and cannot say.",
              fontsize=9.5, color=MUTED)
     fig.tight_layout(rect=(0, 0, 1, 0.91), h_pad=4, w_pad=3)
     fig.savefig(path, facecolor="white")

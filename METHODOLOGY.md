@@ -65,6 +65,11 @@ Known unfairness that remains:
   Its markers go through a 10-line native module (`apps/exact/modules/benchlog`), because `console.log` in the
   data module does not reach logcat. Its list also adds a 16 dp side inset of its own, and its search field keeps
   Android's default grey background.
+- **DartNative on the emulator is a profile build.** The release build opens to "App Temporarily Unavailable": its
+  launch check refuses it on the key's free tier. Profile is AOT-compiled like release but starts the Dart VM
+  service and keeps timeline hooks, so its cold launch (262 ms) overstates release; its taps and frames should be
+  close. On the Simulator DartNative can only build debug, which stops drawing after the first frame, so it is
+  not reported there.
 - **Loom runs React Native 0.89.0**, because its latest code supports only that; plain React Native runs 0.89.1.
 - **NitroUI runs React 19.3.0**: its runtime pins that version, and 19.3.1 crashed at start with two copies of React.
 

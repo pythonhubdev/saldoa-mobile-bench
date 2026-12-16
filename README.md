@@ -8,7 +8,7 @@ What is measured and why, what is fair and what is not, and every deviation per 
 
 | Chart | Data |
 | --- | --- |
-| Android emulator, 9 frameworks × 6 rounds: [results/android2/emulator-run3.png](results/android2/emulator-run3.png), [table](results/android2/emulator-run3.md) | `results/android2/raw/emu3.jsonl` |
+| Android emulator, 10 frameworks × 6 rounds: [results/android2/emulator-run3.png](results/android2/emulator-run3.png), [table](results/android2/emulator-run3.md) | `results/android2/raw/emu3.jsonl`, `emu3-dartnative.jsonl` |
 | iOS Simulator, 8 frameworks × 5 rounds: [results/ios2/simulator-run1.png](results/ios2/simulator-run1.png), [table](results/ios2/simulator-run1.md) | `results/ios2/raw/sim1.jsonl` |
 
 `emu1.jsonl` (5 apps) and `emu2.jsonl` (6 apps) are earlier emulator runs from the same night, before every port was done.
@@ -25,7 +25,7 @@ What is measured and why, what is fair and what is not, and every deviation per 
 | NSH (TypeScript and Rust) | 0.9.0 (24aaed6) | release | release |
 | Whisker | 0.19.4 | release | release |
 | Exact (expo/exact) | b38e53892cf14b96d68e3045fa868f5c01bb240a, CLI 0.1.0 | app-drop (not debuggable) | not built: see below |
-| DartNative | 1.14.0 | not run: needs a licence key (`dn config --license-key`) | not run |
+| DartNative | 1.14.0 (framework edition 06d086d5a8ade21f) | profile: the free licence tier refuses a release build at launch | not reported: debug only, and it stops drawing after the first frame |
 
 Host: Apple M3 Max, 48 GB, macOS 27.3 (26C60), Xcode 27.3 (27C47).
 Android: emulator 37.2.12.0, AVD `SaldoaBench` (Android 16, arm64, Pixel 9 profile, 1080x2424, 60 Hz), headless, host GPU.
@@ -48,6 +48,9 @@ Build: `tools/build/ios_sim_v2.sh` (iOS Simulator); Android release builds are e
       -destination id=SIM_UDID -derivedDataPath tools/ios-runner/build IPHONEOS_DEPLOYMENT_TARGET=27.0
     SIM=SIM_UDID caffeinate -ims python tools/bench2_ios.py --rounds 5 --launches 4 --out NAME
     python tools/report2_ios.py results/ios2/raw/NAME.jsonl --title "..." --out results/ios2/NAME
+
+DartNative reads its licence key from `dn config`; if your shell sets `XDG_CONFIG_HOME`, set it the same way when
+building, or the build carries no key.
 
 Nothing else should build or run while a benchmark measures; each row records the host's load.
 

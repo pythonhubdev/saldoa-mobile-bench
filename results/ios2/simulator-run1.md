@@ -14,6 +14,9 @@
 Notes:
 - Flutter is a debug (JIT) build: Flutter cannot build release or profile for the Simulator. Its row is not comparable.
 - Exact is missing: its CLI could not build this app for the Simulator (see README).
+- DartNative is missing: it can only build debug for the Simulator, and that build stops drawing after its first frame
+  (taps reach the app, which logs the Home marker, but the screen stays on Welcome). Its 5 rounds are kept in
+  `raw/excluded/sim1-dartnative.jsonl` and not reported.
 - One's launch is timed from its stdout (the only place its release build writes markers on iOS), not the unified
   log. Spot check: about 1,000 ms from the launch command to the marker line, consistent with the 918 ms median;
   but it takes a different path from every other app, so confirm it on the iPhone before relying on it.

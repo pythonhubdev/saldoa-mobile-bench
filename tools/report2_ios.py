@@ -90,7 +90,7 @@ def chart(s, title, path):
         ax.set_xlim(0, max(s[a][k] for a in order for k in keys) * 1.2)
     fig.suptitle(title, x=0.01, ha="left", fontsize=15, fontweight="bold")
     fig.text(0.01, 0.925, "Lower is better. The Simulator is a Mac process: no frame metrics, and only the order of apps means anything. "
-             "Flutter can only run a debug (JIT) build here, so its row is not comparable. Exact could not be built for the Simulator.",
+             "Flutter can only run a debug (JIT) build here, so its row is not comparable. Exact could not be built for the Simulator; DartNative's debug build stops drawing after its first frame there.",
              fontsize=9.5, color=MUTED)
     fig.tight_layout(rect=(0, 0, 1, 0.91), h_pad=4, w_pad=3)
     fig.savefig(path, facecolor="white")

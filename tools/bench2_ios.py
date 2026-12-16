@@ -23,7 +23,7 @@ BUNDLES = {}
 # One writes console output to stdout, not the unified log, in a release build: its markers are read from the
 # launch's console (`simctl launch --console-pty`), timed when the host receives each line.
 STDOUT_MARKERS = {"one"}
-DEBUG_ONLY = {"flutter"}
+DEBUG_ONLY = {"flutter", "dartnative"}  # neither can build release for the Simulator
 
 
 def run(*cmd, **kw): return subprocess.run(cmd, capture_output=True, text=True, **kw).stdout
