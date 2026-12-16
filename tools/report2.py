@@ -22,6 +22,9 @@ PROFILE = {"dartnative"}
 def label(a): return NAMES.get(a, a) + (" (profile)" if a in PROFILE else "")
 
 
+HZ = 60  # the display rate the run was measured at (--hz)
+
+
 def pct(xs, p):
     if not xs: return float("nan")
     s = sorted(xs); return s[min(len(s) - 1, max(0, round(p / 100 * len(s) + .5) - 1))]
@@ -91,7 +94,7 @@ def table(s):
 INK, MUTED, GRID, BAR, MARK = "#1f1f1f", "#6b6b6b", "#e6e6e6", "#84b9f3", "#1757ac"
 
 
-def chart(s, title, path):
+def chart(s, title, path, footnote=""):
     order = sorted(s, key=lambda a: s[a]["tap_p95"])
     labels = [label(a) for a in order]
     panels = [
@@ -99,7 +102,7 @@ def chart(s, title, path):
         ("Screen changes (ms)", "screens", "Welcome to Home (Log in), Home to Activity (tab). Median."),
         ("Home: eye tap to update (ms)", "eye", "Hide/show amounts. P50 bar, P95 and P99 ticks."),
         ("Activity: filter chip to update (ms)", "chip", "Rebuilds the 10,000-row list. P50, P95, P99."),
-        ("Activity: fling frame interval (ms)", "fling", "16.7 ms is every frame on time at 60 Hz."),
+        ("Activity: fling frame interval (ms)", "fling", f"{1000 / HZ:.1f} ms is every frame on time at {HZ:g} Hz."),
         ("Activity: fling frames missed (%)", "fling_missed_pct", "Frames the display wanted that never came."),
         ("Home: memory (MB PSS)", "pss_home", "After Log in. Median."),
         ("Activity: memory after scrolling (MB PSS)", "pss_scrolled", "Median."),
@@ -121,7 +124,7 @@ def chart(s, title, path):
             ax.scatter([s[a][f"{key}_p99"] for a in order], y, marker="|", s=260, linewidths=2.2, color=INK, label="P99", zorder=3)
             for yy, a in zip(y, order):
                 ax.text(s[a][f"{key}_p99"], yy + 0.3, f" {s[a][f'{key}_p50']:.1f} / {s[a][f'{key}_p95']:.1f} / {s[a][f'{key}_p99']:.1f}", fontsize=8, color=MUTED, va="center")
-            if key == "fling": ax.axvline(1000 / 60, color=MUTED, linewidth=1, linestyle=(0, (2, 2)))
+            if key == "fling": ax.axvline(1000 / HZ, color=MUTED, linewidth=1, linestyle=(0, (2, 2)))
             ax.legend(loc="upper right", bbox_to_anchor=(1, -0.09), frameon=False, fontsize=8, ncols=3)
             ax.set_xlim(0, max(s[a][f"{key}_p99"] for a in order) * 1.35)
         elif key == "screens":
@@ -134,7 +137,7 @@ def chart(s, title, path):
             for yy, v in zip(y, vals): ax.text(v, yy, f" {v:.1f}" if v < 10 else f" {v:.0f}", va="center", fontsize=8.5, color=INK)
             ax.set_xlim(0, max(max(vals) * 1.2, 1))
     fig.suptitle(title, x=0.01, ha="left", fontsize=15, fontweight="bold")
-    fig.text(0.01, 0.925, "Lower is better everywhere. Apps ordered by P95 tap latency (both screens pooled). Each panel names the screen it was measured on. Release builds, except where marked. See METHODOLOGY.md for what these numbers can and cannot say.",
+    fig.text(0.01, 0.925, "Lower is better everywhere. Apps ordered by P95 tap latency (both screens pooled). Each panel names the screen it was measured on. Release builds, except where marked. See METHODOLOGY.md for what these numbers can and cannot say." + (("\n" + footnote) if footnote else ""),
              fontsize=9.5, color=MUTED)
     fig.tight_layout(rect=(0, 0, 1, 0.91), h_pad=4, w_pad=3)
     fig.savefig(path, facecolor="white")
@@ -142,12 +145,14 @@ def chart(s, title, path):
 
 def main():
     a = argparse.ArgumentParser(); a.add_argument("paths", nargs="+"); a.add_argument("--title", default="Android emulator")
-    a.add_argument("--out", required=True); a = a.parse_args()
+    a.add_argument("--out", required=True); a.add_argument("--hz", type=float, default=60)
+    a.add_argument("--note", default=""); a = a.parse_args()
+    global HZ; HZ = a.hz
     s = summarise(load(a.paths))
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out + ".md").write_text(f"# {a.title}\n\n" + table(s) + "\n")
     Path(a.out + ".json").write_text(json.dumps(s, indent=1))
-    chart(s, a.title, a.out + ".png")
+    chart(s, a.title, a.out + ".png", a.note)
     print(table(s))
 
 

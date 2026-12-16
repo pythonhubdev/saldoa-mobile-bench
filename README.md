@@ -4,11 +4,12 @@
 
 Three screens from the Saldoa redesign (Doop canvas), built the same way in nine frameworks: [SPEC2.md](SPEC2.md).
 What is measured and why, what is fair and what is not, and every deviation per app: [METHODOLOGY.md](METHODOLOGY.md).
-**Tonight's numbers come from the Android Emulator and the iOS Simulator, not phones.** Real devices are next.
+The Mi 11X Pro run is the first real device; the emulator and Simulator charts are for ordering only. An iPhone run is next.
 
 | Chart | Data |
 | --- | --- |
 | Android emulator, 10 frameworks × 6 rounds: [results/android2/emulator-run3.png](results/android2/emulator-run3.png), [table](results/android2/emulator-run3.md) | `results/android2/raw/emu3.jsonl`, `emu3-dartnative.jsonl` |
+| **Real phone:** Mi 11X Pro (Snapdragon 870, Android 14, 120 Hz), 9 frameworks × 6 rounds: [results/android2/mi11xpro-run1.png](results/android2/mi11xpro-run1.png), [table](results/android2/mi11xpro-run1.md) | `results/android2/raw/mi11xpro1.jsonl` |
 | iOS Simulator, 8 frameworks × 5 rounds: [results/ios2/simulator-run1.png](results/ios2/simulator-run1.png), [table](results/ios2/simulator-run1.md) | `results/ios2/raw/sim1.jsonl` |
 
 `emu1.jsonl` (5 apps) and `emu2.jsonl` (6 apps) are earlier emulator runs from the same night, before every port was done.
@@ -43,6 +44,11 @@ Build: `tools/build/ios_sim_v2.sh` (iOS Simulator); Android release builds are e
     emulator -avd SaldoaBench -no-window -no-snapshot -no-boot-anim -no-audio -gpu host -port 5560
     caffeinate -ims python tools/bench2_android.py --rounds 6 --out NAME
     python tools/report2.py results/android2/raw/NAME.jsonl --title "..." --out results/android2/NAME
+
+    # A phone that refuses `adb shell input` (MIUI/HyperOS without a SIM): install tools/gesture/gesture.apk
+    # (tools/gesture/build.sh), switch on "Saldoa bench gestures" in Accessibility, calibrate POINTS, then:
+    SERIAL=... INPUT=gesture HZ=120 POINTS='{"LOG_IN":[850,2268],...}' python tools/bench2_android.py --kind phone --out NAME
+    python tools/report2.py results/android2/raw/NAME.jsonl --hz 120 --title "..." --out results/android2/NAME
 
     xcodebuild build-for-testing -project tools/ios-runner/SaldoaBench.xcodeproj -scheme SaldoaBench \
       -destination id=SIM_UDID -derivedDataPath tools/ios-runner/build IPHONEOS_DEPLOYMENT_TARGET=27.0

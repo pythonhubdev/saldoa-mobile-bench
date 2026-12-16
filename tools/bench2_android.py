@@ -30,11 +30,37 @@ duration_ms: 180000
 # Pixel 9 emulator, 1080 x 2424. Each point is inside the control in every app (checked on screenshots).
 LOG_IN, EYE, TAB_ACTIVITY = (835, 2203), (734, 216), (324, 2290)
 CHIPS = [(281, 508), (515, 508), (799, 508), (94, 508)]  # Money out, Money in, To review, All
-VSYNC_MS = 1000 / 60
+# Swipes: fling from/to and drag from/to, as y positions on the list (x is the screen's middle).
+FLING, DRAG, MID_X = (2000, 900), (1900, 900), 540
+# Another device: POINTS='{"LOG_IN": [x, y], ...}' with any of the names above.
+for _k, _v in json.loads(os.environ.get("POINTS", "{}")).items():
+    globals()[_k] = [tuple(c) for c in _v] if _k == "CHIPS" else tuple(_v) if isinstance(_v, list) else _v
+VSYNC_MS = 1000 / float(os.environ.get("HZ", "60"))
+# INPUT=gesture: taps and swipes go through tools/gesture (an accessibility service) instead of `input`, for phones
+# that refuse `adb shell input` (MIUI/HyperOS without "USB debugging (Security settings)").
+GESTURE = os.environ.get("INPUT") == "gesture"
 
 
 def sh(cmd, **kw):
     return subprocess.run(ADB + ["shell", cmd], capture_output=True, text=True, timeout=300, **kw).stdout
+
+
+def act(steps):
+    """Runs input steps in order: ("tap", x, y), ("swipe", x1, y1, x2, y2, ms) or ("sleep", ms). Returns when done."""
+    if not GESTURE:
+        sh("; ".join(f"input tap {s[1]} {s[2]}" if s[0] == "tap" else f"input swipe {' '.join(map(str, s[1:]))}"
+                     if s[0] == "swipe" else f"sleep {s[1] / 1000}" for s in steps))
+        return
+    run_id = str(time.monotonic_ns())
+    script = ";".join(" ".join(map(str, s)) for s in steps)
+    sh(f"am broadcast -a in.saldoa.bench.gesture.RUN -p in.saldoa.bench.gesture --es id {run_id} --es script '{script}'")
+    budget = sum(s[1] / 1000 if s[0] == "sleep" else (s[5] if s[0] == "swipe" else 40) / 1000 + 0.2 for s in steps) + 30
+    t0 = time.time()
+    while time.time() - t0 < budget:
+        time.sleep(0.3)
+        if f"GESTURE_DONE {run_id}" in subprocess.run(ADB + ["logcat", "-d", "-s", "SaldoaGesture:I"], capture_output=True, text=True).stdout:
+            return
+    raise RuntimeError("gesture script timed out: is the Saldoa bench gestures accessibility service on?")
 
 
 def activity(pkg): return sh(f"cmd package resolve-activity --brief -c android.intent.category.LAUNCHER {pkg}").strip().splitlines()[-1]
@@ -71,6 +97,17 @@ def read_trace(pkg):
         tp.close()
     # Pair each dispatchInputEvent (which names the action) with the deliverInputEvent inside it (which has the time).
     ups, downs, action = [], [], None
+    if not any(n.startswith("dispatchInputEvent") for n, _ in events):
+        # Older Android (14 on the Mi 11X Pro) traces only deliverInputEvent, without the action. Every gesture the
+        # harness sends is one finger down, moves, up, and gestures are at least 600 ms apart, so a run of events with
+        # no gap over 300 ms is one gesture: its first event is the DOWN and its last the UP.
+        evs = [(int(m.group(1)), t) for n, t in events if (m := re.search(r"eventTimeNano=(\d+)", n))]
+        evs.sort()
+        start = 0
+        for i in range(1, len(evs) + 1):
+            if i == len(evs) or evs[i][0] - evs[i - 1][0] > 300e6:
+                downs.append(evs[start]); ups.append(evs[i - 1]); start = i
+        return presents, queued, downs, ups
     for name, t in events:
         if name.startswith("dispatchInputEvent"):
             action = "UP" if "ACTION_UP" in name else "DOWN" if "ACTION_DOWN" in name else None
@@ -119,7 +156,7 @@ def marker_times(pkg, names):
 
 def run_once(app, flings=16, drags=6, taps=20):
     pkg = package(app)
-    sh(f"am force-stop {pkg}; input keyevent HOME"); time.sleep(2)
+    sh(f"am force-stop {pkg}; am start -W -a android.intent.action.MAIN -c android.intent.category.HOME"); time.sleep(2)
     subprocess.run(ADB + ["logcat", "-c"])
     sh(f"perfetto -c - --txt -o {TRACE} --background-wait", input=CFG % pkg)
     t_start = time.time()
@@ -127,15 +164,17 @@ def run_once(app, flings=16, drags=6, taps=20):
     started = float(sh("cat /proc/uptime").split()[0])  # rough; the launch number comes from markers below
     time.sleep(3)
     p = pid(pkg)
-    sh(f"input tap {LOG_IN[0]} {LOG_IN[1]}"); time.sleep(3)
+    act([("tap", *LOG_IN)]); time.sleep(3)
     pss_home = pss_mb(pkg)
-    sh("; ".join(f"input tap {EYE[0]} {EYE[1]}; sleep 0.6" for _ in range(taps)))
-    sh(f"input tap {TAB_ACTIVITY[0]} {TAB_ACTIVITY[1]}"); time.sleep(3)
-    sh("; ".join(f"input tap {CHIPS[i % 4][0]} {CHIPS[i % 4][1]}; sleep 0.8" for i in range(taps)))
+    act([s for _ in range(taps) for s in (("tap", *EYE), ("sleep", 600))])
+    act([("tap", *TAB_ACTIVITY)]); time.sleep(3)
+    act([s for i in range(taps) for s in (("tap", *CHIPS[i % 4]), ("sleep", 800))])
     # Flings: a 120 ms swipe of 1100 px, eight down then eight up; long enough apart for the list to come to rest.
-    sh("; ".join(f"input swipe 540 {a} 540 {b} 120; sleep 2.2" for a, b in [(2000, 900)] * (flings // 2) + [(900, 2000)] * (flings // 2)))
+    a, b = FLING
+    act([s for f, t in [(a, b)] * (flings // 2) + [(b, a)] * (flings // 2) for s in (("swipe", MID_X, f, MID_X, t, 120), ("sleep", 2200))])
     # Slow drags: the finger moves 1000 px over 1 s, so every frame is driven by input, not by a fling animation.
-    sh("; ".join(f"input swipe 540 {a} 540 {b} 1000; sleep 1.0" for a, b in [(1900, 900), (900, 1900)] * (drags // 2)))
+    a, b = DRAG
+    act([s for f, t in [(a, b), (b, a)] * (drags // 2) for s in (("swipe", MID_X, f, MID_X, t, 1000), ("sleep", 1000))])
     time.sleep(1)
     pss_scrolled = pss_mb(pkg)
     alive = pid(pkg) == p

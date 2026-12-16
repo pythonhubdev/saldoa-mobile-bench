@@ -65,6 +65,14 @@ Known unfairness that remains:
   Its markers go through a 10-line native module (`apps/exact/modules/benchlog`), because `console.log` in the
   data module does not reach logcat. Its list also adds a 16 dp side inset of its own, and its search field keeps
   Android's default grey background.
+- **The Mi 11X Pro is driven through an accessibility service, not `adb shell input`.** HyperOS refuses shell
+  input injection (and raw writes to the touchscreen device) unless "USB debugging (Security settings)" is on, which
+  needs a SIM. `tools/gesture` performs the same taps and swipes with `dispatchGesture`. Two consequences: with any
+  accessibility service on, some frameworks build an accessibility tree (Flutter and DartNative do; others may), which
+  costs them work most users would not pay; and Exact ignores these gestures, so it is missing from the phone run.
+  Android 14 traces do not name each input event's action, so a run of events with no gap over 300 ms is taken as
+  one gesture (first event down, last up); every gesture the harness sends is at least 600 ms from the next.
+  Tap points were recalibrated for the phone (1080x2400, density 352) and checked on screenshots for every app.
 - **DartNative on the emulator is a profile build.** The release build opens to "App Temporarily Unavailable": its
   launch check refuses it on the key's free tier. Profile is AOT-compiled like release but starts the Dart VM
   service and keeps timeline hooks, so its cold launch (262 ms) overstates release; its taps and frames should be
