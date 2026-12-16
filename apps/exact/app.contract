@@ -1,123 +1,371 @@
-// Saldoa benchmark: Overview and Activity (SPEC.md). app.ts supplies the 10,000 transactions.
-shape Tx
-  id: string
-  income: bool
-  review: bool
-  merchant: string
-  mark: string
-  meta: string
-  amount: string
+// Saldoa benchmark app (SPEC2.md): Welcome, Home and Activity. app.ts supplies the list items.
+font "Geist"
+  400 = "assets/fonts/Geist-Regular.ttf"
+  500 = "assets/fonts/Geist-Medium.ttf"
+  600 = "assets/fonts/Geist-SemiBold.ttf"
+font "Geist Mono"
+  400 = "assets/fonts/GeistMono-Regular.ttf"
+  500 = "assets/fonts/GeistMono-Medium.ttf"
+  600 = "assets/fonts/GeistMono-SemiBold.ttf"
+font "Source Serif 4 Display"
+  400 = "assets/fonts/SourceSerif4Display-Regular.ttf"
+font "Source Serif 4 Display Italic"
+  400 = "assets/fonts/SourceSerif4Display-It.ttf"
+font "SaldoaIcons" = "assets/fonts/SaldoaIcons.ttf"
 
-shape Ack
-  ok: bool
+// No rise-in: see the note on Welcome.
 
-shape Spend
-  name: string
-  amount: string
-  share: string
+type Item = {
+  kind: string,
+  key: string,
+  title: string,
+  total: string,
+  review: bool,
+  first: bool,
+  last: bool,
+  initials: string,
+  merchant: string,
+  meta: string,
+  amount: string,
+  income: bool,
+  anchor: string,
+}
 
-fn ranges(): string[] = ["1M", "3M", "6M", "1Y"]
-fn filters(): string[] = ["All", "Income", "Spending", "Review"]
-fn spending(): Spend[] = [Spend(name="Food", amount="₹18,240", share="82%"), Spend(name="Groceries", amount="₹14,310", share="64%"), Spend(name="Shopping", amount="₹11,480", share="51%"), Spend(name="Bills", amount="₹8,560", share="38%"), Spend(name="Travel", amount="₹4,930", share="22%")]
-fn mod(n: number, d: number): number = n - d * floor(n / d)
-fn bar(r: number, j: number): number = 24 + mod(j * 37 + r * 53, 60) + j
-fn firstOf(f: number): string = f == 1 ? "tx-4" : f == 3 ? "tx-6" : "tx-0"
+type Ack = {
+  ok: bool,
+}
+
+type Insight = {
+  dot: string,
+  kind: string,
+  title: string,
+  text: string,
+  link: string,
+}
+
+fn filters() -> string[] = ["All", "Money out", "Money in", "To review · 769"]
+fn insights() -> Insight[] = [Insight(dot="#C5392B", kind="SPENDING", title="Eating out is up 32% this month", text="₹14,820 so far against ₹11,230 by this date in November.", link="Ask Companion why"), Insight(dot="#2F8F3A", kind="SAVING", title="Best savings rate in 6 months", text="You kept 34.6% of income in November, up from a 26% average.", link="See the figures"), Insight(dot="#8D897D", kind="BILLS", title="₹6,420 due this week", text="HDFC card, BESCOM and Airtel are due before Sunday.", link="See what's due")]
+fn mask(v: string, hidden: bool) -> string = hidden ? v.replaceAll("0", "•").replaceAll("1", "•").replaceAll("2", "•").replaceAll("3", "•").replaceAll("4", "•").replaceAll("5", "•").replaceAll("6", "•").replaceAll("7", "•").replaceAll("8", "•").replaceAll("9", "•") : v
+fn icon(name: string) -> string = name == "eye" ? "\u{E000}" : name == "bell" ? "\u{E001}" : name == "chevron" ? "\u{E002}" : name == "settings" ? "\u{E003}" : name == "export" ? "\u{E004}" : name == "plus" ? "\u{E005}" : name == "search" ? "\u{E006}" : name == "trend-up" ? "\u{E007}" : name == "arrow-right" ? "\u{E008}" : name == "sparkle" ? "\u{E009}" : name == "home" ? "\u{E00A}" : name == "activity" ? "\u{E00B}" : name == "companion" ? "\u{E00C}" : name == "wealth" ? "\u{E00D}" : name == "insights" ? "\u{E00E}" : name == "logo-upper" ? "\u{E00F}" : "\u{E010}"
+fn tabIcon(i: number) -> string = i == 0 ? icon("home") : i == 1 ? icon("activity") : i == 2 ? icon("companion") : i == 3 ? icon("wealth") : icon("insights")
+fn tabLabel(i: number) -> string = i == 0 ? "Home" : i == 1 ? "Activity" : i == 2 ? "Companion" : i == 3 ? "Wealth" : "Insights"
 
 component App
+  state signedIn = false
   state tab = 0
   state visited = false
-  state span = 0
+  state hidden = false
+  state page = 0
   state filter = 0
-  resource all = transactions() as shape Tx[] else empty()
+  state query = ""
+  resource items = buildItems(filter, query) as shape Item[] else empty()
   mutation logged as shape Ack
-  derive rows = filter == 1 ? all.filter(t => t.income) : filter == 2 ? all.filter(t => not t.income) : filter == 3 ? all.filter(t => t.review) : all
 
-  task ready mount
-    after(1, homeReady)
-  task activity when visited
-    after(1, activityReady)
+  task welcomeReady mount
+    after(1, markWelcome)
+  task homeReady when signedIn
+    after(1, markHome)
+  task activityReady when visited
+    after(1, markActivity)
 
-  action homeReady
+  action markWelcome
+    send logged = marker("welcome_ready")
+  action markHome
     send logged = marker("home_ready")
-  action activityReady
+  action markActivity
     send logged = marker("activity_ready")
+  action logIn
+    signedIn = true
   action choose(i: number)
-    tab = i
-    if i == 1
-      visited = true
-  action setRange(i: number)
-    span = i
+    if i <= 1
+      tab = i
+      if i == 1
+        visited = true
+  action toggleHidden
+    hidden = !hidden
+  action paged(x: number, y: number, e: ScrollEvent)
+    let p = min(2, max(0, round(x / 308)))
+    if p != page
+      page = p
   action setFilter(i: number)
+    // Exact 0.1.0's Android session has no scrollIntoView (format-7 command), so the list keeps its offset.
     filter = i
-    scrollIntoView(firstOf(i), block="start")
+  action search(v: string)
+    query = v
 
   view
-    main viewport-fit="cover" width="100%" height="100%" display="flex" flex-direction="column" background-color="#F1EFE7" color="#0E0D0B" padding-top="env(safe-area-inset-top)" box-sizing="border-box"
-      column flex=1 min-height=0 display=(tab == 0 ? "flex" : "none")
-        scroll flex=1 min-height=0 overflow-x="hidden" testId="overview"
-          column padding=20 gap=24
-            column
-              text "Good morning" font-size=14 color="#55524A"
-              text "Saldoa" font-size=22 font-weight=600
-            column
-              text "NET WORTH" font-size=11 color="#55524A"
-              text "₹24,86,320" font-size=40 font-weight=700
-              text "+₹42,180 this month" font-size=14 color="#00724F"
-            row
-              for label, i in ranges() key=label
-                column press=setRange(i) testId=label flex=1 height=36 display="flex" align-items="center" justify-content="center" background-color=(span == i ? "#00724F" : "#E6E3D9")
-                  text label font-size=14 color=(span == i ? "#FFFFFF" : "#0E0D0B")
-            row height=132 align-items="flex-end" gap=2
-              for j in range(48) key=j
-                view flex=1 height=bar(span, j) background-color=(j == 47 ? "#0E0D0B" : "#00724F")
-            row gap=12
-              column flex=1 padding=16 background-color="#F8F7F1"
-                text "Income" font-size=13 color="#55524A"
-                text "₹1,84,000" font-size=20 font-weight=600
-              column flex=1 padding=16 background-color="#F8F7F1"
-                text "Spending" font-size=13 color="#55524A"
-                text "₹96,420" font-size=20 font-weight=600
-            column gap=12
-              text "Where it went" font-size=16 font-weight=600
-              for s in spending() key=s.name
-                column gap=6
-                  row justify-content="space-between"
-                    text s.name font-size=14
-                    text s.amount font-size=14
-                  view height=6 background-color="#E6E3D9"
-                    view height=6 width=s.share background-color="#00724F"
-            column
-              text "Recent" font-size=16 font-weight=600
-              for tx in all.slice(0, 6) key=tx.id
-                TxRow(tx=tx, inset=0)
-      if visited
-        column flex=1 min-height=0 display=(tab == 1 ? "flex" : "none")
-          column padding=20 flex-shrink=0
-            text "Activity" font-size=22 font-weight=600
-            text `${rows.length} transactions` font-size=14 color="#55524A"
-            view height=16
-            row
+    main viewport-fit="cover" width="100%" height="100%" display="flex" flex-direction="column" background-color="#F1EFE7" color="#0E0D0B" font-family="Geist"
+      if !signedIn
+        Welcome(logIn=logIn)
+      else
+        column flex=1 min-height=0 display=(tab == 0 ? "flex" : "none")
+          scroll flex=1 min-height=0 overflow-x="hidden" testId="home"
+            column padding-top="env(safe-area-inset-top)" padding-bottom=32
+              row height=56 padding="0px 16px" align-items="center"
+                view position="relative"
+                  text icon("logo-upper") font-family="SaldoaIcons" font-size=24 line-height="24px" color="#00724F"
+                  view position="absolute" top=0 left=0
+                    text icon("logo-lower") font-family="SaldoaIcons" font-size=24 line-height="24px" color="#7FBFA6"
+                text "Saldoa" font-weight=500 font-size=20 line-height="24px" letter-spacing="-0.4px" margin-left=8 flex=1
+                button display="flex" flex-direction="column" padding=0 border="none" width=44 height=44 border-radius=22 align-items="center" justify-content="center" background-color=(hidden ? "#DCEBE3" : "transparent") press=toggleHidden testId="eye" aria-label="Hide amounts"
+                  Icon(glyph=icon("eye"), size=20, color=(hidden ? "#00724F" : "#55524A"))
+                column width=40 height=40 border-radius=20 align-items="center" justify-content="center" margin-left=4 position="relative"
+                  Icon(glyph=icon("bell"), size=20, color="#55524A")
+                  view position="absolute" top=6 right=7 width=12 height=12 border-radius=6 background-color="#C5392B" border="2px solid #F8F7F1"
+                column width=40 height=40 border-radius=20 align-items="center" justify-content="center" margin-left=8 background-color="#0E0D0B"
+                  text "AM" font-weight=600 font-size=14 line-height="20px" color="#F1EFE7"
+              column padding="8px 16px 0px 16px"
+                text "WEDNESDAY · 9 DECEMBER" font-family="'Geist Mono'" font-size=12 line-height="16px" letter-spacing="0.72px" color="#8D897D"
+                row margin-top=4
+                  Display(value="Good evening, ", color="#0E0D0B", italic=false)
+                  Display(value="Aarav", color="#00724F", italic=true)
+                  Display(value=".", color="#0E0D0B", italic=false)
+              column padding="24px 16px 0px 16px" gap=16
+                row padding="12px 16px" border-radius=16 background-color="#F6EBD3" align-items="center"
+                  column width=28 height=28 border-radius=14 background-color="#B5872A" align-items="center" justify-content="center"
+                    text "3" font-family="'Geist Mono'" font-weight=600 font-size=13 line-height="16px" color="#FFFFFF"
+                  column flex=1 margin="0px 12px" min-width=0
+                    text "3 things need you" font-weight=600 font-size=14 line-height="20px" color="#77580C"
+                    text "HDFC card due in 4 days · 1 bank sync late" font-size=12 line-height="16px" color="#77580C" white-space="nowrap" overflow="hidden" text-overflow="ellipsis"
+                  Icon(glyph=icon("chevron"), size=20, color="#77580C")
+                column padding=20 border-radius=24 background-color="#F8F7F1" border="1px solid #D6D2C6"
+                  Eyebrow(left="Net worth", right="Updated 6:02 pm")
+                  row margin-top=6 align-items="baseline"
+                    text "₹" font-family="'Geist Mono'" font-size=24 line-height="28px" color="#8D897D" margin-right=2
+                    text mask("18,42,300", hidden) font-family="'Geist Mono'" font-weight=500 font-size=40 line-height="48px" letter-spacing="-1.2px"
+                  row margin-top=6 gap=8 align-items="center"
+                    row height=24 padding="0px 8px" border-radius=8 background-color="#E2EFE0" gap=4 align-items="center"
+                      Icon(glyph=icon("trend-up"), size=12, color="#26762F")
+                      text "+₹62,140 · 3.5%" font-family="'Geist Mono'" font-weight=500 font-size=12 line-height="16px" color="#26762F"
+                    text "since 1 Dec" font-size=12 line-height="16px" color="#8D897D"
+                  svg viewBox="0 0 358 48" preserveAspectRatio="none" height=48 margin="12px -4px 0px -4px"
+                    path d="M0 40 L30 37 L60 38 L90 32 L120 33 L150 28 L180 30 L210 24 L240 25 L270 18 L300 16 L330 12 L358 8 L358 48 L0 48 Z" fill="rgba(47,143,58,0.08)"
+                    path d="M0 40 L30 37 L60 38 L90 32 L120 33 L150 28 L180 30 L210 24 L240 25 L270 18 L300 16 L330 12 L358 8" fill="none" stroke="#2F8F3A" stroke-width=2 stroke-linejoin="round"
+                  view height=1 background-color="#D6D2C6" margin-top=16
+                  row margin-top=14 align-items="flex-end" gap=12
+                    Split(label="You own", value=mask("₹24,08,900", hidden))
+                    Split(label="You owe", value=mask("₹5,66,600", hidden))
+                    row align-items="center"
+                      text "Wealth" font-weight=500 font-size=14 line-height="20px" color="#00724F"
+                      Icon(glyph=icon("chevron"), size=16, color="#00724F")
+                column padding=20 border-radius=24 background-color="#F8F7F1" border="1px solid #D6D2C6"
+                  Eyebrow(left="December so far", right="22 days left")
+                  text "Left over" font-size=12 line-height="16px" color="#55524A" margin-top=10
+                  row align-items="baseline"
+                    text "₹" font-family="'Geist Mono'" font-size=20 line-height="24px" color="#8D897D" margin-right=2
+                    text mask("41,550", hidden) font-family="'Geist Mono'" font-weight=500 font-size=32 line-height="40px" letter-spacing="-0.96px"
+                  row margin-top=14 gap=12
+                    Legend(color="#00724F", label="Money in", value=mask("₹1,20,000", hidden))
+                    Legend(color="#8D897D", label="Money out", value=mask("₹78,450", hidden))
+                  view height=1 background-color="#D6D2C6" margin-top=16
+                  row margin-top=16 justify-content="space-between" align-items="center"
+                    text "Monthly budget" font-weight=500 font-size=14 line-height="20px"
+                    text mask("₹78,450 of ₹1,05,000", hidden) font-family="'Geist Mono'" font-size=13 line-height="16px" color="#55524A"
+                  view height=8 margin-top=8 border-radius=4 background-color="#E6E3D9" overflow="hidden"
+                    view width="75%" height=8 border-radius=4 background-color="#B5872A"
+                  text "Spending a little fast for the 9th" font-size=12 line-height="16px" color="#55524A" margin-top=6
+                SectionHeader(title="What stands out", action="All insights")
+                column margin-top=-8
+                  scroll display="flex" flex-direction="row" overflow-x="auto" overflow-y="hidden" scroll-snap-type="x mandatory" scrollbar-width="none" margin="0px -16px" scroll=paged testId="insights"
+                    row padding="0px 16px" gap=12 align-items="flex-start"
+                      for it in insights() key=it.kind
+                        column width=296 height=176 flex-shrink=0 padding=16 border-radius=16 background-color="#F8F7F1" border="1px solid #D6D2C6" scroll-snap-align="start"
+                          row gap=6 align-items="center"
+                            view width=6 height=6 border-radius=3 background-color=it.dot
+                            text it.kind font-family="'Geist Mono'" font-size=11 line-height="16px" letter-spacing="0.66px" color="#8D897D"
+                          text it.title font-weight=600 font-size=16 line-height="24px" margin-top=8
+                          text it.text font-size=14 line-height="20px" color="#55524A" margin-top=8
+                          view flex=1
+                          row gap=4 align-items="center"
+                            text it.link font-weight=500 font-size=14 line-height="20px" color="#00724F"
+                            Icon(glyph=icon("chevron"), size=16, color="#00724F")
+                  row justify-content="center" gap=6 margin-top=4
+                    for i in range(3) key=i
+                      view width=(page == i ? 18 : 6) height=6 border-radius=3 background-color=(page == i ? "#0E0D0B" : "#D6D2C6")
+                SectionHeader(title="Recent", action="See all")
+                column margin-top=-8 border-radius=16 border="1px solid #D6D2C6" overflow="hidden" background-color="#F8F7F1"
+                  TxRow(initials="SW", title="Swiggy", meta="Food and dining · 8:42 pm", amount=mask("−₹486", hidden), income=false)
+                  view height=1 background-color="#D6D2C6"
+                  TxRow(initials="AC", title="Salary", meta="Acme Labs · 1 Dec", amount=mask("+₹1,20,000", hidden), income=true)
+                  view height=1 background-color="#D6D2C6"
+                  TxRow(initials="BB", title="BigBasket", meta="Groceries · 7 Dec", amount=mask("−₹2,318", hidden), income=false)
+                column padding=16 border-radius=24 background-color="#0E0D0B"
+                  row gap=8 align-items="center"
+                    column width=28 height=28 border-radius=14 background-color="#00724F" align-items="center" justify-content="center"
+                      Icon(glyph=icon("sparkle"), size=16, color="#FFFFFF")  // 14 in the design: a 14 pt SaldoaIcons glyph fails to open on Exact 0.1.0 Android ("Table")
+                    text "Ask Companion" font-weight=600 font-size=14 line-height="20px" color="#F1EFE7"
+                  column margin-top=12 height=44 padding="0px 16px" border-radius=22 background-color="#201F1D" border="1px solid #2F2E2C" justify-content="center"
+                    text "Ask anything about your money…" font-size=14 line-height="20px" color="#A8A59B"
+                  row margin-top=10 gap=8 overflow="hidden"
+                    for q in ["Why is eating out up this month?", "What's due this week?"] key=q
+                      column height=32 padding="0px 12px" border-radius=999 background-color="#262523" justify-content="center" flex-shrink=0
+                        text q font-size=13 line-height="16px" color="#F1EFE7" white-space="nowrap"
+        if visited
+          column flex=1 min-height=0 display=(tab == 1 ? "flex" : "none") padding-top="env(safe-area-inset-top)"
+            row padding="8px 16px 0px 16px" gap=8 align-items="center" flex-shrink=0
+              Display(value="Activity", color="#0E0D0B", italic=false)
+              view flex=1
+              column width=40 height=40 border-radius=20 align-items="center" justify-content="center" background-color="#F8F7F1" border="1px solid #D6D2C6"
+                Icon(glyph=icon("settings"), size=20, color="#0E0D0B")
+              column width=40 height=40 border-radius=20 align-items="center" justify-content="center" background-color="#F8F7F1" border="1px solid #D6D2C6"
+                Icon(glyph=icon("export"), size=20, color="#0E0D0B")
+              column width=40 height=40 border-radius=20 align-items="center" justify-content="center" background-color="#0E0D0B"
+                Icon(glyph=icon("plus"), size=20, color="#F1EFE7")
+            row margin="16px 16px 0px 16px" height=48 padding="0px 16px" border-radius=999 background-color="#F8F7F1" border="1px solid #D6D2C6" gap=12 align-items="center" flex-shrink=0
+              Icon(glyph=icon("search"), size=20, color="#8D897D")
+              input type="search" value=query input=search placeholder="Search merchants, notes or amounts" aria-label="Search" testId="search" flex=1 font-size=14 line-height="20px" padding=0 border="none" background-color="transparent"
+            row padding="12px 16px 16px 16px" gap=8 flex-shrink=0
               for label, i in filters() key=label
-                column press=setFilter(i) testId=label flex=1 height=36 display="flex" align-items="center" justify-content="center" background-color=(filter == i ? "#00724F" : "#E6E3D9")
-                  text label font-size=14 color=(filter == i ? "#FFFFFF" : "#0E0D0B")
-          list virtualized=true testId="list" flex=1 min-height=0 estimated-item-height=64
-            for tx in rows key=tx.id
-              column id=tx.id
-                TxRow(tx=tx, inset=20)
-      row flex-shrink=0 background-color="#F8F7F1" border-top-width=1 border-top-style="solid" border-top-color="#E6E3D9" padding-bottom="env(safe-area-inset-bottom)"
-        for label, i in ["Overview", "Activity"] key=label
-          column press=choose(i) testId=`tab-${label}` flex=1 height=56 display="flex" align-items="center" justify-content="center"
-            text label font-size=14 font-weight=(tab == i ? 600 : 400) color=(tab == i ? "#00724F" : "#55524A")
+                button display="flex" flex-direction="row" press=setFilter(i) testId=`chip-${i}` height=32 padding="0px 12px" border-radius=999 align-items="center" gap=8 background-color=(filter == i ? "#0E0D0B" : "#F8F7F1") border=(filter == i ? "1px solid #0E0D0B" : "1px solid #D6D2C6")
+                  if i == 3 && filter != i
+                    view width=6 height=6 border-radius=3 background-color="#00724F"
+                  text label font-weight=500 font-size=12 line-height="16px" color=(filter == i ? "#F1EFE7" : "#55524A")
+            list virtualized=true testId="list" flex=1 min-height=0 estimated-item-height=65
+              for it in items key=it.key
+                column id=(it.anchor == "" ? it.key : it.anchor)
+                  if it.kind == "summary"
+                    row margin="0px 16px" height=62 padding="12px 16px" border-radius=16 background-color="#E6E3D9" justify-content="space-between" box-sizing="border-box"
+                      Cell(label="December", value="142 payments", color="#0E0D0B")
+                      Cell(label="In", value="₹1,20,000", color="#26762F")
+                      Cell(label="Out", value="₹78,450", color="#0E0D0B")
+                  elif it.kind == "header"
+                    row height=52 padding="24px 20px 8px 20px" box-sizing="border-box" justify-content="space-between" align-items="baseline"
+                      text it.title font-weight=600 font-size=14 line-height="20px" color=(it.review ? "#77580C" : "#0E0D0B")
+                      text it.total font-family="'Geist Mono'" font-size=12 line-height="16px" color="#8D897D"
+                  else
+                    column margin="0px 16px" overflow="hidden" background-color=(it.review ? "#FBF4E4" : "#F8F7F1") border-left=(it.review ? "1px solid #E7D3A6" : "1px solid #D6D2C6") border-right=(it.review ? "1px solid #E7D3A6" : "1px solid #D6D2C6") border-top=(it.review ? "1px solid #E7D3A6" : "1px solid #D6D2C6") border-bottom=(it.last ? (it.review ? "1px solid #E7D3A6" : "1px solid #D6D2C6") : "0px solid transparent") border-top-left-radius=(it.first ? 16 : 0) border-top-right-radius=(it.first ? 16 : 0) border-bottom-left-radius=(it.last ? 16 : 0) border-bottom-right-radius=(it.last ? 16 : 0)
+                      TxRow(initials=it.initials, title=it.merchant, meta=it.meta, amount=it.amount, income=it.income)
+        row flex-shrink=0 padding-top=8 padding-left=4 padding-right=4 padding-bottom="max(8px, env(safe-area-inset-bottom))" background-color="#F8F7F1" border-top="1px solid #D6D2C6"
+          for i in range(5) key=i
+            if i == 2
+              column flex=1 align-items="center"
+                view width=56 height=24 position="relative"
+                  column position="absolute" top=-24 left=0 width=56 height=56 border-radius=28 background-color="#F8F7F1" align-items="center" justify-content="center"
+                    column width=48 height=48 border-radius=24 background-color="#0E0D0B" align-items="center" justify-content="center" box-shadow="0px 6px 16px rgba(14,13,11,0.18)"
+                      Icon(glyph=icon("companion"), size=24, color="#F1EFE7")
+                text "Companion" font-weight=500 font-size=12 line-height="16px" color="#8D897D" margin-top=4
+            else
+              button display="flex" flex-direction="column" padding=0 border="none" background-color="transparent" flex=1 align-items="center" press=choose(i) testId=`tab-${i}`
+                column width=56 height=32 border-radius=999 align-items="center" justify-content="center" background-color=(tab == i ? "#DCEBE3" : "transparent")
+                  Icon(glyph=tabIcon(i), size=24, color=(tab == i ? "#00724F" : "#8D897D"))
+                text tabLabel(i) font-weight=500 font-size=12 line-height="16px" margin-top=4 color=(tab == i ? "#00724F" : "#8D897D")
+
+// Exact 0.1.0 links no keyframe animation on Android (Table::KeyframeAnim), so the Welcome rise-in is left out here.
+// The logo (two overlaid glyphs) is written out at each use: as a component used more than once it fails to
+// open on Exact 0.1.0's Android host ("Table" refusal at launch).
+component Welcome
+  props
+    logIn: action
+  view
+    column flex=1 position="relative"
+      row position="absolute" top="calc(env(safe-area-inset-top) + 12px)" left=24 align-items="center"
+        view position="relative"
+          text icon("logo-upper") font-family="SaldoaIcons" font-size=32 line-height="32px" color="#00724F"
+          view position="absolute" top=0 left=0
+            text icon("logo-lower") font-family="SaldoaIcons" font-size=32 line-height="32px" color="#7FBFA6"
+        text "Saldoa" font-weight=500 font-size=24 line-height="32px" letter-spacing="-0.48px" margin-left=12
+      column position="absolute" left=16 right=16 top="calc(env(safe-area-inset-top) + 68px)" height=440 border-radius=24 overflow="hidden" background-color="#E6E3D9"
+        column position="absolute" inset=0 align-items="center" justify-content="center"
+          view position="relative"
+            text icon("logo-upper") font-family="SaldoaIcons" font-size=160 line-height="160px" color="#00724F"
+            view position="absolute" top=0 left=0
+              text icon("logo-lower") font-family="SaldoaIcons" font-size=160 line-height="160px" color="#7FBFA6"
+        row position="absolute" left=16 bottom=16 height=32 padding="0px 12px" border-radius=999 background-color="#F8F7F1" border="1px solid #D6D2C6" align-items="center" gap=8
+          view width=6 height=6 border-radius=3 background-color="#00724F"
+          text "Bank · Card · Invest · Loan" font-weight=500 font-size=12 line-height="16px" color="#55524A"
+      column position="absolute" top="calc(env(safe-area-inset-top) + 540px)" left=24 right=24
+        column
+          Display(value="Your money,", color="#0E0D0B", italic=false)
+          row
+            Display(value="one", color="#00724F", italic=true)
+            Display(value=" clear picture.", color="#0E0D0B", italic=false)
+        column margin-top=8
+          text "Bank accounts, cards, investments and loans, together in one view." font-size=16 line-height="24px" color="#55524A"
+      row position="absolute" left=16 right=16 bottom="calc(env(safe-area-inset-bottom) + 32px)" gap=8
+        row flex=1.4 height=56 border-radius=999 background-color="#00724F" padding-left=24 padding-right=8 align-items="center"
+          text "Create account" font-weight=500 font-size=16 line-height="24px" color="#FFFFFF" flex=1
+          column width=40 height=40 border-radius=20 background-color="#F8F7F1" align-items="center" justify-content="center"
+            Icon(glyph=icon("arrow-right"), size=16, color="#00724F")
+        button display="flex" flex-direction="column" padding=0 background-color="transparent" flex=1 height=56 border-radius=999 border="1px solid #D6D2C6" align-items="center" justify-content="center" press=logIn testId="login"
+          text "Log in" font-weight=500 font-size=16 line-height="24px"
+
+component Icon
+  props
+    glyph: string
+    size: number
+    color: string
+  view
+    text glyph font-family="SaldoaIcons" font-size=size line-height=`${size}px` color=color
+
+component Display
+  props
+    value: string
+    color: string
+    italic: bool
+  view
+    text value font-family=(italic ? "'Source Serif 4 Display Italic'" : "'Source Serif 4 Display'") font-size=32 line-height="40px" letter-spacing="-0.5px" color=color
+
+component Eyebrow
+  props
+    left: string
+    right: string
+  view
+    row justify-content="space-between" align-items="center"
+      text left font-size=14 line-height="20px" color="#55524A"
+      text right font-family="'Geist Mono'" font-size=12 line-height="16px" color="#8D897D"
+
+component Split
+  props
+    label: string
+    value: string
+  view
+    column flex=1
+      text label font-size=12 line-height="16px" color="#55524A"
+      text value font-family="'Geist Mono'" font-size=16 line-height="24px" margin-top=2 white-space="nowrap"
+
+component Legend
+  props
+    color: string
+    label: string
+    value: string
+  view
+    column flex=1
+      row gap=6 align-items="center"
+        view width=8 height=8 border-radius=2 background-color=color
+        text label font-size=12 line-height="16px" color="#55524A"
+      text value font-family="'Geist Mono'" font-size=16 line-height="24px"
+
+component SectionHeader
+  props
+    title: string
+    action: string
+  view
+    row height=32 justify-content="space-between" align-items="center"
+      text title font-weight=600 font-size=18 line-height="28px" letter-spacing="-0.18px"
+      text action font-weight=500 font-size=14 line-height="20px" color="#00724F"
+
+component Cell
+  props
+    label: string
+    value: string
+    color: string
+  view
+    column
+      text label font-size=12 line-height="16px" color="#55524A"
+      text value font-family="'Geist Mono'" font-weight=500 font-size=14 line-height="20px" color=color margin-top=2
 
 component TxRow
   props
-    tx: Tx
-    inset: number
+    initials: string
+    title: string
+    meta: string
+    amount: string
+    income: bool
   view
-    row height=64 flex-shrink=0 box-sizing="border-box" align-items="center" padding-left=inset padding-right=inset border-bottom-width=1 border-bottom-style="solid" border-bottom-color="#E6E3D9"
-      column width=36 height=36 flex-shrink=0 margin-right=12 align-items="center" justify-content="center" background-color="#E6E3D9"
-        text tx.mark font-size=15 font-weight=600 color="#0E0D0B"
-      column flex=1 min-width=0
-        text tx.merchant font-size=15 font-weight=500 color="#0E0D0B" white-space="nowrap" overflow="hidden"
-        text tx.meta font-size=12 color="#55524A" white-space="nowrap" overflow="hidden"
-      text tx.amount font-size=15 font-weight=600 color=(tx.income ? "#00724F" : "#0E0D0B")
+    row height=64 flex-shrink=0 box-sizing="border-box" padding="8px 16px" align-items="center"
+      column width=40 height=40 border-radius=12 flex-shrink=0 background-color="#E6E3D9" align-items="center" justify-content="center"
+        text initials font-weight=600 font-size=14 line-height="20px" color="#55524A"
+      column flex=1 min-width=0 margin="0px 12px"
+        text title font-weight=500 font-size=16 line-height="24px" white-space="nowrap" overflow="hidden" text-overflow="ellipsis"
+        text meta font-size=14 line-height="20px" color="#55524A" white-space="nowrap" overflow="hidden" text-overflow="ellipsis"
+      text amount font-family="'Geist Mono'" font-weight=500 font-size=16 line-height="24px" color=(income ? "#26762F" : "#0E0D0B")

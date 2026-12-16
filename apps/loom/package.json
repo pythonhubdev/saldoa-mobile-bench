@@ -11,10 +11,10 @@
     "test": "jest"
   },
   "dependencies": {
-    "react": "19.3.0",
+    "react": "19.3.1",
     "react-native": "0.89.0",
-    "react-native-loom": "file:vendor/react-native-loom-0.89.0-rc.4.tgz",
-    "react-native-safe-area-context": "^5.5.2"
+    "react-native-loom": "file:vendor/react-native-loom-25b88916.tgz",
+    "react-native-safe-area-context": "5.11.1"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",

@@ -15,7 +15,7 @@
       "ios": "0"
     }
   },
-  "$schema": ".exact/checkout/scripts/app.schema.json",
+  "$schema": ".exact/checkout/tools/browser/app.schema.json",
   "name": "Saldoa Exact",
   "short_name": "Saldoa Exact",
   "id": "in.saldoa.bench.exact",
@@ -34,5 +34,9 @@
       "type": "image/png",
       "purpose": "any"
     }
+  ],
+  "userInterfaceStyle": "light",
+  "packages": [
+    "local/benchlog"
   ]
 }

@@ -40,6 +40,52 @@ final class JourneyTests: XCTestCase {
     }
 }
 
+/// The v2 journey (SPEC2: Welcome, Home, Activity) on the iOS Simulator, by coordinates in points so that every
+/// framework gets the same touches. Coordinates come from the host (bench_ios.py), measured on screenshots.
+/// Phases: login (Welcome to Home), eye (8 taps on Home), tab (Home to Activity), chips (8 filter taps), fling (12).
+final class Journey2Tests: XCTestCase {
+    private let env = ProcessInfo.processInfo.environment
+
+    private func phase(_ name: String, _ body: () -> Void) {
+        let start = Date().timeIntervalSince1970
+        body()
+        let line = "\(name) \(start) \(Date().timeIntervalSince1970)\n"
+        let file = FileHandle(forWritingAtPath: env["PHASES"]!)!
+        file.seekToEndOfFile()
+        file.write(line.data(using: .utf8)!)
+        file.closeFile()
+    }
+
+    private func point(_ key: String) -> (CGFloat, CGFloat) {
+        let v = env[key]!.split(separator: ",").map { CGFloat(Double($0)!) }
+        return (v[0], v[1])
+    }
+
+    func testJourney() {
+        let app = XCUIApplication(bundleIdentifier: env["BUNDLE_ID"]!)
+        app.activate()
+        // Touches go through SpringBoard's coordinate space, so XCTest does not walk the app's accessibility tree.
+        let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let size = screen.frame.size, origin = screen.coordinate(withNormalizedOffset: .zero)
+        func at(_ p: (CGFloat, CGFloat)) -> XCUICoordinate { origin.withOffset(CGVector(dx: p.0, dy: p.1)) }
+        let chipY = CGFloat(Double(env["CHIP_Y"]!)!)
+        let chipX = env["CHIP_X"]!.split(separator: ",").map { CGFloat(Double($0)!) }
+        sleep(2)
+        phase("login") { at(point("LOGIN")).tap(); sleep(2) }
+        phase("eye") { for _ in 0..<8 { at(point("EYE")).tap(); usleep(400_000) } }
+        phase("tab") { at(point("TAB")).tap(); sleep(2) }
+        phase("chips") { for i in [1, 2, 3, 0, 1, 2, 3, 0] { at((chipX[i], chipY)).tap(); usleep(400_000) } }
+        phase("fling") {
+            for _ in 0..<12 {
+                at((size.width / 2, size.height * 0.75)).press(forDuration: 0.02, thenDragTo: at((size.width / 2, size.height * 0.35)),
+                                                              withVelocity: 3000, thenHoldForDuration: 0)
+                usleep(400_000)
+            }
+        }
+        XCTAssertEqual(app.state, .runningForeground)
+    }
+}
+
 /// Measurements on a real iPhone, where the process can be read only through XCTest's own metrics.
 /// Results are read from the .xcresult bundle by bench_iphone.py.
 final class DeviceTests: XCTestCase {

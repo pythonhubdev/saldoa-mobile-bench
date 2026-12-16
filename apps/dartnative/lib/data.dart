@@ -1,22 +1,14 @@
+// SPEC2.md, Data.
+import 'dart:typed_data';
+
 const merchants = [
   'Swiggy', 'Zomato', 'BigBasket', 'Amazon', 'Flipkart', 'Uber', 'Ola', //
   'IRCTC', 'Airtel', 'Jio', 'BESCOM', 'Netflix', 'Spotify', 'Apollo',
   'Decathlon', 'Croma', 'Blinkit', 'Zepto', 'MakeMyTrip', 'PVR',
 ];
-const categories = ['Food', 'Groceries', 'Shopping', 'Travel', 'Bills', 'Health', 'Fun', 'Transfer'];
+const categories = ['Food and dining', 'Groceries', 'Shopping', 'Transport', 'Bills', 'Health', 'Entertainment', 'Transfers'];
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const transactionCount = 10000;
-
-class Tx {
-  const Tx(this.id, this.income, this.review, this.merchant, this.mark, this.meta, this.amount);
-  final int id;
-  final bool income;
-  final bool review;
-  final String merchant;
-  final String mark;
-  final String meta;
-  final String amount;
-}
 
 String inr(int value) {
   final s = value.toString();
@@ -30,30 +22,88 @@ String inr(int value) {
   return '₹$head,$out';
 }
 
-Tx _make(int i) {
-  final income = i % 9 == 4;
-  final merchant = income ? 'Salary credit' : merchants[(i * 7) % 20];
-  final category = income ? 'Income' : categories[(i * 5) % 8];
-  final rupees = income ? 20000 + (i * 7919) % 60000 : 40 + (i * 7919) % 4960;
-  final day = 28 - (i ~/ 6) % 28;
-  final month = months[11 - (i ~/ 168) % 12];
-  return Tx(i, income, i % 13 == 6, merchant, merchant[0], '$category · $day $month',
-      '${income ? '+' : '−'}${inr(rupees)}');
+String signed(int value) => '${value < 0 ? '−' : '+'}${inr(value.abs())}';
+
+class Tx {
+  Tx(int i)
+    : id = i,
+      income = i % 9 == 4,
+      review = i % 13 == 6,
+      merchant = i % 9 == 4 ? 'Salary credit' : merchants[(i * 7) % 20],
+      category = i % 9 == 4 ? 'Income' : categories[(i * 5) % 8],
+      value = i % 9 == 4 ? 20000 + (i * 7919) % 60000 : -(40 + (i * 7919) % 4960) {
+    initials = merchant.substring(0, 2).toUpperCase();
+    final time = '${1 + (i * 5) % 12}:${((i * 17) % 60).toString().padLeft(2, '0')} ${i % 2 == 0 ? 'pm' : 'am'}';
+    meta = review ? 'Needs a category · $time' : '$category · $time';
+    amount = signed(value);
+    search = '${merchant.toLowerCase()}\n${category.toLowerCase()}';
+  }
+  final int id;
+  final bool income, review;
+  final String merchant, category;
+  final int value;
+  late final String initials, meta, amount, search;
 }
 
-final List<Tx> transactions = List.generate(transactionCount, _make, growable: false);
+final List<Tx> transactions = List.generate(transactionCount, Tx.new, growable: false);
 
-const filters = ['All', 'Income', 'Spending', 'Review'];
-List<Tx> filtered(int f) => switch (f) {
-  1 => transactions.where((t) => t.income).toList(),
-  2 => transactions.where((t) => !t.income).toList(),
-  3 => transactions.where((t) => t.review).toList(),
-  _ => transactions,
+String dayLabel(int g) => switch (g) {
+  0 => 'Today',
+  1 => 'Yesterday',
+  _ => '${28 - g % 28} ${months[11 - (g ~/ 28) % 12]}',
 };
 
-const ranges = ['1M', '3M', '6M', '1Y'];
-double chart(int range, int j) => (24 + (j * 37 + range * 53) % 60 + j).toDouble();
-const spend = [
-  ('Food', '₹18,240', .82), ('Groceries', '₹14,310', .64), ('Shopping', '₹11,480', .51), //
-  ('Bills', '₹8,560', .38), ('Travel', '₹4,930', .22),
-];
+const filterLabels = ['All', 'Money out', 'Money in', 'To review · 769'];
+
+bool passes(Tx t, int filter) => switch (filter) {
+  1 => !t.income,
+  2 => t.income,
+  3 => t.review,
+  _ => true,
+};
+
+// List item kinds. Row kinds carry the card position in their low bits.
+const kSummary = 0, kReviewHeader = 1, kDayHeader = 2, kRow = 3, kReviewRow = 4;
+const kFirst = 8, kLast = 16;
+
+/// Activity's list as flat arrays: what each item is, and its transaction or group.
+class Items {
+  Items(this.kind, this.ref, this.label);
+  final Uint8List kind;
+  final Int32List ref;
+  final List<String?> label; // header totals, by item
+  int get length => kind.length;
+
+  static Items build(int filter, String query) {
+    final q = query.trim().toLowerCase();
+    final kinds = <int>[], refs = <int>[], labels = <String?>[];
+    void card(List<int> ids, int rowKind) {
+      for (var j = 0; j < ids.length; j++) {
+        kinds.add(rowKind | (j == 0 ? kFirst : 0) | (j == ids.length - 1 ? kLast : 0));
+        refs.add(ids[j]);
+        labels.add(null);
+      }
+    }
+
+    if (filter == 0 && q.isEmpty) {
+      kinds.add(kSummary); refs.add(0); labels.add(null);
+      kinds.add(kReviewHeader); refs.add(0); labels.add('2');
+      card(const [6, 19], kReviewRow);
+    }
+    final ids = <int>[];
+    for (var g = 0; g * 6 < transactionCount; g++) {
+      ids.clear();
+      var total = 0;
+      for (var i = g * 6; i < g * 6 + 6 && i < transactionCount; i++) {
+        final t = transactions[i];
+        if (!passes(t, filter) || (q.isNotEmpty && !t.search.contains(q))) continue;
+        ids.add(i);
+        total += t.value;
+      }
+      if (ids.isEmpty) continue;
+      kinds.add(kDayHeader); refs.add(g); labels.add(signed(total));
+      card(ids, kRow);
+    }
+    return Items(Uint8List.fromList(kinds), Int32List.fromList(refs), labels);
+  }
+}

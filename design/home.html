@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en"><head><style data-doop-tokens>:root{--color-bg:#F1EFE7;--color-surface:#F8F7F1;--color-surface-sunken:#E6E3D9;--color-border:#D6D2C6;--color-text:#0E0D0B;--color-text-muted:#55524A;--color-text-faint:#8D897D;--color-brand:#00724F;--color-brand-wash:#DCEBE3;--color-on-brand:#FFFFFF;--color-gain:#2F8F3A;--color-gain-text:#26762F;--color-gain-wash:#E2EFE0;--color-loss:#C5392B;--color-loss-text:#A02B1F;--color-loss-wash:#F4E1DD;--color-warn:#B5872A;--color-warn-text:#77580C;--radius-full:999px;--radius-lg:16px;--radius-xl:24px;--font-display:"Source Serif 4", Georgia, serif;--font-body:"Geist", system-ui, sans-serif;--font-numeric:"Geist Mono", ui-monospace, monospace;--text-caption:12px;--text-body-sm:14px;--text-body:16px;--text-headline:32px;--leading-16:16px;--leading-20:20px;--leading-24:24px;--leading-40:40px;--tracking-wide:0.06em}
+:root[data-doop-theme="dark"],[data-doop-theme="dark"]{--color-bg:#0B0B0A;--color-surface:#121211;--color-surface-sunken:#181817;--color-border:#2A2823;--color-text:#ECEAE2;--color-text-muted:#A8A59B;--color-text-faint:#6F6C64;--color-brand:#3DDC97;--color-brand-wash:#10241C;--color-on-brand:#04140D;--color-gain:#5CCB66;--color-gain-text:#6FD36B;--color-gain-wash:#12230F;--color-loss:#F26E60;--color-loss-text:#F7998C;--color-loss-wash:#2A1310;--color-warn:#DDB052;--color-warn-text:#EBC878;--radius-full:999px;--radius-lg:16px;--radius-xl:24px;--font-display:"Source Serif 4", Georgia, serif;--font-body:"Geist", system-ui, sans-serif;--font-numeric:"Geist Mono", ui-monospace, monospace;--text-caption:12px;--text-body-sm:14px;--text-body:16px;--text-headline:32px;--leading-16:16px;--leading-20:20px;--leading-24:24px;--leading-40:40px;--tracking-wide:0.06em}</style><meta charset="utf-8">
+<link rel="stylesheet" data-doop-webfonts href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&amp;family=Geist+Mono:wght@400..600&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&amp;display=swap">
+<style>
+*{margin:0;box-sizing:border-box}
+body{width:390px;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);-webkit-font-smoothing:antialiased}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top-bar{height:56px;padding:0 16px;display:flex;align-items:center;justify-content:space-between}
+.top-actions{display:flex;gap:4px;align-items:center}
+.plain-btn{width:44px;height:44px;display:grid;place-items:center;color:var(--color-text-muted)}
+.avatar{width:40px;height:40px;margin-left:4px;border-radius:var(--radius-full);background:var(--color-text);color:var(--color-bg);display:grid;place-items:center;font-size:14px;font-weight:600;letter-spacing:.02em}
+.greeting{padding:8px 16px 0}
+.greeting-date{font-family:var(--font-numeric);font-size:var(--text-caption);line-height:var(--leading-16);letter-spacing:var(--tracking-wide);text-transform:uppercase;color:var(--color-text-faint)}
+.greeting-title{margin-top:4px;font-family:var(--font-display);font-size:var(--text-headline);line-height:var(--leading-40);letter-spacing:-.5px;font-weight:400}
+.greeting-title em{font-style:italic;color:var(--color-brand)}
+.stack{padding:24px 16px 0;display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:20px}
+.eyebrow{display:flex;align-items:center;justify-content:space-between;font-size:var(--text-body-sm);line-height:var(--leading-20);color:var(--color-text-muted)}
+.stamp{font-family:var(--font-numeric);font-size:12px;color:var(--color-text-faint)}
+.hero-amount{margin-top:6px;font-family:var(--font-numeric);font-size:40px;line-height:48px;letter-spacing:-.03em;font-weight:500;font-variant-numeric:tabular-nums}
+.hero-amount small{font-size:24px;color:var(--color-text-faint);margin-right:2px;vertical-align:4px}
+.mid-amount{font-size:32px;line-height:40px}
+.mid-amount small{font-size:20px}
+.hero-change{margin-top:6px;display:flex;align-items:center;gap:8px;font-size:var(--text-caption);color:var(--color-text-faint)}
+.spark{margin:12px -4px 0;display:block;width:calc(100% + 8px);height:48px}
+.split{margin-top:16px;padding-top:14px;border-top:1px solid var(--color-border);display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+.split-label{font-size:var(--text-caption);line-height:var(--leading-16);color:var(--color-text-muted)}
+.split-value{margin-top:2px;font-family:var(--font-numeric);font-size:var(--text-body);line-height:var(--leading-24);font-variant-numeric:tabular-nums}
+.go{display:flex;align-items:center;gap:2px;font-size:var(--text-body-sm);line-height:var(--leading-20);font-weight:500;color:var(--color-brand);white-space:nowrap}
+.flow{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.legend{display:flex;align-items:center;gap:6px;font-size:var(--text-caption);line-height:var(--leading-16);color:var(--color-text-muted)}
+.legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.pace{margin-top:16px;padding-top:16px;border-top:1px solid var(--color-border)}
+.swipe{display:flex;gap:12px;margin:0 -16px;padding:0 16px;overflow:hidden}
+.swipe > div{width:296px;flex:none;display:flex}
+.pager{display:flex;gap:6px;justify-content:center;margin-top:-4px}
+.pager span{width:6px;height:6px;border-radius:3px;background:var(--color-border)}
+.pager span.on{width:18px;background:var(--color-text)}
+.list{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:0;overflow:hidden}
+.list > * + *{border-top:1px solid var(--color-border)}
+.sec{margin-bottom:-8px}
+.tabbar-wrap{position:sticky;bottom:0;margin-top:32px}
+.home-indicator{height:34px;display:grid;place-items:center;background:var(--color-surface)}
+.home-indicator span{width:134px;height:5px;border-radius:3px;background:var(--color-text)}
+.tab-hotspots{position:absolute;left:0;right:0;top:0;bottom:34px;display:flex}
+.tab-hotspots div{flex:1}
+/* Prototype scrolling: the phone is 844 tall, content scrolls under a fixed status bar and tab bar */
+html{height:100%;overflow:hidden}
+body{height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+body::-webkit-scrollbar{display:none}
+body > div:first-of-type{position:sticky;top:0;z-index:20;background:var(--color-bg)}
+.tabbar-wrap{z-index:20}
+.swipe{overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none}
+.swipe::-webkit-scrollbar{display:none}
+.swipe > div{scroll-snap-align:start}
+</style><style data-doop-component-css="c5gd5eccpe">
+:where([data-doop-instance="c5gd5eccpe"]) .status, .status:where([data-doop-instance="c5gd5eccpe"]) {width:100%;height:48px;padding:0 24px 0 32px;display:flex;align-items:center;justify-content:space-between;font-family:var(--font-body);font-size:15px;font-weight:600;color:var(--color-text)}
+:where([data-doop-instance="c5gd5eccpe"]) .status-icons, .status-icons:where([data-doop-instance="c5gd5eccpe"]) {display:flex;gap:6px;align-items:center}
+:where([data-doop-instance="c5gd5eccpe"]) .status[data-tone=light], .status[data-tone=light]:where([data-doop-instance="c5gd5eccpe"]) {color:#fff}
+</style>
+<style data-doop-component-css="c0jau6ho7y">
+:where([data-doop-instance="c0jau6ho7y"]) .logo-lockup, .logo-lockup:where([data-doop-instance="c0jau6ho7y"]) {display:inline-flex;align-items:center;gap:8px;color:#0E0D0B}
+:where([data-doop-instance="c0jau6ho7y"]) .logo-lockup-word, .logo-lockup-word:where([data-doop-instance="c0jau6ho7y"]) {font-family:var(--font-body);font-weight:500;font-size:20px;line-height:24px;letter-spacing:-0.02em}
+:where([data-doop-instance="c0jau6ho7y"]) .logo-lockup[data-size=md] .logo-mark, .logo-lockup[data-size=md]:where([data-doop-instance="c0jau6ho7y"]) .logo-mark {height:32px}
+:where([data-doop-instance="c0jau6ho7y"]) .logo-lockup[data-size=md] .logo-lockup-word, .logo-lockup[data-size=md]:where([data-doop-instance="c0jau6ho7y"]) .logo-lockup-word {font-size:24px;line-height:32px}
+:where([data-doop-instance="c0jau6ho7y"]) .logo-lockup[data-size=md], .logo-lockup[data-size=md]:where([data-doop-instance="c0jau6ho7y"]) {gap:12px}
+:where([data-doop-instance="c0jau6ho7y"]) .logo-lockup[data-size=lg] .logo-mark, .logo-lockup[data-size=lg]:where([data-doop-instance="c0jau6ho7y"]) .logo-mark {height:56px}
+:where([data-doop-instance="c0jau6ho7y"]) .logo-lockup[data-size=lg] .logo-lockup-word, .logo-lockup[data-size=lg]:where([data-doop-instance="c0jau6ho7y"]) .logo-lockup-word {font-size:40px;line-height:48px}
+:where([data-doop-instance="c0jau6ho7y"]) .logo-lockup[data-size=lg], .logo-lockup[data-size=lg]:where([data-doop-instance="c0jau6ho7y"]) {gap:16px}
+:where([data-doop-instance="c0jau6ho7y"]) .logo-lockup[data-tone=on-dark], .logo-lockup[data-tone=on-dark]:where([data-doop-instance="c0jau6ho7y"]) {color:#F1EFE7}
+:where([data-doop-instance="c0jau6ho7y"]) .logo-lockup[data-tone=on-dark] .logo-mark-upper, .logo-lockup[data-tone=on-dark]:where([data-doop-instance="c0jau6ho7y"]) .logo-mark-upper {fill:#3DDC97}
+:where([data-doop-instance="c0jau6ho7y"]) .logo-lockup[data-tone=on-dark] .logo-mark-lower, .logo-lockup[data-tone=on-dark]:where([data-doop-instance="c0jau6ho7y"]) .logo-mark-lower {fill:#1F7A5A}
+:where([data-doop-instance="c0jau6ho7y"]) .logo-lockup[data-tone=mono], .logo-lockup[data-tone=mono]:where([data-doop-instance="c0jau6ho7y"]) {color:#000000}
+:where([data-doop-instance="c0jau6ho7y"]) .logo-lockup[data-tone=mono] .logo-mark-upper, .logo-lockup[data-tone=mono]:where([data-doop-instance="c0jau6ho7y"]) .logo-mark-upper, :where([data-doop-instance="c0jau6ho7y"]) .logo-lockup[data-tone=mono] .logo-mark-lower, .logo-lockup[data-tone=mono]:where([data-doop-instance="c0jau6ho7y"]) .logo-mark-lower {fill:#000000}
+:where([data-doop-instance="c0jau6ho7y"]) .logo-lockup[data-tone=white], .logo-lockup[data-tone=white]:where([data-doop-instance="c0jau6ho7y"]) {color:#FFFFFF}
+:where([data-doop-instance="c0jau6ho7y"]) .logo-lockup[data-tone=white] .logo-mark-upper, .logo-lockup[data-tone=white]:where([data-doop-instance="c0jau6ho7y"]) .logo-mark-upper, :where([data-doop-instance="c0jau6ho7y"]) .logo-lockup[data-tone=white] .logo-mark-lower, .logo-lockup[data-tone=white]:where([data-doop-instance="c0jau6ho7y"]) .logo-mark-lower {fill:#FFFFFF}
+</style>
+<style data-doop-component-css="caym54eag9">
+:where([data-doop-instance="caym54eag9"]) .logo-mark, .logo-mark:where([data-doop-instance="caym54eag9"]) {display:block;height:32px;width:auto;aspect-ratio:498/592}
+:where([data-doop-instance="caym54eag9"]) .logo-mark[data-size=sm], .logo-mark[data-size=sm]:where([data-doop-instance="caym54eag9"]) {height:24px}
+:where([data-doop-instance="caym54eag9"]) .logo-mark[data-size=lg], .logo-mark[data-size=lg]:where([data-doop-instance="caym54eag9"]) {height:48px}
+:where([data-doop-instance="caym54eag9"]) .logo-mark[data-size=xl], .logo-mark[data-size=xl]:where([data-doop-instance="caym54eag9"]) {height:96px}
+:where([data-doop-instance="caym54eag9"]) .logo-mark-upper, .logo-mark-upper:where([data-doop-instance="caym54eag9"]) {fill:#00724F}
+:where([data-doop-instance="caym54eag9"]) .logo-mark-lower, .logo-mark-lower:where([data-doop-instance="caym54eag9"]) {fill:#7FBFA6}
+:where([data-doop-instance="caym54eag9"]) .logo-mark[data-tone=on-dark] .logo-mark-upper, .logo-mark[data-tone=on-dark]:where([data-doop-instance="caym54eag9"]) .logo-mark-upper {fill:#3DDC97}
+:where([data-doop-instance="caym54eag9"]) .logo-mark[data-tone=on-dark] .logo-mark-lower, .logo-mark[data-tone=on-dark]:where([data-doop-instance="caym54eag9"]) .logo-mark-lower {fill:#1F7A5A}
+:where([data-doop-instance="caym54eag9"]) .logo-mark[data-tone=mono] .logo-mark-upper, .logo-mark[data-tone=mono]:where([data-doop-instance="caym54eag9"]) .logo-mark-upper, :where([data-doop-instance="caym54eag9"]) .logo-mark[data-tone=mono] .logo-mark-lower, .logo-mark[data-tone=mono]:where([data-doop-instance="caym54eag9"]) .logo-mark-lower {fill:#000000}
+:where([data-doop-instance="caym54eag9"]) .logo-mark[data-tone=white] .logo-mark-upper, .logo-mark[data-tone=white]:where([data-doop-instance="caym54eag9"]) .logo-mark-upper, :where([data-doop-instance="caym54eag9"]) .logo-mark[data-tone=white] .logo-mark-lower, .logo-mark[data-tone=white]:where([data-doop-instance="caym54eag9"]) .logo-mark-lower {fill:#FFFFFF}
+</style>
+<style data-doop-component-css="c6lum6oo16">
+:where([data-doop-instance="c6lum6oo16"]) .icon-button, .icon-button:where([data-doop-instance="c6lum6oo16"]) {position:relative;flex:none;width:40px;height:40px;padding:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:var(--color-surface);border:1px solid var(--color-border);box-shadow:0 1px 2px rgba(14,13,11,.06);color:var(--color-text);cursor:pointer;transition:background-color .12s ease,border-color .12s ease,transform .12s ease}
+:where([data-doop-instance="c6lum6oo16"]) .icon-button::before, .icon-button:where([data-doop-instance="c6lum6oo16"])::before {content:"";position:absolute;inset:-4px;border-radius:999px}
+:where([data-doop-instance="c6lum6oo16"]) .icon-button:hover, .icon-button:where([data-doop-instance="c6lum6oo16"]):hover {background:var(--color-bg);border-color:var(--color-text-faint)}
+:where([data-doop-instance="c6lum6oo16"]) .icon-button:active, .icon-button:where([data-doop-instance="c6lum6oo16"]):active {transform:scale(.94)}
+:where([data-doop-instance="c6lum6oo16"]) .icon-button:focus-visible, .icon-button:where([data-doop-instance="c6lum6oo16"]):focus-visible {outline:2px solid var(--color-brand);outline-offset:2px}
+:where([data-doop-instance="c6lum6oo16"]) .icon-button-glyph, .icon-button-glyph:where([data-doop-instance="c6lum6oo16"]) {display:flex;width:20px;height:20px}
+:where([data-doop-instance="c6lum6oo16"]) .icon-button-glyph svg, .icon-button-glyph:where([data-doop-instance="c6lum6oo16"]) svg {display:none;width:100%;height:100%}
+:where([data-doop-instance="c6lum6oo16"]) .icon-button:not([data-icon]) .icon-button-back, .icon-button:where([data-doop-instance="c6lum6oo16"]):not([data-icon]) .icon-button-back, :where([data-doop-instance="c6lum6oo16"]) .icon-button[data-icon=back] .icon-button-back, .icon-button[data-icon=back]:where([data-doop-instance="c6lum6oo16"]) .icon-button-back, :where([data-doop-instance="c6lum6oo16"]) .icon-button[data-icon=close] .icon-button-close, .icon-button[data-icon=close]:where([data-doop-instance="c6lum6oo16"]) .icon-button-close, :where([data-doop-instance="c6lum6oo16"]) .icon-button[data-icon=bell] .icon-button-bell, .icon-button[data-icon=bell]:where([data-doop-instance="c6lum6oo16"]) .icon-button-bell, :where([data-doop-instance="c6lum6oo16"]) .icon-button[data-icon=search] .icon-button-search, .icon-button[data-icon=search]:where([data-doop-instance="c6lum6oo16"]) .icon-button-search, :where([data-doop-instance="c6lum6oo16"]) .icon-button[data-icon=more] .icon-button-more, .icon-button[data-icon=more]:where([data-doop-instance="c6lum6oo16"]) .icon-button-more, :where([data-doop-instance="c6lum6oo16"]) .icon-button[data-icon=settings] .icon-button-settings, .icon-button[data-icon=settings]:where([data-doop-instance="c6lum6oo16"]) .icon-button-settings, :where([data-doop-instance="c6lum6oo16"]) .icon-button[data-icon=plus] .icon-button-plus, .icon-button[data-icon=plus]:where([data-doop-instance="c6lum6oo16"]) .icon-button-plus, :where([data-doop-instance="c6lum6oo16"]) .icon-button[data-icon=export] .icon-button-export, .icon-button[data-icon=export]:where([data-doop-instance="c6lum6oo16"]) .icon-button-export {display:block}
+:where([data-doop-instance="c6lum6oo16"]) .icon-button[data-tone=ghost], .icon-button[data-tone=ghost]:where([data-doop-instance="c6lum6oo16"]) {background:transparent;border-color:transparent;box-shadow:none;color:var(--color-text-muted)}
+:where([data-doop-instance="c6lum6oo16"]) .icon-button[data-tone=ghost]:hover, .icon-button[data-tone=ghost]:where([data-doop-instance="c6lum6oo16"]):hover {background:var(--color-surface-sunken);color:var(--color-text)}
+:where([data-doop-instance="c6lum6oo16"]) .icon-button[data-tone=solid], .icon-button[data-tone=solid]:where([data-doop-instance="c6lum6oo16"]) {background:var(--color-text);border-color:var(--color-text);box-shadow:none;color:var(--color-bg)}
+:where([data-doop-instance="c6lum6oo16"]) .icon-button[data-tone=solid]:hover, .icon-button[data-tone=solid]:where([data-doop-instance="c6lum6oo16"]):hover {background:#2B2925}
+:where([data-doop-instance="c6lum6oo16"]) .icon-button[data-size=sm], .icon-button[data-size=sm]:where([data-doop-instance="c6lum6oo16"]) {width:32px;height:32px}
+:where([data-doop-instance="c6lum6oo16"]) .icon-button[data-size=sm] .icon-button-glyph, .icon-button[data-size=sm]:where([data-doop-instance="c6lum6oo16"]) .icon-button-glyph {width:16px;height:16px}
+:where([data-doop-instance="c6lum6oo16"]) .icon-button[data-size=sm]::before, .icon-button[data-size=sm]:where([data-doop-instance="c6lum6oo16"])::before {inset:-6px}
+:where([data-doop-instance="c6lum6oo16"]) .icon-button[data-size=lg], .icon-button[data-size=lg]:where([data-doop-instance="c6lum6oo16"]) {width:48px;height:48px}
+:where([data-doop-instance="c6lum6oo16"]) .icon-button-badge, .icon-button-badge:where([data-doop-instance="c6lum6oo16"]) {position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:999px;background:var(--color-loss);box-shadow:0 0 0 2px var(--color-surface)}
+:where([data-doop-instance="c6lum6oo16"]) .icon-button[data-size=sm] .icon-button-badge, .icon-button[data-size=sm]:where([data-doop-instance="c6lum6oo16"]) .icon-button-badge {top:5px;right:6px;width:6px;height:6px}
+:where([data-doop-instance="c6lum6oo16"]) .icon-button[data-size=lg] .icon-button-badge, .icon-button[data-size=lg]:where([data-doop-instance="c6lum6oo16"]) .icon-button-badge {top:11px;right:12px}
+</style>
+<style data-doop-component-css="c84i0zkqhq">
+:where([data-doop-instance="c84i0zkqhq"]) .attn, .attn:where([data-doop-instance="c84i0zkqhq"]) {display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;border-radius:16px;background:#F6EBD3;color:var(--color-warn-text);font-family:var(--font-body);cursor:pointer;transition:background-color .14s ease,transform .12s ease}
+:where([data-doop-instance="c84i0zkqhq"]) .attn:hover, .attn:where([data-doop-instance="c84i0zkqhq"]):hover {background:#F1E1BF}
+:where([data-doop-instance="c84i0zkqhq"]) .attn:active, .attn:where([data-doop-instance="c84i0zkqhq"]):active {transform:scale(.99)}
+:where([data-doop-instance="c84i0zkqhq"]) .attn:focus-visible, .attn:where([data-doop-instance="c84i0zkqhq"]):focus-visible {outline:2px solid var(--color-warn);outline-offset:2px}
+:where([data-doop-instance="c84i0zkqhq"]) .attn svg, .attn:where([data-doop-instance="c84i0zkqhq"]) svg {flex:none;transition:transform .16s ease}
+:where([data-doop-instance="c84i0zkqhq"]) .attn:hover svg, .attn:where([data-doop-instance="c84i0zkqhq"]):hover svg {transform:translateX(2px)}
+:where([data-doop-instance="c84i0zkqhq"]) .attn-count, .attn-count:where([data-doop-instance="c84i0zkqhq"]) {width:28px;height:28px;flex:none;border-radius:999px;background:var(--color-warn);color:#fff;display:grid;place-items:center;font-family:var(--font-numeric);font-size:13px;font-weight:600}
+:where([data-doop-instance="c84i0zkqhq"]) .attn-text, .attn-text:where([data-doop-instance="c84i0zkqhq"]) {flex:1;min-width:0;display:flex;flex-direction:column}
+:where([data-doop-instance="c84i0zkqhq"]) .attn-title, .attn-title:where([data-doop-instance="c84i0zkqhq"]) {font-size:14px;line-height:20px;font-weight:600}
+:where([data-doop-instance="c84i0zkqhq"]) .attn-meta, .attn-meta:where([data-doop-instance="c84i0zkqhq"]) {font-size:12px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<style data-doop-component-css="clk70vpm3d">
+:where([data-doop-instance="clk70vpm3d"]) .trend-badge, .trend-badge:where([data-doop-instance="clk70vpm3d"]) {display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:8px;font-family:var(--font-numeric);font-size:12px;line-height:16px;font-weight:500;background:var(--color-gain-wash);color:var(--color-gain-text);white-space:nowrap}
+:where([data-doop-instance="clk70vpm3d"]) .trend-badge-arrow, .trend-badge-arrow:where([data-doop-instance="clk70vpm3d"]) {display:block;flex:none}
+:where([data-doop-instance="clk70vpm3d"]) .trend-badge[data-tone=loss], .trend-badge[data-tone=loss]:where([data-doop-instance="clk70vpm3d"]) {background:var(--color-loss-wash);color:var(--color-loss-text)}
+:where([data-doop-instance="clk70vpm3d"]) .trend-badge[data-tone=loss] .trend-badge-arrow, .trend-badge[data-tone=loss]:where([data-doop-instance="clk70vpm3d"]) .trend-badge-arrow {transform:rotate(90deg)}
+:where([data-doop-instance="clk70vpm3d"]) .trend-badge[data-tone=neutral], .trend-badge[data-tone=neutral]:where([data-doop-instance="clk70vpm3d"]) {background:var(--color-surface-sunken);color:var(--color-text-muted)}
+:where([data-doop-instance="clk70vpm3d"]) .trend-badge[data-tone=neutral] .trend-badge-arrow, .trend-badge[data-tone=neutral]:where([data-doop-instance="clk70vpm3d"]) .trend-badge-arrow {transform:rotate(45deg)}
+:where([data-doop-instance="clk70vpm3d"]) .trend-badge[data-direction=up] .trend-badge-arrow, .trend-badge[data-direction=up]:where([data-doop-instance="clk70vpm3d"]) .trend-badge-arrow {transform:none}
+:where([data-doop-instance="clk70vpm3d"]) .trend-badge[data-direction=down] .trend-badge-arrow, .trend-badge[data-direction=down]:where([data-doop-instance="clk70vpm3d"]) .trend-badge-arrow {transform:rotate(90deg)}
+</style>
+<style data-doop-component-css="cayi398fkx">
+:where([data-doop-instance="cayi398fkx"]) .pbar, .pbar:where([data-doop-instance="cayi398fkx"]) {width:100%;font-family:var(--font-body)}
+:where([data-doop-instance="cayi398fkx"]) .pbar-row, .pbar-row:where([data-doop-instance="cayi398fkx"]) {display:flex;justify-content:space-between;gap:12px;font-size:14px;line-height:20px;font-weight:500}
+:where([data-doop-instance="cayi398fkx"]) .pbar-figure, .pbar-figure:where([data-doop-instance="cayi398fkx"]) {font-family:var(--font-numeric);font-weight:400;font-size:13px;color:var(--color-text-muted)}
+:where([data-doop-instance="cayi398fkx"]) .pbar-track, .pbar-track:where([data-doop-instance="cayi398fkx"]) {margin-top:8px;height:8px;border-radius:4px;background:var(--color-surface-sunken);overflow:hidden}
+:where([data-doop-instance="cayi398fkx"]) .pbar-track i, .pbar-track:where([data-doop-instance="cayi398fkx"]) i {display:block;height:100%;width:75%;border-radius:4px;background:var(--color-brand)}
+:where([data-doop-instance="cayi398fkx"]) .pbar[data-level="10"] i, .pbar[data-level="10"]:where([data-doop-instance="cayi398fkx"]) i {width:10%}
+:where([data-doop-instance="cayi398fkx"]) .pbar[data-level="25"] i, .pbar[data-level="25"]:where([data-doop-instance="cayi398fkx"]) i {width:25%}
+:where([data-doop-instance="cayi398fkx"]) .pbar[data-level="50"] i, .pbar[data-level="50"]:where([data-doop-instance="cayi398fkx"]) i {width:50%}
+:where([data-doop-instance="cayi398fkx"]) .pbar[data-level="90"] i, .pbar[data-level="90"]:where([data-doop-instance="cayi398fkx"]) i {width:90%}
+:where([data-doop-instance="cayi398fkx"]) .pbar[data-level="100"] i, .pbar[data-level="100"]:where([data-doop-instance="cayi398fkx"]) i {width:100%}
+:where([data-doop-instance="cayi398fkx"]) .pbar-note, .pbar-note:where([data-doop-instance="cayi398fkx"]) {margin-top:6px;font-size:12px;line-height:16px;color:var(--color-text-muted)}
+:where([data-doop-instance="cayi398fkx"]) .pbar[data-tone=near] i, .pbar[data-tone=near]:where([data-doop-instance="cayi398fkx"]) i {background:var(--color-warn)}
+:where([data-doop-instance="cayi398fkx"]) .pbar[data-tone=over] i, .pbar[data-tone=over]:where([data-doop-instance="cayi398fkx"]) i {background:var(--color-loss)}
+:where([data-doop-instance="cayi398fkx"]) .pbar[data-tone=over] .pbar-note, .pbar[data-tone=over]:where([data-doop-instance="cayi398fkx"]) .pbar-note {color:var(--color-loss-text)}
+</style>
+<style data-doop-component-css="corexsog5a">
+:where([data-doop-instance="corexsog5a"]) .section-header, .section-header:where([data-doop-instance="corexsog5a"]) {display:flex;align-items:center;justify-content:space-between;height:32px}
+:where([data-doop-instance="corexsog5a"]) .section-header-title, .section-header-title:where([data-doop-instance="corexsog5a"]) {margin:0;font-family:var(--font-body);font-size:18px;line-height:28px;font-weight:600;letter-spacing:-0.01em;color:var(--color-text)}
+:where([data-doop-instance="corexsog5a"]) .section-header-action, .section-header-action:where([data-doop-instance="corexsog5a"]) {border:0;background:none;padding:0;font-family:var(--font-body);font-size:14px;line-height:20px;font-weight:500;color:var(--color-brand);cursor:pointer}
+:where([data-doop-instance="corexsog5a"]) .section-header-action:hover, .section-header-action:where([data-doop-instance="corexsog5a"]):hover {text-decoration:underline;text-underline-offset:3px}
+</style>
+<style data-doop-component-css="ctom33kz9b">
+:where([data-doop-instance="ctom33kz9b"]) .insight, .insight:where([data-doop-instance="ctom33kz9b"]) {width:100%;height:100%;display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:16px;background:var(--color-surface);border:1px solid var(--color-border);font-family:var(--font-body);cursor:pointer;transition:border-color .16s ease,box-shadow .16s ease,transform .16s cubic-bezier(.3,.7,.3,1)}
+:where([data-doop-instance="ctom33kz9b"]) .insight:hover, .insight:where([data-doop-instance="ctom33kz9b"]):hover {border-color:var(--color-text-faint);box-shadow:0 6px 18px rgba(14,13,11,.07);transform:translateY(-2px)}
+:where([data-doop-instance="ctom33kz9b"]) .insight:active, .insight:where([data-doop-instance="ctom33kz9b"]):active {transform:translateY(0) scale(.99);box-shadow:none}
+:where([data-doop-instance="ctom33kz9b"]) .insight-kind, .insight-kind:where([data-doop-instance="ctom33kz9b"]) {display:flex;align-items:center;gap:6px;font-family:var(--font-numeric);font-size:11px;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-faint)}
+:where([data-doop-instance="ctom33kz9b"]) .insight-kind i, .insight-kind:where([data-doop-instance="ctom33kz9b"]) i {width:6px;height:6px;border-radius:50%;background:var(--color-loss)}
+:where([data-doop-instance="ctom33kz9b"]) .insight[data-tone=down] .insight-kind i, .insight[data-tone=down]:where([data-doop-instance="ctom33kz9b"]) .insight-kind i {background:var(--color-gain)}
+:where([data-doop-instance="ctom33kz9b"]) .insight[data-tone=neutral] .insight-kind i, .insight[data-tone=neutral]:where([data-doop-instance="ctom33kz9b"]) .insight-kind i {background:var(--color-text-faint)}
+:where([data-doop-instance="ctom33kz9b"]) .insight-title, .insight-title:where([data-doop-instance="ctom33kz9b"]) {font-size:16px;line-height:24px;font-weight:600;color:var(--color-text)}
+:where([data-doop-instance="ctom33kz9b"]) .insight-body, .insight-body:where([data-doop-instance="ctom33kz9b"]) {font-size:14px;line-height:20px;color:var(--color-text-muted)}
+:where([data-doop-instance="ctom33kz9b"]) .insight-link, .insight-link:where([data-doop-instance="ctom33kz9b"]) {margin-top:auto;display:flex;align-items:center;gap:4px;font-size:14px;font-weight:500;color:var(--color-brand)}
+:where([data-doop-instance="ctom33kz9b"]) .insight-link svg, .insight-link:where([data-doop-instance="ctom33kz9b"]) svg {transition:transform .16s ease}
+:where([data-doop-instance="ctom33kz9b"]) .insight:hover .insight-link svg, .insight:where([data-doop-instance="ctom33kz9b"]):hover .insight-link svg {transform:translateX(3px)}
+@media (prefers-reduced-motion:reduce) {
+:where([data-doop-instance="ctom33kz9b"]) .insight, .insight:where([data-doop-instance="ctom33kz9b"]), :where([data-doop-instance="ctom33kz9b"]) .insight-link svg, .insight-link:where([data-doop-instance="ctom33kz9b"]) svg {transition:none}
+:where([data-doop-instance="ctom33kz9b"]) .insight:hover, .insight:where([data-doop-instance="ctom33kz9b"]):hover {transform:none}
+}
+</style>
+<style data-doop-component-css="ccg0ahlcod">
+:where([data-doop-instance="ccg0ahlcod"]) .list-row, .list-row:where([data-doop-instance="ccg0ahlcod"]) {display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 16px;background:var(--color-surface);cursor:pointer;transition:background-color .12s ease}
+:where([data-doop-instance="ccg0ahlcod"]) .list-row:hover, .list-row:where([data-doop-instance="ccg0ahlcod"]):hover {background:var(--color-surface-sunken)}
+:where([data-doop-instance="ccg0ahlcod"]) .list-row:active, .list-row:where([data-doop-instance="ccg0ahlcod"]):active {background:var(--color-border)}
+:where([data-doop-instance="ccg0ahlcod"]) .list-row:focus-visible, .list-row:where([data-doop-instance="ccg0ahlcod"]):focus-visible {outline:2px solid var(--color-brand);outline-offset:-2px}
+:where([data-doop-instance="ccg0ahlcod"]) .list-row-leading, .list-row-leading:where([data-doop-instance="ccg0ahlcod"]) {flex:none;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--color-surface-sunken);font-family:var(--font-body);font-size:14px;line-height:20px;font-weight:600;color:var(--color-text-muted);transition:background-color .12s ease}
+:where([data-doop-instance="ccg0ahlcod"]) .list-row:hover .list-row-leading, .list-row:where([data-doop-instance="ccg0ahlcod"]):hover .list-row-leading {background:var(--color-surface)}
+:where([data-doop-instance="ccg0ahlcod"]) .list-row-text, .list-row-text:where([data-doop-instance="ccg0ahlcod"]) {flex:1;min-width:0;display:flex;flex-direction:column}
+:where([data-doop-instance="ccg0ahlcod"]) .list-row-title, .list-row-title:where([data-doop-instance="ccg0ahlcod"]) {font-family:var(--font-body);font-size:16px;line-height:24px;font-weight:500;color:var(--color-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:where([data-doop-instance="ccg0ahlcod"]) .list-row-meta, .list-row-meta:where([data-doop-instance="ccg0ahlcod"]) {font-family:var(--font-body);font-size:14px;line-height:20px;color:var(--color-text-muted)}
+:where([data-doop-instance="ccg0ahlcod"]) .list-row-amount, .list-row-amount:where([data-doop-instance="ccg0ahlcod"]) {font-family:var(--font-numeric);font-variant-numeric:tabular-nums;font-size:16px;line-height:24px;font-weight:500;color:var(--color-text)}
+:where([data-doop-instance="ccg0ahlcod"]) .list-row[data-tone=gain] .list-row-amount, .list-row[data-tone=gain]:where([data-doop-instance="ccg0ahlcod"]) .list-row-amount {color:var(--color-gain-text)}
+:where([data-doop-instance="ccg0ahlcod"]) .list-row[data-tone=loss] .list-row-amount, .list-row[data-tone=loss]:where([data-doop-instance="ccg0ahlcod"]) .list-row-amount {color:var(--color-loss-text)}
+</style>
+<style data-doop-component-css="chqg4j9dgn">
+:where([data-doop-instance="chqg4j9dgn"]) .cpe, .cpe:where([data-doop-instance="chqg4j9dgn"]) {width:100%;padding:16px;border-radius:24px;background:var(--color-text);color:var(--color-bg);font-family:var(--font-body)}
+:where([data-doop-instance="chqg4j9dgn"]) .cpe-head, .cpe-head:where([data-doop-instance="chqg4j9dgn"]) {display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:600}
+:where([data-doop-instance="chqg4j9dgn"]) .cpe-orb, .cpe-orb:where([data-doop-instance="chqg4j9dgn"]) {width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--color-brand);color:#fff}
+:where([data-doop-instance="chqg4j9dgn"]) .cpe-box, .cpe-box:where([data-doop-instance="chqg4j9dgn"]) {margin-top:12px;height:44px;padding:0 16px;border-radius:22px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;font-size:14px;color:#A8A59B;cursor:text;transition:background-color .14s ease,border-color .14s ease}
+:where([data-doop-instance="chqg4j9dgn"]) .cpe-box:hover, .cpe-box:where([data-doop-instance="chqg4j9dgn"]):hover {background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28)}
+:where([data-doop-instance="chqg4j9dgn"]) .cpe-asks, .cpe-asks:where([data-doop-instance="chqg4j9dgn"]) {margin-top:10px;display:flex;gap:8px;overflow:hidden}
+:where([data-doop-instance="chqg4j9dgn"]) .cpe-asks span, .cpe-asks:where([data-doop-instance="chqg4j9dgn"]) span {flex:none;height:32px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.1);display:flex;align-items:center;font-size:13px;white-space:nowrap;cursor:pointer;transition:background-color .14s ease,transform .12s ease}
+:where([data-doop-instance="chqg4j9dgn"]) .cpe-asks span:hover, .cpe-asks:where([data-doop-instance="chqg4j9dgn"]) span:hover {background:rgba(255,255,255,.18)}
+:where([data-doop-instance="chqg4j9dgn"]) .cpe-asks span:active, .cpe-asks:where([data-doop-instance="chqg4j9dgn"]) span:active {transform:scale(.96)}
+</style>
+<style data-doop-component-css="c3bh9ctzbq">
+:where([data-doop-instance="c3bh9ctzbq"]) .tab-bar, .tab-bar:where([data-doop-instance="c3bh9ctzbq"]) {display:grid;grid-template-columns:repeat(5,1fr);width:100%;padding:8px 4px 24px;background:var(--color-surface);border-top:1px solid var(--color-border)}
+:where([data-doop-instance="c3bh9ctzbq"]) .tab-item, .tab-item:where([data-doop-instance="c3bh9ctzbq"]) {display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--color-text-faint);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .18s ease}
+:where([data-doop-instance="c3bh9ctzbq"]) .tab-item:hover, .tab-item:where([data-doop-instance="c3bh9ctzbq"]):hover {color:var(--color-text-muted)}
+:where([data-doop-instance="c3bh9ctzbq"]) .tab-item:hover .tab-icon, .tab-item:where([data-doop-instance="c3bh9ctzbq"]):hover .tab-icon {background:var(--color-surface-sunken)}
+:where([data-doop-instance="c3bh9ctzbq"]) .tab-item:active .tab-icon, .tab-item:where([data-doop-instance="c3bh9ctzbq"]):active .tab-icon, :where([data-doop-instance="c3bh9ctzbq"]) .tab-item:active .tab-orb, .tab-item:where([data-doop-instance="c3bh9ctzbq"]):active .tab-orb {transform:scale(.92)}
+:where([data-doop-instance="c3bh9ctzbq"]) .tab-icon, .tab-icon:where([data-doop-instance="c3bh9ctzbq"]) {width:56px;height:32px;border-radius:999px;display:flex;align-items:center;justify-content:center;transition:background-color .22s ease,transform .12s ease}
+:where([data-doop-instance="c3bh9ctzbq"]) .tab-label, .tab-label:where([data-doop-instance="c3bh9ctzbq"]) {font-family:var(--font-body);font-size:12px;line-height:16px;font-weight:500;white-space:nowrap}
+:where([data-doop-instance="c3bh9ctzbq"]) .tab-orb, .tab-orb:where([data-doop-instance="c3bh9ctzbq"]) {width:48px;height:48px;margin-top:-20px;margin-bottom:-4px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--color-text);color:var(--color-bg);box-shadow:0 0 0 4px var(--color-surface),0 6px 16px rgba(14,13,11,.18);transition:background-color .22s ease,transform .12s ease}
+:where([data-doop-instance="c3bh9ctzbq"]) .tab-companion:hover .tab-orb, .tab-companion:where([data-doop-instance="c3bh9ctzbq"]):hover .tab-orb {background:#2B2925}
+:where([data-doop-instance="c3bh9ctzbq"]) .tab-bar:not([data-active]) .tab-item[data-tab=home], .tab-bar:where([data-doop-instance="c3bh9ctzbq"]):not([data-active]) .tab-item[data-tab=home], :where([data-doop-instance="c3bh9ctzbq"]) .tab-bar[data-active=home] .tab-item[data-tab=home], .tab-bar[data-active=home]:where([data-doop-instance="c3bh9ctzbq"]) .tab-item[data-tab=home], :where([data-doop-instance="c3bh9ctzbq"]) .tab-bar[data-active=activity] .tab-item[data-tab=activity], .tab-bar[data-active=activity]:where([data-doop-instance="c3bh9ctzbq"]) .tab-item[data-tab=activity], :where([data-doop-instance="c3bh9ctzbq"]) .tab-bar[data-active=companion] .tab-item[data-tab=companion], .tab-bar[data-active=companion]:where([data-doop-instance="c3bh9ctzbq"]) .tab-item[data-tab=companion], :where([data-doop-instance="c3bh9ctzbq"]) .tab-bar[data-active=wealth] .tab-item[data-tab=wealth], .tab-bar[data-active=wealth]:where([data-doop-instance="c3bh9ctzbq"]) .tab-item[data-tab=wealth], :where([data-doop-instance="c3bh9ctzbq"]) .tab-bar[data-active=insights] .tab-item[data-tab=insights], .tab-bar[data-active=insights]:where([data-doop-instance="c3bh9ctzbq"]) .tab-item[data-tab=insights] {color:var(--color-brand)}
+:where([data-doop-instance="c3bh9ctzbq"]) .tab-bar:not([data-active]) .tab-item[data-tab=home] .tab-icon, .tab-bar:where([data-doop-instance="c3bh9ctzbq"]):not([data-active]) .tab-item[data-tab=home] .tab-icon, :where([data-doop-instance="c3bh9ctzbq"]) .tab-bar[data-active=home] .tab-item[data-tab=home] .tab-icon, .tab-bar[data-active=home]:where([data-doop-instance="c3bh9ctzbq"]) .tab-item[data-tab=home] .tab-icon, :where([data-doop-instance="c3bh9ctzbq"]) .tab-bar[data-active=activity] .tab-item[data-tab=activity] .tab-icon, .tab-bar[data-active=activity]:where([data-doop-instance="c3bh9ctzbq"]) .tab-item[data-tab=activity] .tab-icon, :where([data-doop-instance="c3bh9ctzbq"]) .tab-bar[data-active=wealth] .tab-item[data-tab=wealth] .tab-icon, .tab-bar[data-active=wealth]:where([data-doop-instance="c3bh9ctzbq"]) .tab-item[data-tab=wealth] .tab-icon, :where([data-doop-instance="c3bh9ctzbq"]) .tab-bar[data-active=insights] .tab-item[data-tab=insights] .tab-icon, .tab-bar[data-active=insights]:where([data-doop-instance="c3bh9ctzbq"]) .tab-item[data-tab=insights] .tab-icon {background:var(--color-brand-wash)}
+:where([data-doop-instance="c3bh9ctzbq"]) .tab-bar[data-active=companion] .tab-orb, .tab-bar[data-active=companion]:where([data-doop-instance="c3bh9ctzbq"]) .tab-orb {background:var(--color-brand);color:var(--color-on-brand)}
+</style>
+</head>
+<body data-name="Screen · Home (mobile)">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+</svg>
+<div class="status" aria-hidden="true" data-doop-instance="c5gd5eccpe" data-doop-rev="1" data-doop-id="37dxje" data-tone="dark"><span data-doop-part="nkxf">9:41</span><span class="status-icons" data-doop-part="bads"><svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor" data-doop-part="eohf"><rect x="0" y="8" width="3" height="4" rx="1" data-doop-part="jwbw"></rect><rect x="5" y="5.5" width="3" height="6.5" rx="1" data-doop-part="mmgt"></rect><rect x="10" y="3" width="3" height="9" rx="1" data-doop-part="opby"></rect><rect x="15" y="0" width="3" height="12" rx="1" data-doop-part="aoac"></rect></svg><svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor" data-doop-part="hssr"><path d="M8 2.5c2.3 0 4.4.9 6 2.4l1.2-1.3A10.3 10.3 0 0 0 8 .7 10.3 10.3 0 0 0 .8 3.6L2 4.9a8.6 8.6 0 0 1 6-2.4Zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.6 6.6 0 0 0 8 4.3a6.6 6.6 0 0 0-4.6 1.8l1.2 1.3c.9-.8 2.1-1.3 3.4-1.3Zm0 3.5c-.5 0-1 .2-1.3.5L8 11.5l1.3-1.4c-.3-.3-.8-.5-1.3-.5Z" data-doop-part="nfgy"></path></svg><svg width="26" height="12" viewBox="0 0 26 12" data-doop-part="owfb"><rect x=".5" y=".5" width="22" height="11" rx="3.2" fill="none" stroke="currentColor" opacity=".4" data-doop-part="rzwl"></rect><rect x="2" y="2" width="17" height="8" rx="1.8" fill="currentColor" data-doop-part="aamo"></rect><rect x="23.5" y="4" width="1.5" height="4" rx=".75" fill="currentColor" opacity=".4" data-doop-part="bqqt"></rect></svg></span></div>
+<header class="top-bar" data-name="Top bar · logo, hide amounts, alerts, you">
+  <span class="logo-lockup" aria-label="Saldoa" data-doop-instance="c0jau6ho7y" data-doop-rev="2" data-doop-id="cccval" data-size="sm" data-tone="brand"><svg class="logo-mark" viewBox="262 216 498 592" role="img" aria-label="Saldoa" data-doop-part="zudc" data-doop-instance="caym54eag9" data-doop-rev="2" data-doop-id="g9s3km" data-tone="brand" data-size="sm" data-doop-props="{&quot;size&quot;:&quot;sm&quot;}"><title data-doop-part="guvg">Saldoa logo mark</title><path class="logo-mark-upper" d="M428.1 584.0C433.1 581.2 431.2 578.4 408.1 555.4C381.8 529.0 379.5 525.5 379.5 511.0C379.5 500.5 382.3 494.6 391.1 486.6C403.7 475.3 421.8 468.8 618.5 406.0C679.3 386.6 699.0 380.0 704.3 377.3C726.4 366.3 743.0 344.9 749.6 319.0C752.5 307.8 752.2 281.6 749.2 270.6C740.7 239.8 715.9 220.2 688.5 222.4C681.4 222.9 660.9 228.7 607.5 245.1C593.2 249.5 564.6 258.3 544.0 264.7C523.4 271.0 495.9 279.5 483.0 283.5C470.1 287.6 454.1 292.5 447.5 294.5C372.5 317.1 354.3 324.0 333.5 337.7C273.6 377.4 252.1 449.3 282.1 509.1C300.7 546.2 336.9 567.4 405.5 581.6C423.3 585.2 425.3 585.5 428.1 584.0Z" data-doop-part="jqfe"></path><path class="logo-mark-lower" transform="rotate(180 511 511.5)" d="M428.1 584.0C433.1 581.2 431.2 578.4 408.1 555.4C381.8 529.0 379.5 525.5 379.5 511.0C379.5 500.5 382.3 494.6 391.1 486.6C403.7 475.3 421.8 468.8 618.5 406.0C679.3 386.6 699.0 380.0 704.3 377.3C726.4 366.3 743.0 344.9 749.6 319.0C752.5 307.8 752.2 281.6 749.2 270.6C740.7 239.8 715.9 220.2 688.5 222.4C681.4 222.9 660.9 228.7 607.5 245.1C593.2 249.5 564.6 258.3 544.0 264.7C523.4 271.0 495.9 279.5 483.0 283.5C470.1 287.6 454.1 292.5 447.5 294.5C372.5 317.1 354.3 324.0 333.5 337.7C273.6 377.4 252.1 449.3 282.1 509.1C300.7 546.2 336.9 567.4 405.5 581.6C423.3 585.2 425.3 585.5 428.1 584.0Z" data-doop-part="gvfy"></path></svg><span class="logo-lockup-word" data-doop-part="oddd">Saldoa</span></span>
+  <div class="top-actions">
+    <div class="plain-btn" data-name="Hide amounts" aria-label="Hide amounts"><svg class="i"><use href="#i-eye"/></svg></div>
+    <div data-name="Attention Centre (bell)" data-doop-on="click" data-doop-action="navigate:6kUY1jvThn" data-doop-transition="dissolve" data-doop-duration="250"><button class="icon-button" type="button" aria-label="Attention Centre, 3 new" data-name="Icon button" data-doop-instance="c6lum6oo16" data-doop-rev="4" data-doop-id="wnbspb" data-icon="bell" data-tone="ghost" data-size="md" data-doop-props="{&quot;badge&quot;:&quot;true&quot;,&quot;icon&quot;:&quot;bell&quot;,&quot;tone&quot;:&quot;ghost&quot;}" data-doop-overrides="{&quot;oxfe&quot;:{&quot;attrs&quot;:{&quot;aria-label&quot;:&quot;Attention Centre, 3 new&quot;}}}"><span class="icon-button-glyph" aria-hidden="true" data-doop-part="kydk"><svg class="icon-button-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" data-doop-part="upcc"><title data-doop-part="jqkf">Back</title><path d="M15 18l-6-6 6-6" data-doop-part="rods"></path></svg><svg class="icon-button-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" data-doop-part="dxgl"><title data-doop-part="rzui">Close</title><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" data-doop-part="ejrb"></path></svg><svg class="icon-button-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" data-doop-part="gllu"><title data-doop-part="pxhg">Notifications</title><path d="M6 9.5a6 6 0 0 1 12 0c0 5.5 2 7 2 7H4s2-1.5 2-7zM10 19.5a2 2 0 0 0 4 0" data-doop-part="rtqt"></path></svg><svg class="icon-button-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" data-doop-part="nemm"><title data-doop-part="mras">Search</title><circle cx="11" cy="11" r="6.5" data-doop-part="mcad"></circle><path d="M16 16l4 4" data-doop-part="tibc"></path></svg><svg class="icon-button-more" viewBox="0 0 24 24" fill="currentColor" data-doop-part="dlvl"><title data-doop-part="lpms">More</title><circle cx="5.5" cy="12" r="1.6" data-doop-part="cijm"></circle><circle cx="12" cy="12" r="1.6" data-doop-part="uvfm"></circle><circle cx="18.5" cy="12" r="1.6" data-doop-part="xzdh"></circle></svg><svg class="icon-button-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" data-doop-part="zkqh"><title data-doop-part="wqtu">Settings</title><path d="M4 7h10M18 7h2M4 17h4M12 17h8" data-doop-part="pchi"></path><circle cx="16" cy="7" r="2" data-doop-part="xpvr"></circle><circle cx="10" cy="17" r="2" data-doop-part="hcpw"></circle></svg><svg class="icon-button-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" data-doop-part="plsx"><title data-doop-part="plst">Add</title><path d="M12 5v14M5 12h14" data-doop-part="plsp"></path></svg><svg class="icon-button-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" data-doop-part="expx"><title data-doop-part="expt">Export</title><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" data-doop-part="expp"></path></svg></span><span class="icon-button-badge" aria-hidden="true" data-doop-part="fhfm"></span></button></div>
+    <div class="avatar" data-name="You · profile, connections, settings" aria-label="You" data-doop-on="click" data-doop-action="navigate:XvU5rdYAN9" data-doop-transition="dissolve" data-doop-duration="250">AM</div>
+  </div>
+</header>
+<section class="greeting" data-name="Greeting and date">
+  <p class="greeting-date">Wednesday · 9 December</p>
+  <h1 class="greeting-title">Good evening, <em>Aarav</em>.</h1>
+</section>
+<main class="stack" data-name="Home content">
+  <div data-name="Attention · the only banner on Home" data-doop-on="click" data-doop-action="navigate:6kUY1jvThn" data-doop-transition="dissolve" data-doop-duration="250"><div class="attn" role="button" data-doop-instance="c84i0zkqhq" data-doop-rev="1" data-doop-id="4nxect"><span class="attn-count" data-doop-part="lint">3</span><span class="attn-text" data-doop-part="jokd"><span class="attn-title" data-doop-part="vzam">3 things need you</span><span class="attn-meta" data-doop-part="bwsi">HDFC card due in 4 days · 1 bank sync late</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-doop-part="nytw"><path d="m9 6 6 6-6 6" data-doop-part="huws"></path></svg></div></div>
+
+  <section class="panel" data-name="Net worth · compact, details live in Wealth">
+    <div class="eyebrow"><span>Net worth</span><span class="stamp">Updated 6:02 pm</span></div>
+    <p class="hero-amount"><small>₹</small>18,42,300</p>
+    <div class="hero-change"><span class="trend-badge" data-doop-instance="clk70vpm3d" data-doop-rev="3" data-doop-id="qh8xry" data-tone="gain" data-direction="auto" data-doop-props="{&quot;value&quot;:&quot;+₹62,140 · 3.5%&quot;}"><svg class="trend-badge-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-doop-part="beus"><title data-doop-part="scej">Trend arrow</title><path d="M7 17L17 7M9 7h8v8" data-doop-part="noyg"></path></svg><span class="trend-badge-value" data-doop-part="dypg">+₹62,140 · 3.5%</span></span><span>since 1 Dec</span></div>
+    <svg class="spark" viewBox="0 0 358 48" preserveAspectRatio="none" aria-label="Net worth, up over six months">
+      <defs><linearGradient id="nw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F8F3A" stop-opacity=".16"/><stop offset="1" stop-color="#2F8F3A" stop-opacity="0"/></linearGradient></defs>
+      <path d="M0 40 L30 37 L60 38 L90 32 L120 33 L150 28 L180 30 L210 24 L240 25 L270 18 L300 16 L330 12 L358 8 L358 48 L0 48Z" fill="url(#nw)"/>
+      <path d="M0 40 L30 37 L60 38 L90 32 L120 33 L150 28 L180 30 L210 24 L240 25 L270 18 L300 16 L330 12 L358 8" fill="none" stroke="#2F8F3A" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <div class="split">
+      <div><p class="split-label">You own</p><p class="split-value">₹24,08,900</p></div>
+      <div><p class="split-label">You owe</p><p class="split-value">₹5,66,600</p></div>
+      <span class="go" data-name="Open Wealth" data-doop-on="click" data-doop-action="navigate:3Dj-7WdSZe" data-doop-transition="dissolve" data-doop-duration="250">Wealth<svg class="i" style="width:16px;height:16px"><use href="#i-chev"/></svg></span>
+    </div>
+  </section>
+
+  <section class="panel" data-name="This month · cash flow and budget in one card">
+    <div class="eyebrow"><span>December so far</span><span class="stamp">22 days left</span></div>
+    <p class="split-label" style="margin-top:10px">Left over</p>
+    <p class="hero-amount mid-amount" style="margin-top:0"><small>₹</small>41,550</p>
+    <div class="flow">
+      <div><p class="legend"><i style="background:var(--color-brand)"></i>Money in</p><p class="split-value">₹1,20,000</p></div>
+      <div><p class="legend"><i style="background:var(--color-text-faint)"></i>Money out</p><p class="split-value">₹78,450</p></div>
+    </div>
+    <div class="pace"><div class="pbar" data-doop-instance="cayi398fkx" data-doop-rev="1" data-doop-id="3070nt" data-tone="near" data-level="75" data-doop-props="{&quot;figure&quot;:&quot;₹78,450 of ₹1,05,000&quot;,&quot;label&quot;:&quot;Monthly budget&quot;,&quot;note&quot;:&quot;Spending a little fast for the 9th&quot;,&quot;tone&quot;:&quot;near&quot;}"><p class="pbar-row" data-doop-part="hqyz"><span data-doop-part="dvbi">Monthly budget</span><span class="pbar-figure" data-doop-part="orbe">₹78,450 of ₹1,05,000</span></p><div class="pbar-track" data-doop-part="rbxt"><i data-doop-part="niel"></i></div><p class="pbar-note" data-doop-part="iqoa">Spending a little fast for the 9th</p></div></div>
+  </section>
+
+  <div class="sec"><div class="section-header" data-name="Section header" data-doop-instance="corexsog5a" data-doop-rev="1" data-doop-id="0d05jd" data-doop-props="{&quot;action&quot;:&quot;All insights&quot;,&quot;title&quot;:&quot;What stands out&quot;}"><h2 class="section-header-title" data-doop-part="oike">What stands out</h2><button class="section-header-action" type="button" data-doop-part="jdel">All insights</button></div></div>
+  <section class="swipe" data-name="Insights · up to 3, swipe">
+    <div><article class="insight" data-doop-instance="ctom33kz9b" data-doop-rev="1" data-doop-id="rpaqgg" data-tone="up" data-doop-props="{&quot;kind&quot;:&quot;Spending&quot;,&quot;link&quot;:&quot;Ask Companion why&quot;}"><p class="insight-kind" data-doop-part="qnpg"><i data-doop-part="eoxe"></i><span data-doop-part="dpir">Spending</span></p><p class="insight-title" data-doop-part="xpij">Eating out is up 32% this month</p><p class="insight-body" data-doop-part="ffte">₹14,820 so far against ₹11,230 by this date in November.</p><p class="insight-link" data-doop-part="tdml"><span data-doop-part="pjql">Ask Companion why</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-doop-part="mzde"><path d="m9 6 6 6-6 6" data-doop-part="urpr"></path></svg></p></article></div>
+    <div><article class="insight" data-doop-instance="ctom33kz9b" data-doop-rev="1" data-doop-id="jq7mwb" data-tone="down" data-doop-props="{&quot;body&quot;:&quot;You kept 34.6% of income in November, up from a 26% average.&quot;,&quot;kind&quot;:&quot;Saving&quot;,&quot;title&quot;:&quot;Best savings rate in 6 months&quot;,&quot;tone&quot;:&quot;down&quot;}"><p class="insight-kind" data-doop-part="qnpg"><i data-doop-part="eoxe"></i><span data-doop-part="dpir">Saving</span></p><p class="insight-title" data-doop-part="xpij">Best savings rate in 6 months</p><p class="insight-body" data-doop-part="ffte">You kept 34.6% of income in November, up from a 26% average.</p><p class="insight-link" data-doop-part="tdml"><span data-doop-part="pjql">See the figures</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-doop-part="mzde"><path d="m9 6 6 6-6 6" data-doop-part="urpr"></path></svg></p></article></div>
+  </section>
+  <div class="pager" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+
+  <div class="sec"><div class="section-header" data-name="Section header" data-doop-instance="corexsog5a" data-doop-rev="1" data-doop-id="btusqy" data-doop-props="{&quot;title&quot;:&quot;Recent&quot;}"><h2 class="section-header-title" data-doop-part="oike">Recent</h2><button class="section-header-action" type="button" data-doop-part="jdel">See all</button></div></div>
+  <section class="list" data-name="Last 3 transactions · opens Activity" data-doop-on="click" data-doop-action="navigate:c3DpbFyf-t" data-doop-transition="dissolve" data-doop-duration="250">
+    <div class="list-row" role="button" tabindex="0" data-name="List row" data-doop-instance="ccg0ahlcod" data-doop-rev="1" data-doop-id="3dw2if" data-tone="neutral" data-doop-props="{&quot;meta&quot;:&quot;Food and dining · 8:42 pm&quot;}"><span class="list-row-leading" aria-hidden="true" data-doop-part="amjy">SW</span><span class="list-row-text" data-doop-part="xesu"><span class="list-row-title" data-doop-part="molu">Swiggy</span><span class="list-row-meta" data-doop-part="bvxk">Food and dining · 8:42 pm</span></span><span class="list-row-amount" data-doop-part="uciv">−₹486</span></div>
+    <div class="list-row" role="button" tabindex="0" data-name="List row" data-doop-instance="ccg0ahlcod" data-doop-rev="1" data-doop-id="749llq" data-tone="gain" data-doop-props="{&quot;amount&quot;:&quot;+₹1,20,000&quot;,&quot;initials&quot;:&quot;AC&quot;,&quot;meta&quot;:&quot;Acme Labs · 1 Dec&quot;,&quot;title&quot;:&quot;Salary&quot;,&quot;tone&quot;:&quot;gain&quot;}"><span class="list-row-leading" aria-hidden="true" data-doop-part="amjy">AC</span><span class="list-row-text" data-doop-part="xesu"><span class="list-row-title" data-doop-part="molu">Salary</span><span class="list-row-meta" data-doop-part="bvxk">Acme Labs · 1 Dec</span></span><span class="list-row-amount" data-doop-part="uciv">+₹1,20,000</span></div>
+    <div class="list-row" role="button" tabindex="0" data-name="List row" data-doop-instance="ccg0ahlcod" data-doop-rev="1" data-doop-id="j7rl9i" data-tone="neutral" data-doop-props="{&quot;amount&quot;:&quot;−₹2,318&quot;,&quot;initials&quot;:&quot;BB&quot;,&quot;meta&quot;:&quot;Groceries · 7 Dec&quot;,&quot;title&quot;:&quot;BigBasket&quot;}"><span class="list-row-leading" aria-hidden="true" data-doop-part="amjy">BB</span><span class="list-row-text" data-doop-part="xesu"><span class="list-row-title" data-doop-part="molu">BigBasket</span><span class="list-row-meta" data-doop-part="bvxk">Groceries · 7 Dec</span></span><span class="list-row-amount" data-doop-part="uciv">−₹2,318</span></div>
+  </section>
+
+  <div data-name="Companion entry · opens Companion with the question asked" data-doop-on="click" data-doop-action="navigate:CHGRoNjeHx" data-doop-transition="dissolve" data-doop-duration="250"><section class="cpe" data-doop-instance="chqg4j9dgn" data-doop-rev="1" data-doop-id="0vzxaf" data-doop-props="{&quot;ask-1&quot;:&quot;Why is eating out up this month?&quot;,&quot;ask-2&quot;:&quot;What's due this week?&quot;}"><p class="cpe-head" data-doop-part="utwe"><span class="cpe-orb" data-doop-part="ucrz"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-doop-part="zzti"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z" data-doop-part="ztzg"></path></svg></span><span data-doop-part="svwi">Ask Companion</span></p><div class="cpe-box" data-doop-part="xzga">Ask anything about your money…</div><div class="cpe-asks" data-doop-part="mdzm"><span data-doop-part="glfx">Why is eating out up this month?</span><span data-doop-part="vfep">What's due this week?</span></div></section></div>
+</main>
+
+<div class="tabbar-wrap" data-name="Tab bar (sticky)">
+  <nav class="tab-bar" aria-label="Main" data-doop-instance="c3bh9ctzbq" data-doop-rev="2" data-doop-id="4tk896" data-active="home"><a class="tab-item" data-tab="home" data-name="Tab · Home" data-doop-part="pcfy"><span class="tab-icon" data-doop-part="gbla"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true" data-doop-part="gklq"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z" data-doop-part="qtvp"></path></svg></span><span class="tab-label" data-doop-part="trgi">Home</span></a><a class="tab-item" data-tab="activity" data-name="Tab · Activity" data-doop-part="xfex"><span class="tab-icon" data-doop-part="jxma"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-doop-part="cgvk"><path d="M7 20V4M3 8l4-4 4 4M17 4v16M21 16l-4 4-4-4" data-doop-part="aufo"></path></svg></span><span class="tab-label" data-doop-part="sija">Activity</span></a><a class="tab-item tab-companion" data-tab="companion" data-name="Tab · Companion" data-doop-part="inlj"><span class="tab-orb" data-doop-part="muyz"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-doop-part="aeur"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z" data-doop-part="fnoa"></path><path d="M12 8.2l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9Z" fill="currentColor" stroke="none" data-doop-part="zksp"></path></svg></span><span class="tab-label" data-doop-part="dkce">Companion</span></a><a class="tab-item" data-tab="wealth" data-name="Tab · Wealth" data-doop-part="yxfc"><span class="tab-icon" data-doop-part="fxzt"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true" data-doop-part="scbw"><path d="M21 12A9 9 0 1 1 12 3v9z" data-doop-part="ofcf"></path><path d="M15 3.5A9 9 0 0 1 20.5 9H15z" data-doop-part="sdhw"></path></svg></span><span class="tab-label" data-doop-part="mpou">Wealth</span></a><a class="tab-item" data-tab="insights" data-name="Tab · Insights" data-doop-part="zhwn"><span class="tab-icon" data-doop-part="wrmi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-doop-part="hoix"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" data-doop-part="vtln"></path></svg></span><span class="tab-label" data-doop-part="utfu">Insights</span></a></nav>
+  <div class="home-indicator" aria-hidden="true"><span></span></div>
+  <div class="tab-hotspots" data-name="Tab hotspots"><div data-name="Go · Home"></div><div data-name="Go · Activity" data-doop-on="click" data-doop-action="navigate:c3DpbFyf-t" data-doop-transition="dissolve" data-doop-duration="250"></div><div data-name="Go · Companion" data-doop-on="click" data-doop-action="navigate:yGZr0Lisxd" data-doop-transition="dissolve" data-doop-duration="250"></div><div data-name="Go · Wealth" data-doop-on="click" data-doop-action="navigate:3Dj-7WdSZe" data-doop-transition="dissolve" data-doop-duration="250"></div><div data-name="Go · Insights" data-doop-on="click" data-doop-action="navigate:S37XbvCjWY" data-doop-transition="dissolve" data-doop-duration="250"></div></div>
+</div>
+<style>
+.plain-btn{cursor:pointer;border-radius:999px;transition:background-color .14s ease,color .14s ease}
+.plain-btn:hover{background:var(--color-surface-sunken);color:var(--color-text)}
+.hero-amount,.split-value,.list-row-amount{transition:filter .2s ease}
+.amounts-hidden .hero-amount,.amounts-hidden .split-value,.amounts-hidden .list-row-amount,.amounts-hidden .progress-figure{filter:blur(9px)}
+.amounts-hidden [aria-label="Hide amounts"]{color:var(--color-brand);background:var(--color-brand-wash)}
+.avatar{cursor:pointer;transition:transform .12s ease}
+.avatar:active{transform:scale(.94)}
+.go{cursor:pointer}
+</style>
+<script data-name="Prototype interactions · chips, switches, choices">
+(function(){
+  if (window.__saldoaUI) return; window.__saldoaUI = 1;
+  function sibs(el, sel){ return Array.prototype.filter.call(el.parentElement.children, function(n){ return n.matches(sel); }); }
+  function tone(n){ return n.getAttribute('data-tone') || 'neutral'; }
+  function setTone(n, on){
+    if (!n.hasAttribute('data-orig-tone')) n.setAttribute('data-orig-tone', tone(n) === 'selected' ? 'neutral' : tone(n));
+    n.setAttribute('data-tone', on ? 'selected' : n.getAttribute('data-orig-tone'));
+    n.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  document.addEventListener('click', function(e){
+    if (!e.target.closest('.search')) document.querySelectorAll('.search.is-focus').forEach(function(n){ n.classList.remove('is-focus'); });
+  }, true);
+  document.addEventListener('click', function(e){
+    var t = e.target, el;
+    if ((el = t.closest('.range > span'))) { el.parentElement.setAttribute('data-selected', el.className.replace(/.*range-(\S+).*/, '$1')); return; }
+    if ((el = t.closest('.segmented-toggle-option'))) { el.parentElement.setAttribute('data-selected', el.getAttribute('data-option')); return; }
+    if ((el = t.closest('.radio-card'))) {
+      if (el.getAttribute('data-state') === 'disabled') return;
+      sibs(el, '.radio-card').forEach(function(n){
+        if (n.getAttribute('data-state') === 'disabled') return;
+        n.setAttribute('data-state', n === el ? 'selected' : 'default');
+        n.setAttribute('aria-checked', n === el ? 'true' : 'false');
+      });
+      return;
+    }
+    if ((el = t.closest('.switch'))) {
+      if (el.getAttribute('data-state') === 'disabled') return;
+      var on = el.getAttribute('data-state') !== 'off';
+      el.setAttribute('data-state', on ? 'off' : 'on'); el.setAttribute('aria-checked', on ? 'false' : 'true');
+      return;
+    }
+    if ((el = t.closest('.mrow[data-trailing=switch]'))) { el.classList.toggle('is-off'); return; }
+    if ((el = t.closest('.chip'))) {
+      var group = sibs(el, '.chip'), picked = group.filter(function(n){ return tone(n) === 'selected'; });
+      if (!picked.length) return;
+      if (picked.length > 1) { setTone(el, tone(el) !== 'selected'); return; }
+      group.forEach(function(n){ setTone(n, n === el); });
+      return;
+    }
+    if ((el = t.closest('.txn-row'))) { var was = el.classList.contains('is-selected'); document.querySelectorAll('.txn-row.is-selected').forEach(function(n){ n.classList.remove('is-selected'); }); if (!was) el.classList.add('is-selected'); return; }
+    if ((el = t.closest('.search'))) { el.classList.add('is-focus'); return; }
+    if ((el = t.closest('[aria-label="Hide amounts"]'))) { document.body.classList.toggle('amounts-hidden'); return; }
+  });
+})();
+</script>
+</body></html>

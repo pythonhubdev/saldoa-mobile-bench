@@ -1,9 +1,64 @@
 # Saldoa mobile framework benchmark
 
+## v2 (16 December 2026): the redesign's Welcome, Home and Activity screens
+
+Three screens from the Saldoa redesign (Doop canvas), built the same way in nine frameworks: [SPEC2.md](SPEC2.md).
+What is measured and why, what is fair and what is not, and every deviation per app: [METHODOLOGY.md](METHODOLOGY.md).
+**Tonight's numbers come from the Android Emulator and the iOS Simulator, not phones.** Real devices are next.
+
+| Chart | Data |
+| --- | --- |
+| Android emulator, 9 frameworks × 6 rounds: [results/android2/emulator-run3.png](results/android2/emulator-run3.png), [table](results/android2/emulator-run3.md) | `results/android2/raw/emu3.jsonl` |
+| iOS Simulator, 8 frameworks × 5 rounds: [results/ios2/simulator-run1.png](results/ios2/simulator-run1.png), [table](results/ios2/simulator-run1.md) | `results/ios2/raw/sim1.jsonl` |
+
+`emu1.jsonl` (5 apps) and `emu2.jsonl` (6 apps) are earlier emulator runs from the same night, before every port was done.
+
+### Versions
+
+| Framework | Version | Android | iOS Simulator |
+| --- | --- | --- | --- |
+| Flutter | 3.50.3 | release | debug only (Flutter cannot build release for the Simulator) |
+| React Native | 0.89.1, React 19.3.1, React Compiler | release, R8 + resource shrinking | release |
+| React Native + Loom | Loom main (packed as `vendor/react-native-loom-25b88916.tgz`), React Native 0.89.0 | release, R8 + resource shrinking | release |
+| NitroUI | 0.6.1, React 19.3.0 | release | release |
+| One | 3.10.0, React Compiler | release | release |
+| NSH (TypeScript and Rust) | 0.9.0 (24aaed6) | release | release |
+| Whisker | 0.19.4 | release | release |
+| Exact (expo/exact) | b38e53892cf14b96d68e3045fa868f5c01bb240a, CLI 0.1.0 | app-drop (not debuggable) | not built: see below |
+| DartNative | 1.14.0 | not run: needs a licence key (`dn config --license-key`) | not run |
+
+Host: Apple M3 Max, 48 GB, macOS 27.3 (26C60), Xcode 27.3 (27C47).
+Android: emulator 37.2.12.0, AVD `SaldoaBench` (Android 16, arm64, Pixel 9 profile, 1080x2424, 60 Hz), headless, host GPU.
+iOS: Simulator iPhone 17, iOS 27.3 (24C64).
+
+**Exact on the iOS Simulator:** its new CLI builds a Simulator app only by stamping a prebuilt development host,
+which refuses apps with a TypeScript data module or a native module (both needed here); a per-app native iOS build
+is only offered for devices. It will be measured on the iPhone.
+
+### Run it
+
+Build: `tools/build/ios_sim_v2.sh` (iOS Simulator); Android release builds are each framework's own command
+(see METHODOLOGY.md). Python 3 with `perfetto`, `psutil` and `matplotlib` (`.toolchains/venv`).
+
+    emulator -avd SaldoaBench -no-window -no-snapshot -no-boot-anim -no-audio -gpu host -port 5560
+    caffeinate -ims python tools/bench2_android.py --rounds 6 --out NAME
+    python tools/report2.py results/android2/raw/NAME.jsonl --title "..." --out results/android2/NAME
+
+    xcodebuild build-for-testing -project tools/ios-runner/SaldoaBench.xcodeproj -scheme SaldoaBench \
+      -destination id=SIM_UDID -derivedDataPath tools/ios-runner/build IPHONEOS_DEPLOYMENT_TARGET=27.0
+    SIM=SIM_UDID caffeinate -ims python tools/bench2_ios.py --rounds 5 --launches 4 --out NAME
+    python tools/report2_ios.py results/ios2/raw/NAME.jsonl --title "..." --out results/ios2/NAME
+
+Nothing else should build or run while a benchmark measures; each row records the host's load.
+
+---
+
+## v1 (10 December 2026)
+
 Two Saldoa screens built the same way in nine frameworks, measured on a real iPhone and the Android Emulator (10 December 2026).
 The shared app specification is [SPEC.md](SPEC.md). **The Android numbers come from an emulator, not a phone.**
 
-## Versions
+### Versions
 
 | Framework | Version | Android | iPhone |
 | --- | --- | --- | --- |
@@ -24,7 +79,7 @@ Whisker's Android id is `com.saldoa.bench.whisker`, because its Kotlin package c
 
 **NitroUI on an old simulator:** its list crashes on iOS 26.0 beta (23A5260l), which misreads `String.utf8Span` in binaries built with Xcode 27.2. A short Swift program without NitroUI fails the same way. It works on iOS 27.2 and 27.3.
 
-## Run it
+### Run it
 
 Build and install each app, then (Python 3 with `perfetto` and `psutil`):
 
@@ -44,7 +99,7 @@ Before `bench_ios.py`, run `xcodebuild build-for-testing` on `tools/ios-runner` 
 Keep the emulator headless: macOS drops a windowed one to priority 4 when the display sleeps, which made everything about four times slower.
 Each Android row records the host load and the emulator's priority so a bad run shows.
 
-## Data
+### Data
 
 - `results/iphone/raw/nshts.jsonl` and `results/android/raw/nshts.jsonl`: NSH in TypeScript and Rust side by side. The published ranking uses TypeScript: its iPhone rows from here and its Android rows from `final1.jsonl`, with Rust left out.
 - `results/iphone/raw/final1.jsonl` and `final1-whisker.jsonl`: the iPhone run that is ranked (3 rounds). Whisker's round 0 failed and was repeated.
@@ -55,7 +110,7 @@ Each Android row records the host load and the emulator's priority so a bad run 
 - `results/android/raw/main1.jsonl`: **discarded**, kept for transparency. The display slept partway through it.
 - `results/ios/raw/main.jsonl`: the iOS run (5 rounds, 140 rows). NitroUI's session rows have `"alive": false`; ignore their `open_cpu_ms`.
 
-## Method
+### Method
 
 - **ready_ms, Android:** from the launch request to the first frame after the app logs `home_ready`, or the system's Displayed time if later (SurfaceFlinger trace).
 - **ready_ms, iOS:** from process creation to the `home_ready` log line.
@@ -68,7 +123,7 @@ Each Android row records the host load and the emulator's priority so a bad run 
 
 `tools/ios-runner` is adapted from [whiskerrs/benchmarks](https://github.com/whiskerrs/benchmarks) (MIT, copyright 2026 itome).
 
-## Build scripts
+### Build scripts
 
 `tools/build/` holds the scripts used to build and sign every app, copied as run. Set TEAM_ID to your Apple team; `$S` is a scratch folder.
 

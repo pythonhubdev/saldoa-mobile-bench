@@ -1,0 +1,2 @@
+module:
+  async mark(name: string) -> bool

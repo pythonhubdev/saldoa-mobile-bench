@@ -1,0 +1,19 @@
+{
+ "eye": "U+E000",
+ "bell": "U+E001",
+ "chevron": "U+E002",
+ "settings": "U+E003",
+ "export": "U+E004",
+ "plus": "U+E005",
+ "search": "U+E006",
+ "trend-up": "U+E007",
+ "arrow-right": "U+E008",
+ "sparkle": "U+E009",
+ "home": "U+E00A",
+ "activity": "U+E00B",
+ "companion": "U+E00C",
+ "wealth": "U+E00D",
+ "insights": "U+E00E",
+ "logo-upper": "U+E00F",
+ "logo-lower": "U+E010"
+}

@@ -46,5 +46,30 @@ dartnative:
   assets:
     - assets/dn-logo.png
 
+flutter:
+  fonts:
+    - family: Geist
+      fonts:
+        - asset: assets/fonts/Geist-Regular.ttf
+        - asset: assets/fonts/Geist-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Geist-SemiBold.ttf
+          weight: 600
+    - family: GeistMono
+      fonts:
+        - asset: assets/fonts/GeistMono-Regular.ttf
+        - asset: assets/fonts/GeistMono-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/GeistMono-SemiBold.ttf
+          weight: 600
+    - family: SourceSerif
+      fonts:
+        - asset: assets/fonts/SourceSerif4Display-Regular.ttf
+        - asset: assets/fonts/SourceSerif4Display-It.ttf
+          style: italic
+    - family: SaldoaIcons
+      fonts:
+        - asset: assets/fonts/SaldoaIcons.ttf
+
 # Branded launch splash + app icon: add the dartnative_splash plugin from
 # dartpub.dev, then see tool/generate_app_assets.dart.

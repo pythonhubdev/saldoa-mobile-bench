@@ -28,6 +28,12 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
 name = "base64"
+version = "0.22.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
+
+[[package]]
+name = "base64"
 version = "0.23.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
@@ -361,7 +367,7 @@ version = "1.10.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cb7a42747bbcc4374e6922a15040dccacf720e4ce48a77e668f7116b9aa19a0a"
 dependencies = [
- "base64",
+ "base64 0.23.1",
  "indexmap",
  "quick-xml",
  "time",
@@ -420,6 +426,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "roxmltree"
+version = "0.20.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6c20b6793b5c2fa6553b250154b78d6d0db37e72700ae35fad9387a46f487c97"
+
+[[package]]
 name = "rustc-hash"
 version = "2.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -431,7 +443,9 @@ version = "0.1.0"
 dependencies = [
  "whisker",
  "whisker-cng",
+ "whisker-input",
  "whisker-safe-area",
+ "whisker-svg",
 ]
 
 [[package]]
@@ -784,6 +798,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "whisker-input"
+version = "0.14.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "69236978513304fdf4520453328751a9407d8f13d4e24826c75f48dab33f20ca"
+dependencies = [
+ "serde",
+ "whisker",
+]
+
+[[package]]
 name = "whisker-layout"
 version = "0.19.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -870,6 +894,17 @@ name = "whisker-style"
 version = "0.19.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e90f4b5fd94d20d76a161dc8eecd92be0e6af73edb096174e3c57c1471df4f5d"
+
+[[package]]
+name = "whisker-svg"
+version = "0.14.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "996c569fbddf439506dfb3783c384574ade847d9512072a77ff02ec576b14dcf"
+dependencies = [
+ "base64 0.22.1",
+ "roxmltree",
+ "whisker",
+]
 
 [[package]]
 name = "whisker-value"
