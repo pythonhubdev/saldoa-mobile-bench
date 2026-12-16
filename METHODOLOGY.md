@@ -69,7 +69,7 @@ Known unfairness that remains:
   input injection (and raw writes to the touchscreen device) unless "USB debugging (Security settings)" is on, which
   needs a SIM. `tools/gesture` performs the same taps and swipes with `dispatchGesture`. Two consequences: with any
   accessibility service on, some frameworks build an accessibility tree (Flutter and DartNative do; others may), which
-  costs them work most users would not pay; and Exact ignores these gestures, so it is missing from the phone run.
+  costs them work most users would not pay; and Exact is missing from the phone run: its buttons did not respond to the helper's gestures or to a finger (checked by hand on 16 Dec), and its log shows no crash, so the Exact build itself does not take touches on this phone. It does on the emulator.
   Android 14 traces do not name each input event's action, so a run of events with no gap over 300 ms is taken as
   one gesture (first event down, last up); every gesture the harness sends is at least 600 ms from the next.
   Tap points were recalibrated for the phone (1080x2400, density 352) and checked on screenshots for every app.
