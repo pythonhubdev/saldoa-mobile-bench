@@ -68,6 +68,8 @@ def summarise(rows):
             "fling_frames_per": st.median(f for r in rs for f in r["fling_frames"]),
             "drag_p95": pct(dr, 95), "drag_p99": pct(dr, 99), "drag_missed_pct": 100 * dr_drop / (dr_frames + dr_drop),
             "launch_p50": st.median(r["launch_ms"] for r in rs if r.get("launch_ms")),
+            # CPU per tap / fling (app process, all threads), recorded from the second phone run on.
+            **({k: st.median(r[k] for r in rs) for k in ("eye_cpu_ms", "chip_cpu_ms", "fling_cpu_ms")} if all("eye_cpu_ms" in r for r in rs) else {}),
             "pss_home": st.median(r["home_pss_mb"] for r in rs), "pss_scrolled": st.median(r["scrolled_pss_mb"] for r in rs),
         }
     return out

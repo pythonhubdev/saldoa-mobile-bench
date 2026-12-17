@@ -67,6 +67,12 @@ def activity(pkg): return sh(f"cmd package resolve-activity --brief -c android.i
 def pid(pkg): return (sh(f"pidof {pkg}").split() or [None])[0]
 
 
+def cpu_ms(p):
+    """The app process's CPU time so far (user + system, all threads), from /proc: ticks of 10 ms."""
+    f = sh(f"cat /proc/{p}/stat").rsplit(")", 1)[-1].split()
+    return (int(f[11]) + int(f[12])) * 10
+
+
 def pss_mb(pkg):
     m = re.search(r"TOTAL PSS:\s+(\d+)", sh(f"dumpsys meminfo -s {pkg}"))
     return int(m.group(1)) / 1024 if m else None
@@ -166,12 +172,18 @@ def run_once(app, flings=16, drags=6, taps=20):
     p = pid(pkg)
     act([("tap", *LOG_IN)]); time.sleep(3)
     pss_home = pss_mb(pkg)
+    # CPU per tap and per fling, as on the iPhone: the app's CPU time over each block, divided by its taps or flings.
+    c0 = cpu_ms(p)
     act([s for _ in range(taps) for s in (("tap", *EYE), ("sleep", 600))])
+    c1 = cpu_ms(p)
     act([("tap", *TAB_ACTIVITY)]); time.sleep(3)
+    c2 = cpu_ms(p)
     act([s for i in range(taps) for s in (("tap", *CHIPS[i % 4]), ("sleep", 800))])
+    c3 = cpu_ms(p)
     # Flings: a 120 ms swipe of 1100 px, eight down then eight up; long enough apart for the list to come to rest.
     a, b = FLING
     act([s for f, t in [(a, b)] * (flings // 2) + [(b, a)] * (flings // 2) for s in (("swipe", MID_X, f, MID_X, t, 120), ("sleep", 2200))])
+    c4 = cpu_ms(p)
     # Slow drags: the finger moves 1000 px over 1 s, so every frame is driven by input, not by a fling animation.
     a, b = DRAG
     act([s for f, t in [(a, b), (b, a)] * (drags // 2) for s in (("swipe", MID_X, f, MID_X, t, 1000), ("sleep", 1000))])
@@ -185,7 +197,8 @@ def run_once(app, flings=16, drags=6, taps=20):
     log = subprocess.run(ADB + ["logcat", "-d", "-v", "monotonic"], capture_output=True, text=True, errors="replace").stdout
     launch_t = next((int(float(l.split()[0]) * 1e9) for l in log.splitlines() if "START u0" in l and pkg in l), None)
     row = {"displayed_ms": total, "alive": alive, "home_pss_mb": pss_home, "scrolled_pss_mb": pss_scrolled,
-           "ups": len(ups), "presents": len(presents)}
+           "ups": len(ups), "presents": len(presents),
+           "eye_cpu_ms": (c1 - c0) / taps, "chip_cpu_ms": (c3 - c2) / taps, "fling_cpu_ms": (c4 - c3) / flings}
     if launch_t and "welcome_ready" in marks:
         w = next((x for x in presents if x >= marks["welcome_ready"]), None)
         row["launch_ms"] = max((w - launch_t) / 1e6, total) if w else None
@@ -220,6 +233,7 @@ def run_once(app, flings=16, drags=6, taps=20):
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--apps", default=",".join(APPS)); a.add_argument("--rounds", type=int, default=6)
+    a.add_argument("--first-round", type=int, default=0, help="continue a stopped run: its rounds keep their order")
     a.add_argument("--out", default="emu"); a.add_argument("--kind", default="emulator")
     a = a.parse_args(); apps = a.apps.split(",")
     raw = ROOT / "results/android2/raw"; raw.mkdir(parents=True, exist_ok=True)
@@ -229,7 +243,7 @@ def main():
         sh(f"cmd package compile -m speed -f {package(app)}")
         try: run_once(app, flings=2, drags=2, taps=2)
         except Exception as e: print("warm-up", app, e)
-    for r in range(a.rounds):
+    for r in range(a.first_round, a.rounds):
         order = apps[r % len(apps):] + apps[:r % len(apps)]
         if r % 2: order.reverse()
         for app in order:
