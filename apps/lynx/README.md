@@ -22,7 +22,7 @@ Build (from the repo root):
 
 ```sh
 apps/lynx/build.sh
-# = (cd apps/lynx/js && npm ci && npx rspeedy build)
+# = (cd apps/lynx/js && bun install --frozen-lockfile && bun --bun run build)
 #   cp js/dist/main.lynx.bundle and assets/fonts/*.ttf into android/app/src/main/assets
 #   (cd apps/lynx/android && ./gradlew :app:assembleRelease)     # R8 + resource shrinking, arm64-v8a only
 #   cp .../app-release.apk results/builds/v3/lynx.apk
@@ -90,3 +90,72 @@ the React Native app). Nothing else is magenta.
   only what is on screen, but the item descriptions are all created): ~1.6 s from the tab tap to the
   `activity_ready` paint on the Mi 11X Pro (diff 0.64 s, pack 0.34 s, parse 0.13 s, patch 0.25 s). Chip taps pay the
   same kind of cost for the new item set.
+
+## v3 iOS
+
+A minimal native iOS host (`ios/`, Objective-C, one `LynxView`, no Lynx Explorer) built per the iOS part of
+https://lynxjs.org/guide/start/integrate-with-existing-apps, rendering the **same bundle** as Android
+(`js/dist/main.lynx.bundle`, byte-identical to the one in the APK). Bundle id `in.saldoa.bench.lynx`
+(rewritten later by `tools/build/sign.sh`).
+
+| Piece | Version |
+| - | - |
+| Pods `Lynx` (subspec `Framework`), `LynxBase`, `LynxServiceAPI`, `LynxService` (subspec `Log` only), `XElement` (subspecs `SVG`, `Input` only) | 4.3.0 (from the `lynx-family/Specs` repo; CocoaPods trunk stops at 4.0.3) |
+| `PrimJS` (`quickjs`, `napi`) | 4.3.0 |
+| `ServalSVG` (XElement `<svg>` renderer on iOS) | 1.0.0 (Android uses `servalsvg` 0.0.2: each platform takes what XElement 4.3.0 pins) |
+| Xcode / iOS SDK / CocoaPods | 27.3 (27C47) / 27.3 / 1.16.2; deployment target iOS 15.0 |
+
+Build (from the repo root):
+
+```sh
+apps/lynx/build-ios.sh            # unsigned device (arm64) Release .app -> results/builds/v3/ios/lynx.app
+apps/lynx/build-ios.sh --sim      # Release simulator build (ios/build/dd-sim/.../lynx.app)
+# = (cd apps/lynx/js && bun install --frozen-lockfile && bun --bun run build)
+#   cp js/dist/main.lynx.bundle and assets/fonts/*.ttf into ios/LynxBench/res/
+#   (cd apps/lynx/ios && pod install)
+#   xcodebuild -workspace LynxBench.xcworkspace -scheme LynxBench -configuration Release -sdk iphoneos \
+#     -destination 'generic/platform=iOS' ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -derivedDataPath build/dd-device build
+```
+
+`bun --bun run build` runs rspeedy on Bun's runtime, which loads `lynx.config.ts` by itself; plain
+`bun run build` (so also `build.sh` as it stands) runs rspeedy on Node, whose `.ts` config loader imports the
+`typescript` package, which `package.json` no longer lists (`tsrs` replaced it), and fails with
+`ERR_MODULE_NOT_FOUND: typescript`. The Podfile's `post_install` is the guide's Xcode 26+ workaround
+(warnings not errors: `-Wno-error -Wno-c99-designator -Wno-deprecated-declarations -Wno-deprecated-implementations`).
+The Xcode project (`ios/LynxBench.xcodeproj`) is hand-written and minimal; `ios/Pods`, `ios/build` and the copied
+`ios/LynxBench/res` are not committed.
+
+Same choices as Android:
+
+- **IFR**: in `scene:willConnectToSession:` the window is made visible, then the bundle is read from the app
+  bundle synchronously and handed to `loadTemplate:` as `LynxLoadMeta.binaryData`; the default thread strategy
+  (all on UI) renders Welcome on the main thread inside that call, before the run loop commits the first frame.
+- **globalProps**: `safeTop`, `safeBottom`, `screenHeight`, `screenWidth` in pt (Lynx px = pt on iOS), read from
+  the scene's window synchronously (`safeAreaInsets`, `bounds`).
+- **Fonts**: the same `assets/fonts` files, registered with `UIAppFonts` in `Info.plist`. Their PostScript names
+  equal the `font-family` names the bundle uses (`Geist-Medium`, `SaldoaIcons`, ...), and Lynx resolves
+  families with `UIFont fontWithName:`, so faces resolve synchronously during layout, as on Android.
+- **XElement**: only `<svg>` and `<input>`, both registered by hand on the `LynxConfig` (`LynxUISVG` as `svg`,
+  `LynxUIInput` + `LynxUIInputShadowNode` as `input`). XElement 4.3.0's iOS `LynxUISVG` does not register itself
+  (only its experimental renderer-host path does, which this Lynx does not use: without the manual
+  registration Lynx logs `svg ui not found` and the sparkline is blank).
+- **Services**: only Log (registers itself with `@LynxServiceRegister`); no Image/HTTP service, so no SDWebImage.
+- **Markers**: same timing flags; an object conforming to `LynxViewLifecycleV2` is added with
+  `addLifecycleClient:` and its `onPerformanceEvent:` logs `SALDOABENCH <id>` once per id with **`NSLog`**
+  (unified log / os_log of process `lynx`, plus stderr), the iOS counterpart of Android's logcat line. Read them
+  with `xcrun simctl spawn <udid> log stream --predicate 'eventMessage CONTAINS "SALDOABENCH"'` (simulator) or the
+  device syslog.
+- `Info.plist`: `CADisableMinimumFrameDurationOnPhone = true` (120 Hz), scene lifecycle (`SceneDelegate`),
+  portrait only, iPhone only, light style.
+- Sentinel: unchanged (it is in the bundle): the `<list>` is `#FF00FF`, every item paints full width; the
+  simulator's Activity screenshot has no magenta pixels.
+
+Differences from Android:
+
+- Background JS engine: Lynx's iOS default, **JavaScriptCore** (`LynxBackgroundJsRuntimeTypeJSC`); Android's
+  default is PrimJS. Neither host sets it; the main-thread script runs on PrimJS/Lepus on both.
+- The Lynx log shows `ReferenceError: __EXTRACT_STR_IDENT_FLAG__ is not defined` from `main-thread.js` at load
+  (from `extractStr: true`); all three screens render and every marker fires regardless.
+- The `.app` is not stripped beyond Xcode's Release defaults and is unsigned (`CODE_SIGNING_ALLOWED=NO`); signing
+  happens in `tools/build/sign.sh`.
+

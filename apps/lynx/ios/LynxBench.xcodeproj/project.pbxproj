@@ -1,0 +1,295 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		7E3E203B1386620281CE9BB8 /* libPods-LynxBench.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 03FD87BB7693A4782B8E8F38 /* libPods-LynxBench.a */; };
+		A1000000000000000000B001 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000F001 /* main.m */; };
+		A1000000000000000000B002 /* AppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000F002 /* AppDelegate.m */; };
+		A1000000000000000000B003 /* res in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000F004 /* res */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		03FD87BB7693A4782B8E8F38 /* libPods-LynxBench.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-LynxBench.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		279DD2A8EABDC3D94D9886DB /* Pods-LynxBench.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-LynxBench.debug.xcconfig"; path = "Target Support Files/Pods-LynxBench/Pods-LynxBench.debug.xcconfig"; sourceTree = "<group>"; };
+		A1000000000000000000F001 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
+		A1000000000000000000F002 /* AppDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AppDelegate.m; sourceTree = "<group>"; };
+		A1000000000000000000F003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A1000000000000000000F004 /* res */ = {isa = PBXFileReference; lastKnownFileType = folder; path = res; sourceTree = "<group>"; };
+		A1000000000000000000F005 /* lynx.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = lynx.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		EED08D1C60028D716B1C93D2 /* Pods-LynxBench.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-LynxBench.release.xcconfig"; path = "Target Support Files/Pods-LynxBench/Pods-LynxBench.release.xcconfig"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A1000000000000000000P001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7E3E203B1386620281CE9BB8 /* libPods-LynxBench.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1690B4D36C4DF61C66EA177A /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				03FD87BB7693A4782B8E8F38 /* libPods-LynxBench.a */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		6A8423EBE02D19367BBF93C6 /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				279DD2A8EABDC3D94D9886DB /* Pods-LynxBench.debug.xcconfig */,
+				EED08D1C60028D716B1C93D2 /* Pods-LynxBench.release.xcconfig */,
+			);
+			name = Pods;
+			path = Pods;
+			sourceTree = "<group>";
+		};
+		A1000000000000000000G001 = {
+			isa = PBXGroup;
+			children = (
+				A1000000000000000000G002 /* LynxBench */,
+				A1000000000000000000G003 /* Products */,
+				6A8423EBE02D19367BBF93C6 /* Pods */,
+				1690B4D36C4DF61C66EA177A /* Frameworks */,
+			);
+			sourceTree = "<group>";
+		};
+		A1000000000000000000G002 /* LynxBench */ = {
+			isa = PBXGroup;
+			children = (
+				A1000000000000000000F001 /* main.m */,
+				A1000000000000000000F002 /* AppDelegate.m */,
+				A1000000000000000000F003 /* Info.plist */,
+				A1000000000000000000F004 /* res */,
+			);
+			path = LynxBench;
+			sourceTree = "<group>";
+		};
+		A1000000000000000000G003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A1000000000000000000F005 /* lynx.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A1000000000000000000T001 /* LynxBench */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1000000000000000000L002 /* Build configuration list for PBXNativeTarget "LynxBench" */;
+			buildPhases = (
+				B863AE604093F07C34DF361A /* [CP] Check Pods Manifest.lock */,
+				A1000000000000000000P002 /* Sources */,
+				A1000000000000000000P001 /* Frameworks */,
+				A1000000000000000000P003 /* Resources */,
+				902951D068E5E545C225DF06 /* [CP] Copy Pods Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LynxBench;
+			productName = LynxBench;
+			productReference = A1000000000000000000F005 /* lynx.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A1000000000000000000R001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = A1000000000000000000L001 /* Build configuration list for PBXProject "LynxBench" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A1000000000000000000G001;
+			productRefGroup = A1000000000000000000G003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A1000000000000000000T001 /* LynxBench */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A1000000000000000000P003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1000000000000000000B003 /* res in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		902951D068E5E545C225DF06 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-LynxBench/Pods-LynxBench-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-LynxBench/Pods-LynxBench-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-LynxBench/Pods-LynxBench-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		B863AE604093F07C34DF361A /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-LynxBench-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A1000000000000000000P002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1000000000000000000B001 /* main.m in Sources */,
+				A1000000000000000000B002 /* AppDelegate.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A1000000000000000000C001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+			};
+			name = Debug;
+		};
+		A1000000000000000000C002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_OPTIMIZATION_LEVEL = s;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A1000000000000000000C003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 279DD2A8EABDC3D94D9886DB /* Pods-LynxBench.debug.xcconfig */;
+			buildSettings = {
+				ARCHS = arm64;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				CODE_SIGN_STYLE = Manual;
+				INFOPLIST_FILE = LynxBench/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = in.saldoa.bench.lynx;
+				PRODUCT_NAME = lynx;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A1000000000000000000C004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = EED08D1C60028D716B1C93D2 /* Pods-LynxBench.release.xcconfig */;
+			buildSettings = {
+				ARCHS = arm64;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				CODE_SIGN_STYLE = Manual;
+				DEAD_CODE_STRIPPING = YES;
+				INFOPLIST_FILE = LynxBench/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = in.saldoa.bench.lynx;
+				PRODUCT_NAME = lynx;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A1000000000000000000L001 /* Build configuration list for PBXProject "LynxBench" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1000000000000000000C001 /* Debug */,
+				A1000000000000000000C002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1000000000000000000L002 /* Build configuration list for PBXNativeTarget "LynxBench" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1000000000000000000C003 /* Debug */,
+				A1000000000000000000C004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A1000000000000000000R001 /* Project object */;
+}

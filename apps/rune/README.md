@@ -54,3 +54,51 @@ headers, rows, footer) is a full-width element filled with the page bg `#F1EFE7`
 Differences from SPEC2: the text field is a real Rune `text_input` (Rune's own `TextEdit` + Android
 `InputConnection`), so typing filters. Rune lays out in dp from `DisplayMetrics.density`, so the tap
 points match the other apps.
+
+## v3 iOS
+
+Same crate, same screens (`src/lib.rs` unchanged apart from the iOS marker path), same Rune rev
+(`f8c738f7dd25a6a6fcf74b48af6832b1dd543941`) and release profile (opt-level 3, fat LTO, 1 codegen unit).
+Rune's standalone UIKit shell (IOS.md: `rune::run` / `App::run` -> `RuneIosAppDelegate` / `RuneIosSceneDelegate`,
+a `CAMetalLayer` `RuneView` paced by `CADisplayLink` at up to 120 Hz), bundled with Rune's `scripts/ios-app`.
+
+- Rust 1.99.1 with targets `aarch64-apple-ios` and `aarch64-apple-ios-sim` (added to `rust-toolchain.toml`);
+  Xcode 27.3 (27C47), iOS SDK 27.3; deployment target iOS 15.0 (Rune's default).
+- Entry point: `src/main.rs`, a `saldoa-rune` bin whose `main` calls `saldoa_rune::start()` on iOS (an empty `main`
+  elsewhere; Android still loads the `cdylib` through `rune::android_main!`).
+- `ios/Info.plist`: the plist `scripts/ios-app` generates (`CADisableMinimumFrameDurationOnPhone = true`,
+  `UIApplicationSceneManifest` -> `RuneIosSceneDelegate`, indirect input events), narrowed to portrait-only,
+  iPhone-only, light style; passed with `--info-plist`.
+
+Build (from this folder):
+
+```sh
+./build-ios.sh          # unsigned device (arm64) release .app -> ../../results/builds/v3/ios/rune.app
+./build-ios.sh --sim    # release simulator .app -> target/ios-out/sim/rune.app
+# = CARGO_TARGET_DIR=$PWD/target ~/.cargo/git/checkouts/rune-c9b805e9ed8a3730/f8c738f/scripts/ios-app \
+#     --manifest-path $PWD/Cargo.toml -p saldoa-rune --bin saldoa-rune --name rune --info-plist ios/Info.plist \
+#     --target device --release --no-sign --out $PWD/target/ios-out/device
+```
+
+(`CARGO_TARGET_DIR` keeps the build out of the Rune checkout, which is `ios-app`'s default target dir.)
+
+Markers on iOS: Rune's iOS shell does not call `App::on_frame_drawn` at this rev (only desktop, web and the
+Android host do; `Tx::after_presented` is not delivered either), and its frame path reports only the `Acquire`
+and `Runtime` stages to `App::on_frame_stage`. So on iOS (`mod ios_markers`, `cfg(target_os = "ios")`):
+`AppSpec::poll` (which runs inside each frame's runtime step, after queued input and before commit/layout/paint)
+notes the screen that frame commits; at the end of that frame's `Runtime` stage the marker is queued on the
+main dispatch queue (`dispatch_async_f`). The whole frame (runtime step, drawable acquire, encode, submit,
+`presentDrawable`) runs synchronously inside the `CADisplayLink` callback and the main queue is drained only
+after it returns, so the line is written right after the frame that shows the screen was handed to present,
+the same point as Android's `on_frame_drawn`. Lines are written with **`NSLog`** (CoreFoundation format string,
+unified log / os_log of process `saldoa-rune`, plus stderr) in place of `__android_log_write`; read them with
+`xcrun simctl spawn <udid> log stream --predicate 'eventMessage CONTAINS "SALDOABENCH"'` or the device syslog.
+Each marker once.
+
+Sentinel: unchanged (same code): the Activity viewport is `#FF00FF`; the simulator Activity screenshot has no
+magenta pixels.
+
+Differences from Android: Rune renders with Metal (wgpu) instead of Vulkan/GLES; the text field is Rune's
+`RuneTextInput` (`UITextInput`) instead of an Android `InputConnection`. Layout is in pt, so the tap points match
+the other iOS apps. The `.app` is unsigned (`--no-sign`) and not stripped; `tools/build/sign.sh` signs it.
+

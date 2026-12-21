@@ -1,0 +1,28 @@
+# Lynx iOS host, per https://lynxjs.org/guide/start/integrate-with-existing-apps (iOS).
+# Lynx 4.3.0 is published to the lynx-family Specs repo (CocoaPods trunk stops at 4.0.3).
+source 'https://cdn.cocoapods.org/'
+source 'https://github.com/lynx-family/Specs.git'
+
+platform :ios, '15.0'
+install! 'cocoapods', :warn_for_unused_master_specs_repo => false
+
+target 'LynxBench' do
+  pod 'Lynx', '4.3.0', :subspecs => ['Framework']
+  pod 'PrimJS', '4.3.0', :subspecs => ['quickjs', 'napi']
+  # Same services as the Android host: only Log (no images, no network, so no Image/Http, no SDWebImage).
+  pod 'LynxService', '4.3.0', :subspecs => ['Log']
+  # XElement, only what the screens use: <svg> (sparkline, ServalSVG) and <input> (Activity search).
+  pod 'XElement', '4.3.0', :subspecs => ['SVG', 'Input']
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |t|
+    t.build_configurations.each do |c|
+      c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      # Xcode 26+ warnings-as-errors workaround from the Lynx integration guide.
+      c.build_settings['GCC_TREAT_WARNINGS_AS_ERRORS'] = 'NO'
+      c.build_settings['OTHER_CFLAGS'] = '$(inherited) -Wno-error -Wno-c99-designator -Wno-deprecated-declarations -Wno-deprecated-implementations'
+      c.build_settings['OTHER_CPLUSPLUSFLAGS'] = '$(inherited) -Wno-error -Wno-c99-designator -Wno-deprecated-declarations -Wno-deprecated-implementations'
+    end
+  end
+end

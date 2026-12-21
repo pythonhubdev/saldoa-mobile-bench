@@ -211,7 +211,30 @@ fn log_marker(name: &str) {
     // 4 = ANDROID_LOG_INFO.
     unsafe { __android_log_write(4, c"SaldoaBench".as_ptr(), line.as_ptr()) };
 }
-#[cfg(not(target_os = "android"))]
+/// iOS: NSLog (unified logging / os_log, subsystem-less, process `saldoa-rune`; also stderr), the iOS
+/// counterpart of the Android logcat line. Read it with `xcrun simctl spawn <udid> log stream` or
+/// `idevicesyslog` / Console.app on a device.
+#[cfg(target_os = "ios")]
+fn log_marker(name: &str) {
+    use std::ffi::{c_char, c_void};
+    #[link(name = "CoreFoundation", kind = "framework")]
+    unsafe extern "C" {
+        fn CFStringCreateWithCString(alloc: *const c_void, s: *const c_char, enc: u32) -> *const c_void;
+        fn CFRelease(cf: *const c_void);
+    }
+    #[link(name = "Foundation", kind = "framework")]
+    unsafe extern "C" {
+        fn NSLog(format: *const c_void, ...);
+    }
+    let line = std::ffi::CString::new(format!("SALDOABENCH {name}")).expect("no NUL");
+    // 0x0800_0100 = kCFStringEncodingUTF8.
+    unsafe {
+        let fmt = CFStringCreateWithCString(std::ptr::null(), c"%s".as_ptr(), 0x0800_0100);
+        NSLog(fmt, line.as_ptr());
+        CFRelease(fmt);
+    }
+}
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn log_marker(name: &str) {
     eprintln!("SALDOABENCH {name}");
 }
@@ -931,25 +954,98 @@ pub fn start() {
     let mut spec = AppSpec::new("Saldoa", (393.0, 852.0), State::default, view);
     spec.fonts = &FONTS;
     spec.families = ("Geist", "Geist Mono");
-    spec.poll = Some(poll);
-    let (mut welcome, mut home, mut activity) = (false, false, false);
-    App::new(spec)
-        .on_frame_drawn(move |rt| {
-            let s = &rt.state;
-            if !welcome && !s.signed_in {
-                welcome = true;
-                log_marker("welcome_ready");
+    #[cfg(not(target_os = "ios"))]
+    {
+        spec.poll = Some(poll);
+        let (mut welcome, mut home, mut activity) = (false, false, false);
+        App::new(spec)
+            .on_frame_drawn(move |rt| {
+                let s = &rt.state;
+                if !welcome && !s.signed_in {
+                    welcome = true;
+                    log_marker("welcome_ready");
+                }
+                if !home && s.signed_in && s.tab == 0 {
+                    home = true;
+                    log_marker("home_ready");
+                }
+                if !activity && s.signed_in && s.tab == 1 && s.activity_mounted {
+                    activity = true;
+                    log_marker("activity_ready");
+                }
+            })
+            .run();
+    }
+    #[cfg(target_os = "ios")]
+    {
+        spec.poll = Some(ios_markers::poll);
+        App::new(spec).on_frame_stage(ios_markers::on_stage).run();
+    }
+}
+
+/// iOS markers. Rune's UIKit shell does not call `App::on_frame_drawn` at this rev (only the desktop, web
+/// and Android hosts do), and its frame path reports only the `Acquire` and `Runtime` stages
+/// (`App::on_frame_stage`), not `Submit`/`Present`. So: `poll` runs inside each frame's runtime step, after
+/// queued input and before commit/layout/paint, and notes which screen that frame commits; at the end of that
+/// frame's `Runtime` stage the marker is queued on the main dispatch queue. The frame runs synchronously
+/// inside the `CADisplayLink` callback (runtime step, drawable acquire, encode, submit, `presentDrawable`), and
+/// the main queue is drained only after that callback returns, so the line is written right after the frame
+/// that shows the screen has been handed to present: the same point as Android's `on_frame_drawn`.
+/// Each marker once.
+#[cfg(target_os = "ios")]
+mod ios_markers {
+    use super::{log_marker, State};
+    use rune::{FrameStage, FrameStageEvent, StageBoundary, Tx};
+    use std::cell::Cell;
+
+    const NAMES: [&str; 3] = ["welcome_ready", "home_ready", "activity_ready"];
+    thread_local! {
+        static PENDING: Cell<u8> = const { Cell::new(0) };
+        static DONE: Cell<u8> = const { Cell::new(0) };
+    }
+
+    #[link(name = "System", kind = "dylib")]
+    unsafe extern "C" {
+        static _dispatch_main_q: u8;
+        fn dispatch_async_f(queue: *const u8, context: *mut std::ffi::c_void, work: extern "C" fn(*mut std::ffi::c_void));
+    }
+    extern "C" fn log_after_frame(context: *mut std::ffi::c_void) {
+        let bits = context as usize as u8;
+        for (i, name) in NAMES.iter().enumerate() {
+            if bits & (1 << i) != 0 {
+                log_marker(name);
             }
-            if !home && s.signed_in && s.tab == 0 {
-                home = true;
-                log_marker("home_ready");
-            }
-            if !activity && s.signed_in && s.tab == 1 && s.activity_mounted {
-                activity = true;
-                log_marker("activity_ready");
-            }
-        })
-        .run();
+        }
+    }
+
+    pub(super) fn poll(s: &mut State, dt: f64, tx: &mut Tx) -> bool {
+        let bit = if !s.signed_in {
+            1
+        } else if s.tab == 0 {
+            2
+        } else if s.tab == 1 && s.activity_mounted {
+            4
+        } else {
+            0
+        };
+        if bit != 0 && DONE.get() & bit == 0 {
+            PENDING.set(PENDING.get() | bit);
+        }
+        super::poll(s, dt, tx)
+    }
+
+    pub(super) fn on_stage(e: &FrameStageEvent) {
+        if e.stage() != FrameStage::Runtime || e.boundary() != StageBoundary::End {
+            return;
+        }
+        let pending = PENDING.replace(0) & !DONE.get();
+        if pending == 0 {
+            return;
+        }
+        DONE.set(DONE.get() | pending);
+        // SAFETY: the main queue outlives the process; the context is a plain bit set, not a pointer.
+        unsafe { dispatch_async_f(&raw const _dispatch_main_q, pending as usize as *mut _, log_after_frame) };
+    }
 }
 
 rune::android_main!(start);

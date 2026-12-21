@@ -1,0 +1,4 @@
+build/
+Pods/
+# Copied in by ../build-ios.sh (js/dist bundle and the shared assets/fonts).
+LynxBench/res/
