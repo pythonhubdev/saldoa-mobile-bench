@@ -1,0 +1,1 @@
+0 rune-llvm-opt {"welcome_ready_ms":24158.10000000894,"fcp_ms":200,"lcp_ms":200,"bytes":4729213,"requests":28} {"welcome_ready_ms":481,"fcp_ms":184,"lcp_ms":184,"bytes":634,"requests":27,"from_cache":16} {"first_working_tap_ms":932.5,"home_after_tap_ms":179} {"error":"Error: page.evaluate: Target page, context or browser has been closed"}
