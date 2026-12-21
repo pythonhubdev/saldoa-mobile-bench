@@ -139,6 +139,33 @@ Taps matched per app: nsh 42/42, octane-tsrx 42/42, one 42/42, tanstack 42/42
 Errors: none
 
 
+## Max-optimised builds (run 4: original vs max)
+
+Same apps, same screens (screenshots in `results/shots/*-max-*`). What "max" means:
+
+- **Install and toolchain**: bun install; Vite+ core (`vite` → `@voidzero-dev/vite-plus-core` 8.4.0, Rolldown) for TanStack and Octane, like saldoa-marketing; tsrs type check before the build. One is built with its own CLI (`one export`).
+- **Build settings** (TanStack, Octane): an es2024 / Chrome 120 / Safari 17.4 / Firefox 125 target, Lightning CSS minification, no modulepreload polyfill. These change JS size by under 0.1%: Rolldown was already minifying, and the bundle is mostly react-dom (55 KB brotli), router (25 KB), virtual list (11 KB) and seroval (10 KB).
+- **Fonts**: this is where the gain is. The 8 text fonts are subset (pyftsubset, all layout features kept) to Latin, Latin-1, general punctuation, arrows, − and ₹, with a matching `unicode-range`. Each font drops 55–60% (Source Serif 82 → 32 KB, Geist 45 → 21 KB). The icon font is untouched.
+- **Tried and dropped**: One's `hydrate: 'load'` and `inlineLayoutCSS`. Neither changed load time.
+- **Not applicable**: Bun AOT (`bun compile`) compiles server code into a native executable. It does not produce browser code, so it doesn't change a static client page. It is a candidate for Saldoa's servers, which need a separate server benchmark.
+
+Results are medians of 5 rounds, with the same throttled phone setup as run 3. All runs had 42/42 taps and 0 errors. Data: `results/mac-max1.jsonl` and `results/mac-max2.jsonl`.
+
+| App | Cold load to Welcome (ms) | Bytes | Warm (ms) | Log in → Home (ms) | Chip settle p95 (ms) | Memory (MB) |
+|---|---:|---:|---:|---:|---:|---:|
+| TanStack Start | 2,125 | 356 KB | 235 | 58.5 | 36.0 | 339 |
+| **TanStack Start max** | **1,473** (−31%) | **219 KB** | 243 | 58.5 | 36.2 | 336 |
+| Octane .tsrx | 2,386 | 407 KB | 246 | 76.0 | 35.6 | 371 |
+| **Octane .tsrx max** | **1,714** (−28%) | **269 KB** | 251 | 69.5 | 39.0 | 369 |
+| One | 1,908 | 370 KB | 228 | 55.2 | 258.3 | 353 |
+| **One max** | **1,538** (−19%) | **232 KB** | 229 | 57.9 | 258.9 | 348 |
+
+- Only the first load changes. Warm loads, taps, scrolling and memory are within noise, because the app code is the same.
+- First tap: Octane's original shows 48 ms in 3 of 5 rounds and about 190 ms in the other 2. In the 48 ms rounds, Home appeared about 142 ms after the tap. Tap plus Home comes to about 190 ms in every round, for both builds. The difference is where the harness sees the first working tap, not a speed difference.
+- One loads fastest without the font fix and keeps its 258 ms chip settle after it. Fonts don't help that: it comes from how One updates the list.
+- After the fix, the order is TanStack max 1.47 s, One max 1.54 s, Octane max 1.71 s.
+- For Saldoa, the font subset is worth more than any choice between these frameworks. For Indian scripts, add per-script font files with their own `unicode-range`; the browser downloads them only on pages that use them.
+
 ## Appendix: options measured earlier, now out of scope
 
 From run 2 (`results/mac-run2.jsonl`, 7 apps × 5 rounds) and the warm pass (`results/mac-warm1.jsonl`, 3 rounds).

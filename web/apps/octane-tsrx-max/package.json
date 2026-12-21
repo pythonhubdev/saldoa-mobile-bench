@@ -1,0 +1,25 @@
+{
+  "name": "saldoa-octane-tsrx-max",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "tsrs --noEmit --fast && vp build",
+    "typecheck": "tsrs --noEmit --fast"
+  },
+  "dependencies": {
+    "@octanejs/tanstack-router": "^0.3.28",
+    "@octanejs/tanstack-start": "^0.2.41",
+    "@octanejs/tanstack-virtual": "^0.1.91",
+    "octane": "^0.42.0"
+  },
+  "devDependencies": {
+    "@tsrx/oxc": "^0.24.0",
+    "tsrs": "^7.1.0",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
+    "vite-plus": "1.9.0"
+  },
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0"
+  }
+}

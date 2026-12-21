@@ -1,0 +1,4 @@
+[
+  { "name": "tanstack", "url": "http://127.0.0.1:4101/" },
+  { "name": "tanstack-max", "url": "http://127.0.0.1:4112/" }
+]
