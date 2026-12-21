@@ -1,0 +1,23 @@
+const { chromium } = require('playwright')
+const [url, name] = process.argv.slice(2)
+;(async () => {
+  const b = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-webgpu', '--enable-features=Vulkan'] })
+  const ctx = await b.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true })
+  const p = await ctx.newPage()
+  const logs = []
+  p.on('console', (m) => logs.push(m.text()))
+  p.on('pageerror', (e) => logs.push('ERR ' + e.message))
+  await p.goto(url); await p.waitForTimeout(Number(process.env.WAIT || 2500))
+  await p.screenshot({ path: `/tmp/shots/${name}-welcome.png` })
+  const W = 393, H = 852, col = (W - 32 - 8) / 2.4
+  await p.touchscreen.tap(16 + col * 1.4 + 8 + col / 2, H - 32 - 28); await p.waitForTimeout(1500)
+  await p.screenshot({ path: `/tmp/shots/${name}-home.png` })
+  await p.touchscreen.tap(W - 130, 28); await p.waitForTimeout(800)
+  await p.screenshot({ path: `/tmp/shots/${name}-home-hidden.png` })
+  await p.touchscreen.tap(W / 5 * 1.5, H - 30); await p.waitForTimeout(1500)
+  await p.screenshot({ path: `/tmp/shots/${name}-activity.png` })
+  await p.mouse.move(200, 600); await p.mouse.wheel(0, 3000); await p.waitForTimeout(800)
+  await p.screenshot({ path: `/tmp/shots/${name}-activity-scrolled.png` })
+  console.log((process.env.ALLLOGS ? logs : logs.filter((l) => /SALDOABENCH|ERR|rror/.test(l))).join('\n'))
+  await b.close()
+})()

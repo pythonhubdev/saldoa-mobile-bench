@@ -1,0 +1,1 @@
+{ "name": "Saldoa NSH Rust", "id": "in.saldoa.bench.nshrust", "version": "1.0.0", "build": 1, "appearance": "light", "rust": ".", "root": "App" }
