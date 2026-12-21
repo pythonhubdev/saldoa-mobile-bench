@@ -10,3 +10,4 @@ apps/one/.one/
 apps/nsh-rust/target/
 *.orig-2026-12-21
 .DS_Store
+.toolchains/

@@ -8,33 +8,29 @@ The final comparison is **TypeScript only**: TanStack Start (React), TanStack St
 NSH (TS). Rust-based options (NSH Rust, Rune) were measured earlier and are summarised in the appendix. They are out
 of scope because the web app should be written in TypeScript.
 
-## Verdict (web)
+## Verdict (web): run 5, latest versions, all builds in one session
 
-| | TanStack Start (React) | TanStack Start on Octane (.tsrx) | One | NSH (TS) |
+Run 5 (22 December, 00:40–02:04 IST): every framework on its latest release, built with bun, all 7 builds measured in one session, 5 rounds, 35/35 rows, 42/42 taps, 0 errors. Data: `results/mac-run5.jsonl`. Sections further down describe the earlier runs, made on older versions.
+
+| | TanStack Start (React) | Octane (.tsrx) | One | NSH (TS) |
 | --- | --- | --- | --- | --- |
-| Cold first visit (Welcome ready) | 2.13 s · 348 KB | 2.38 s · 398 KB | **1.91 s** · 361 KB | 10.59 s · 1.8 MB |
-| Warm repeat visit | 242 ms | 241 ms | **230 ms** | 338 ms |
-| First working tap | 180 ms | 188 ms | **158 ms** | 436 ms |
-| Tap → first frame (p50) | 23–27 ms | 23–27 ms | 26–27 ms | 22–38 ms |
-| Filter tap settles (p95) | **37 ms** | **37 ms** | 257 ms | 86 ms |
+| Cold first visit (Welcome ready) | 2.12 s · 356 KB | 2.37 s · 407 KB | **1.91 s** · 370 KB | 10.61 s · 1.84 MB |
+| Cold, max build (subset fonts) | **1.47 s** · 219 KB | 1.71 s · 270 KB | 1.52 s · 232 KB | not rebuilt |
+| Warm repeat visit | 238 ms | 238 ms | 231 ms | 342 ms |
+| First working tap | 169 ms | 190 ms | 154 ms | 457 ms |
+| Filter tap settles (p50 / p95) | 24 / 36 ms | 23 / 36 ms | 41 / 51 ms | 55 / 75 ms |
 | Scroll: dropped frames | 0 | 0 | 0 | 0 |
-| Fling frames missing content | 23 | 31 | **9** | 18 |
-| Renderer memory | **338 MB** | 371 MB | 353 MB | 428 MB |
+| Fling frames missing content | 19 | 20 | **5** | 16 |
+| Renderer memory | **338 MB** | 358 MB | 348 MB | 428 MB |
 
-- **One** is fastest to load (cold and warm) and to the first working tap, and shows the least blank content while
-  flinging. Its weak spot: a filter-chip tap keeps changing the screen for about 250 ms after the first frame (p95
-  257 ms, every round). Work lands in later frames.
-- **TanStack Start (React)** is about 0.2 s behind One on a cold load, ties it warm, has the lowest memory, and is
-  the most consistent on taps: every update settles within about 37 ms.
-- **TanStack Start on Octane** behaves like the React version on taps and scrolling, but ships 50 KB more and loads
-  about 0.25 s later cold. On this app it brings no measurable gain over React on the web.
-- **NSH (TS)** responds well once running, but its web build ships about 1.8 MB (wasm runtime) before first paint:
-  10.6 s cold on a slow mobile network, and 0.34 s warm.
+**Ranking** (average place in 8 tests, the mobile bench's method; details under "Ranking" below):
+- All 7 builds: 1. TanStack Start max (1.06); 2. One max (1.44); 3. One, TanStack Start, Octane max and Octane, one group (1.75–2.31), because their place ranges overlap; 4. NSH (TS) (4.94).
+- As built: TanStack Start (1.19) and One (1.25) tie for first; Octane third (1.81); NSH (TS) fourth (3.06).
+- Max builds: TanStack Start max (1.00), One max (1.25), Octane max (1.62), NSH (TS) (3.00). Here every place is clear.
 
-For Saldoa's web app: **TanStack Start (React)** is the balanced choice (near-best load, best tap consistency,
-lowest memory, the widest ecosystem). **One** is the choice if load time is the priority and its chip-settling
-behaviour is fixed or accepted. One also builds native apps from the same code, so its mobile results matter here.
-Decide together with the Android/iPhone results.
+**What changed with the latest versions.** One 3.18.1 fixed One's filter-chip settle: p95 was 257 ms on 3.15.1 and is 51 ms now. It still trails TanStack and Octane (36 ms), but the gap is small. Octane 0.43, Vite 8.4.5 and Vite+ 1.11 changed little. TanStack was already on its latest versions.
+
+For Saldoa's web and marketing app: **TanStack Start (React)** remains the pick. With the font subset it is first in every test or tied for first. As built it ties One, and it has the lowest memory and the steadiest taps. **One** is now a close second everywhere, and the only one that also builds native apps from the same code, so its mobile results decide whether that matters.
 
 ## Setup
 
@@ -58,10 +54,10 @@ the end of the next frame. Every app passed a screenshot walkthrough first (`res
 
 | App | Framework, version | Build |
 | --- | --- | --- |
-| TanStack Start (React) | TanStack Start 1.170.1, React 19.3.1, React Compiler 1.0.0, TanStack Virtual 3.15.4, Vite 8.4.4 | `vite build`, prerendered then hydrated |
-| TanStack Start on Octane | `@octanejs/tanstack-start` 0.2.41, Octane 0.42.0, `@octanejs/tanstack-virtual` 0.1.91; app in `.tsrx` | `vite build`, prerendered then hydrated |
-| One | One CLI 3.15.1, React Compiler on | `one export` (SSG). Web fixes: viewport meta and `body { margin: 0 }` added |
-| NSH (TS) | NSH 0.10.1 | NSH web build |
+| TanStack Start (React) | TanStack Start 1.170.1, React 19.3.1, React Compiler 1.0.0, TanStack Virtual 3.15.4, Vite 8.4.4 (run 5: Vite 8.4.5, bun) | `vite build`, prerendered then hydrated |
+| TanStack Start on Octane | `@octanejs/tanstack-start` 0.2.41, Octane 0.42.0, `@octanejs/tanstack-virtual` 0.1.91; app in `.tsrx` (run 5: 0.2.42, Octane 0.43.0, 0.1.92, @tsrx/oxc 0.26, bun) | `vite build`, prerendered then hydrated |
+| One | One CLI 3.15.1 (run 5: 3.18.1, the latest), React Compiler on | `one export` (SSG). Web fixes: viewport meta and `body { margin: 0 }` added |
+| NSH (TS) | NSH 0.10.1 (latest stable at run 5) | NSH web build |
 
 TanStack and Octane typecheck with tsrs (`tsrs --noEmit --fast`), which does not change their output. All apps load
 the same WOFF2 fonts.
@@ -139,7 +135,38 @@ Taps matched per app: nsh 42/42, octane-tsrx 42/42, one 42/42, tanstack 42/42
 Errors: none
 
 
-## Ranking: average place, as in the mobile bench
+## Ranking: run 5 (latest versions, one session)
+
+The method is described in the next section. `python3 harness/rank_web.py results/mac-run5.jsonl` reproduces these tables; add `--apps=` to rank a subset.
+
+**All 7 builds**
+| App | Average place | Place range (drop one test) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TanStack Start max | 1.06 | 1–1 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.5 | 1.0 | 1.0 |
+| One max | 1.44 | 2–2 | 2.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.5 | 1.0 | 3.0 |
+| One | 1.75 | 3–5 | 4.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 4.0 |
+| TanStack Start | 1.81 | 3–5 | 5.0 | 1.0 | 1.0 | 1.0 | 1.0 | 2.5 | 1.0 | 2.0 |
+| Octane .tsrx max | 1.94 | 4–6 | 3.0 | 1.0 | 1.0 | 1.0 | 1.0 | 2.5 | 1.0 | 5.0 |
+| Octane .tsrx | 2.31 | 5–6 | 6.0 | 1.0 | 1.0 | 1.0 | 1.0 | 2.5 | 1.0 | 5.0 |
+| NSH (TS) | 4.94 | 7–7 | 7.0 | 7.0 | 7.0 | 7.0 | 1.0 | 2.5 | 1.0 | 7.0 |
+
+**As built**
+| App | Average place | Place range (drop one test) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TanStack Start | 1.19 | 1–2 | 2.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.5 | 1.0 | 1.0 |
+| One | 1.25 | 1–2 | 1.0 | 1.0 | 1.0 | 1.0 | 2.0 | 1.0 | 1.0 | 2.0 |
+| Octane .tsrx | 1.81 | 3–3 | 3.0 | 1.0 | 3.0 | 1.0 | 1.0 | 1.5 | 1.0 | 3.0 |
+| NSH (TS) | 3.06 | 4–4 | 4.0 | 4.0 | 4.0 | 4.0 | 2.0 | 1.5 | 1.0 | 4.0 |
+
+**Max builds** (NSH not rebuilt)
+| App | Average place | Place range (drop one test) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TanStack Start max | 1.00 | 1–1 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 |
+| One max | 1.25 | 2–2 | 2.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 2.0 |
+| Octane .tsrx max | 1.62 | 3–3 | 3.0 | 1.0 | 1.0 | 1.0 | 1.0 | 2.0 | 1.0 | 3.0 |
+| NSH (TS) | 3.00 | 4–4 | 4.0 | 4.0 | 4.0 | 4.0 | 1.0 | 2.0 | 1.0 | 4.0 |
+
+## Ranking on earlier runs (One 3.15.1, older dependencies): method and results
 
 This uses the method of saldoa-mobile-bench `tools/v3/rank3_android.py`, through `harness/rank_web.py`. It was not part of the plan when the runs were made.
 - **Place per table:** apps are sorted by median. Neighbours tie when their medians are under one 60 Hz refresh apart (16.7 ms, for times) or their per-round IQRs overlap. Ties chain into groups. An app's place is 1 + the number of apps in strictly better groups.
