@@ -24,3 +24,5 @@ results/ios2/shots/
 results/v3/android/data/
 tools/keepawake/out/
 *.idsig
+results/v3/ios/data/
+results/v3/ios/shots/

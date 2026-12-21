@@ -11,13 +11,13 @@
   no LoomList, no paint, no transitions, no `@react-native-loom/startup` (first-screen snapshots off; `loom.snapshot`
   defaults to false). Loom's native code is built from source: 0.89.0-rc.4 has no prebuilt on Maven Central
   (`loom.settings.gradle` checks and falls back).
-- Build: `npm ci && cd android && ANDROID_HOME=$HOME/Library/Android/sdk ./gradlew assembleRelease` (the source build
+- Build: `bun install --frozen-lockfile && cd android && ANDROID_HOME=$HOME/Library/Android/sdk ./gradlew assembleRelease` (the source build
   of Loom's ReactAndroid needs `ANDROID_HOME`; first build about 15 min) then
   `cp android/app/build/outputs/apk/release/app-release.apk ../../results/builds/v3/loom.apk`.
-  Release: R8 + `shrinkResources`, no dev menu, Hermes bytecode. `npx loom doctor`: versions and toolchain match.
+  Release: R8 + `shrinkResources`, no dev menu, Hermes bytecode. `bunx loom doctor`: versions and toolchain match.
 - The JavaScript (`src/`) is identical to apps/reactnative; only the entry plumbing differs (`withLoom` in
   metro.config.js, `react-native-loom/babel` in babel.config.js, `reactNativePath` in react-native.config.js).
-  `npx loom setup` also added the iOS SPM dependency hook to react-native.config.js; its `pod install` was not run.
+  `bunx loom setup` also added the iOS SPM dependency hook to react-native.config.js; its `pod install` was not run.
 
 ### Performance docs applied
 

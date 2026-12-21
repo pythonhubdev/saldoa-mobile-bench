@@ -5,7 +5,7 @@
 - React Native 0.89.1 (New Architecture, Hermes; hermes-compiler 260318099.0.9), React 19.3.1, React Compiler
   (babel-plugin-react-compiler 1.0.0), react-native-safe-area-context 5.11.1, @legendapp/list 3.10.0,
   babel-plugin-transform-remove-console 6.9.4. Application id `in.saldoa.bench.reactnative`, arm64-v8a only.
-- Build: `npm ci && cd android && ./gradlew assembleRelease` then
+- Build: `bun install --frozen-lockfile && cd android && ./gradlew assembleRelease` then
   `cp android/app/build/outputs/apk/release/app-release.apk ../../results/builds/v3/reactnative.apk`.
   Release: R8 (`minifyEnabled`) + `shrinkResources`, no dev menu, Hermes bytecode.
 - The JavaScript (`src/`) is the same file for apps/loom; only the renderer differs.
