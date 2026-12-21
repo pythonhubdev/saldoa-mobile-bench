@@ -1,11 +1,12 @@
 // Saldoa benchmark app (SPEC2.md) in React Native.
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
-  Animated, Easing, FlatList, Image, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, StatusBar,
+  Animated, Easing, Image, PixelRatio, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, StatusBar,
   StyleSheet, Text, TextInput, View, useWindowDimensions,
 } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { buildItems, dayLabel, FILTERS, type Item, offsets } from './data';
+import { LegendList, type LegendListRef } from '@legendapp/list/react-native';
+import { buildItems, dayLabel, FILTERS, HEIGHT, type Item, type ItemType, itemType } from './data';
 
 // Tokens
 const bg = '#F1EFE7', surface = '#F8F7F1', sunken = '#E6E3D9', border = '#D6D2C6';
@@ -36,8 +37,9 @@ function LogoMark({ size }: { size: number }) {
 }
 
 // Markers: logged after the first commit that holds the content (useEffect runs after the commit is mounted).
+// console.info, because the release build strips every other console call (babel.config.js keeps only `info`).
 function useMark(name: string) {
-  useEffect(() => console.log(`SALDOABENCH ${name}`), [name]);
+  useEffect(() => console.info(`SALDOABENCH ${name}`), [name]);
 }
 
 export function App() {
@@ -119,6 +121,9 @@ function Shell() {
     </View>
   );
 }
+
+// Fixed heights around the Activity list (SPEC2): title 8+40, search 16+48, filters 12+32+16; tab bar 1+8+32+4+16.
+const ACTIVITY_HEADER = 172, TAB_BAR = 61;
 
 const TABS: [keyof typeof I, string][] = [['home', 'Home'], ['activity', 'Activity'], ['companion', 'Companion'], ['wealth', 'Wealth'], ['insights', 'Insights']];
 
@@ -247,7 +252,12 @@ function BigAmount({ value, symbol, style }: { value: string; symbol: object; st
 
 // Sparkline: React Native has no vector drawing of its own, so this is the bundled image (SPEC2.md, Assets).
 function Sparkline() {
-  return <Image source={require('../assets/sparkline.png')} style={s.spark} resizeMode="stretch" />;
+  // The wrapper sets the width: an Image without one takes the asset's own (358) instead of stretching.
+  return (
+    <View style={s.spark}>
+      <Image source={require('../assets/sparkline.png')} style={s.sparkImage} resizeMode="stretch" />
+    </View>
+  );
 }
 
 function NetWorth() {
@@ -391,10 +401,10 @@ function CompanionEntry() {
 
 // ───────────────────────────── Transaction row ─────────────────────────────
 
-const TxRow = memo(function TxRow(p: { initials: string; title: string; meta: string; amount: string; income: boolean; hide?: boolean; fill?: string }) {
+const TxRow = memo(function TxRow(p: { initials: string; title: string; meta: string; amount: string; income: boolean; hide?: boolean }) {
   const style = p.income ? t.num16w5Gain : t.num16w5;
   return (
-    <View style={[s.txRow, p.fill ? { backgroundColor: p.fill } : null]}>
+    <View style={s.txRow}>
       <View style={s.initials}><Text style={t.body14w6Muted}>{p.initials}</Text></View>
       <View style={s.txText}>
         <Text style={t.body16w5} numberOfLines={1}>{p.title}</Text>
@@ -411,10 +421,12 @@ const renderItem = ({ item }: { item: Item }) => {
   switch (item.kind) {
     case 'summary':
       return (
-        <View style={s.summary}>
-          <SummaryCell label="December" value="142 payments" style={t.num14w5} />
-          <SummaryCell label="In" value="₹1,20,000" style={t.num14w5Gain} />
-          <SummaryCell label="Out" value="₹78,450" style={t.num14w5} />
+        <View style={s.summaryItem}>
+          <View style={s.summary}>
+            <SummaryCell label="December" value="142 payments" style={t.num14w5} />
+            <SummaryCell label="In" value="₹1,20,000" style={t.num14w5Gain} />
+            <SummaryCell label="Out" value="₹78,450" style={t.num14w5} />
+          </View>
         </View>
       );
     case 'header':
@@ -429,21 +441,38 @@ const renderItem = ({ item }: { item: Item }) => {
   }
 };
 
+// A card row: a full-width bg item (it covers the 16 insets and the rounded corners' outsides) holding the card slice.
 const CardRow = memo(function CardRow({ item }: { item: Extract<Item, { kind: 'row' }> }) {
   const r = 16;
+  const { tx } = item;
   return (
-    <View
-      style={[
-        s.cardRow,
-        item.review && { borderColor: reviewBorder },
-        item.first ? { borderTopWidth: 1, borderTopLeftRadius: r, borderTopRightRadius: r } : { borderTopWidth: 1 },
-        item.last && { borderBottomWidth: 1, borderBottomLeftRadius: r, borderBottomRightRadius: r },
-        { backgroundColor: item.review ? reviewFill : surface },
-      ]}>
-      <TxRow initials={item.tx.initials} title={item.tx.merchant} meta={item.tx.meta} amount={item.tx.amount} income={item.tx.income} fill="transparent" />
+    <View style={s.cardItem}>
+      <View
+        style={[
+          s.cardRow,
+          { height: item.last ? HEIGHT.rowLast : HEIGHT.row },
+          item.review && { borderColor: reviewBorder },
+          item.first ? { borderTopWidth: 1, borderTopLeftRadius: r, borderTopRightRadius: r } : { borderTopWidth: 1 },
+          item.last && { borderBottomWidth: 1, borderBottomLeftRadius: r, borderBottomRightRadius: r },
+          { backgroundColor: item.review ? reviewFill : surface },
+        ]}>
+        <View style={s.initials}><Text style={t.body14w6Muted}>{tx.initials}</Text></View>
+        <View style={s.txText}>
+          <Text style={t.body16w5} numberOfLines={1}>{tx.merchant}</Text>
+          <Text style={t.body14Muted} numberOfLines={1}>{tx.meta}</Text>
+        </View>
+        <Text style={tx.income ? t.num16w5Gain : t.num16w5}>{tx.amount}</Text>
+      </View>
     </View>
   );
 });
+
+// Legend List (docs: legendapp.com/open-source/list/v3/performance): stable keys, one type per fixed height,
+// exact sizes so nothing is measured, recycled containers. Rows hold no local state, so nothing resets on recycle.
+const keyOf = (it: Item) => it.key;
+const typeOf = (it: Item) => itemType(it);
+const sizeOf = (_: Item, __: number, type: string | undefined) => HEIGHT[type as ItemType];
+const ListFooter = () => <View style={s.listFooter} />;
 
 function SummaryCell({ label, value, style }: { label: string; value: string; style: object }) {
   return (
@@ -454,20 +483,23 @@ function SummaryCell({ label, value, style }: { label: string; value: string; st
   );
 }
 
-const keyOf = (it: Item) => it.key;
-
 function Activity() {
   useMark('activity_ready');
   const insets = useSafeAreaInsets();
+  const win = useWindowDimensions();
   const [filter, setFilter] = useState(0);
   const [query, setQuery] = useState('');
   const items = useMemo(() => buildItems(filter, query), [filter, query]);
-  const offs = useMemo(() => offsets(items), [items]);
-  const list = useRef<FlatList<Item>>(null);
-  const layout = useCallback(
-    (_: ArrayLike<Item> | null | undefined, i: number) => ({ length: offs[i + 1] - offs[i], offset: offs[i], index: i }),
-    [offs],
+  const list = useRef<LegendListRef>(null);
+  // First-render hint for the list's viewport: the window less the header above it and the tab bar below it.
+  const listSize = useMemo(
+    () => ({ width: win.width, height: win.height - insets.top - ACTIVITY_HEADER - (TAB_BAR + Math.max(8, insets.bottom)) }),
+    [win.width, win.height, insets.top, insets.bottom],
   );
+  // The list's top edge sits on a whole device pixel (the 16 gap above it moves by under one pixel). On a fractional
+  // origin, Yoga's pixel rounding leaves 1 px seams between the list's absolutely positioned rows.
+  const listTop = insets.top + ACTIVITY_HEADER;
+  const filtersBottom = 16 + PixelRatio.roundToNearestPixel(listTop) - listTop;
   const update = useCallback((f: number, q: string) => {
     setFilter(f);
     setQuery(q);
@@ -492,7 +524,7 @@ function Activity() {
           autoCorrect={false}
         />
       </View>
-      <View style={[s.row, { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16, gap: 8 }]}>
+      <View style={[s.row, { paddingHorizontal: 16, paddingTop: 12, paddingBottom: filtersBottom, gap: 8 }]}>
         {FILTERS.map((label, i) => (
           <Pressable key={label} onPress={() => update(i, query)} style={[s.chip, filter === i && s.chipOn]}>
             {i === 3 && filter !== i ? <View style={s.dot6} /> : null}
@@ -500,15 +532,20 @@ function Activity() {
           </Pressable>
         ))}
       </View>
-      <FlatList
+      <LegendList
         ref={list}
-        style={s.fill}
+        style={s.activityList}
         data={items}
+        dataKey={`${filter}|${query}`}
         keyExtractor={keyOf}
+        getItemType={typeOf}
+        getFixedItemSize={sizeOf}
+        estimatedItemSize={HEIGHT.row}
+        estimatedListSize={listSize}
+        showImmediately
+        recycleItems
         renderItem={renderItem}
-        getItemLayout={layout}
-        windowSize={2}
-        contentContainerStyle={{ paddingBottom: 32 }}
+        ListFooterComponent={ListFooter}
         keyboardShouldPersistTaps="handled"
       />
     </View>
@@ -560,7 +597,9 @@ const s = StyleSheet.create({
   login: { flex: 1, height: 56, borderRadius: 999, borderWidth: 1, borderColor: border, alignItems: 'center', justifyContent: 'center' },
   tabBar: { flexDirection: 'row', paddingTop: 8, paddingHorizontal: 4, backgroundColor: surface, borderTopWidth: 1, borderTopColor: border },
   tab: { flex: 1, alignItems: 'center' },
-  tabPill: { width: 56, height: 32, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  // The idle pill paints the tab bar's own colour, so selecting a tab only changes a colour: on Android, React Native
+  // 0.89 drew the pill square when a background was added later to a rounded view that had none.
+  tabPill: { width: 56, height: 32, borderRadius: 999, backgroundColor: surface, alignItems: 'center', justifyContent: 'center' },
   orbSlot: { width: 56, height: 24 },
   orbRing: { position: 'absolute', top: -24, width: 56, height: 56, borderRadius: 28, backgroundColor: surface, alignItems: 'center', justifyContent: 'center' },
   orb: { width: 48, height: 48, borderRadius: 24, backgroundColor: text, alignItems: 'center', justifyContent: 'center', boxShadow: '0 6px 16px rgba(14,13,11,0.18)' },
@@ -573,6 +612,7 @@ const s = StyleSheet.create({
   panel: { padding: 20, borderRadius: 24, backgroundColor: surface, borderWidth: 1, borderColor: border },
   trend: { height: 24, paddingHorizontal: 8, borderRadius: 8, backgroundColor: gainWash, flexDirection: 'row', alignItems: 'center', gap: 4 },
   spark: { height: 48, marginTop: 12, marginHorizontal: -4, alignSelf: 'stretch' },
+  sparkImage: { width: '100%', height: 48 },
   rule: { height: 1, backgroundColor: border },
   legendDot: { width: 8, height: 8, borderRadius: 2 },
   track: { height: 8, marginTop: 8, borderRadius: 4, backgroundColor: sunken, overflow: 'hidden' },
@@ -588,9 +628,14 @@ const s = StyleSheet.create({
   txRow: { height: 64, paddingHorizontal: 16, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', backgroundColor: surface },
   initials: { width: 40, height: 40, borderRadius: 12, backgroundColor: sunken, alignItems: 'center', justifyContent: 'center' },
   txText: { flex: 1, marginHorizontal: 12 },
-  summary: { marginHorizontal: 16, height: 62, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 16, backgroundColor: sunken, flexDirection: 'row', justifyContent: 'space-between' },
-  groupHead: { height: 52, paddingTop: 24, paddingHorizontal: 20, paddingBottom: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  cardRow: { marginHorizontal: 16, borderLeftWidth: 1, borderRightWidth: 1, borderColor: border, overflow: 'hidden' },
+  // Bench sentinel: the list's own background is magenta; every item paints its full width opaquely.
+  activityList: { flex: 1, backgroundColor: '#FF00FF' },
+  listFooter: { height: 32, backgroundColor: bg },
+  summaryItem: { height: 62, paddingHorizontal: 16, backgroundColor: bg },
+  cardItem: { paddingHorizontal: 16, backgroundColor: bg },
+  summary: { height: 62, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 16, backgroundColor: sunken, flexDirection: 'row', justifyContent: 'space-between' },
+  groupHead: { height: 52, backgroundColor: bg, paddingTop: 24, paddingHorizontal: 20, paddingBottom: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  cardRow: { paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', borderLeftWidth: 1, borderRightWidth: 1, borderColor: border, overflow: 'hidden' },
   search: { marginHorizontal: 16, marginTop: 16, height: 48, paddingHorizontal: 16, borderRadius: 999, backgroundColor: surface, borderWidth: 1, borderColor: border, flexDirection: 'row', alignItems: 'center', gap: 12 },
   chip: { height: 32, paddingHorizontal: 12, borderRadius: 999, backgroundColor: surface, borderWidth: 1, borderColor: border, flexDirection: 'row', alignItems: 'center' },
   chipOn: { backgroundColor: text, borderColor: text },

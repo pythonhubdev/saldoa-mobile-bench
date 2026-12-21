@@ -1,1 +1,1 @@
-module.exports = {reactNativePath: require('react-native-loom/integration/reactNativePath')(__dirname)}; // react-native-loom
+module.exports = {reactNativePath: require('react-native-loom/integration/reactNativePath')(__dirname), dependencies: require('react-native-loom/integration/spm').dependencies(__dirname)}; // react-native-loom

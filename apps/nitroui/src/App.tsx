@@ -2,7 +2,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import {
   AnimationCurve, Image, ListDataSource, List, ScrollView, ScrollViewContent, TapGestureRecognizer, Text, TextInput,
-  useSafeAreaInsets, View, type FontAsset, type ListRenderers, type ViewRef,
+  useSafeAreaInsets, View, type FontAsset, type ListItem, type ListRenderers, type ViewRef,
 } from 'nitro-ui-renderer'
 import { buildItems, FILTERS, type Item } from './data'
 import sparkline from '../assets/sparkline.png'
@@ -71,7 +71,8 @@ function LogoMark({ size }: { size: number }) {
   return (
     <View>
       <Icon name="logoUpper" size={size} color={brand} />
-      <View layout={{ position: 'absolute', top: 0, left: 0 }}><Icon name="logoLower" size={size} color={brandSoft} /></View>
+      {/* An explicit width: at 32, NitroUI 0.7.0 measured the overlay's line too narrow and ellipsized the glyph. */}
+      <View layout={{ position: 'absolute', top: 0, left: 0, width: size * 2 }}><Icon name="logoLower" size={size} color={brandSoft} /></View>
     </View>
   )
 }
@@ -526,6 +527,7 @@ const TxRow = memo(function TxRow(p: { initials: string; title: string; meta: st
 
 type Rows = {
   summary: null
+  footer: null
   header: Extract<Item, { kind: 'header' }>
   row: Extract<Item, { kind: 'row' }>
 }
@@ -539,16 +541,23 @@ function SummaryCell({ label, value, s }: { label: string; value: string; s: TS 
   )
 }
 
+// Bench build rule: the list paints #FF00FF behind its items, and every item paints its full width opaque
+// (bg around the cards), so a fully drawn list shows no magenta.
+const fill = { background: bg }
+
 const listRenderers: ListRenderers<Rows> = {
   summary: () => (
-    <View layout={{ height: 62, marginHorizontal: 16, paddingHorizontal: 16, paddingVertical: 12, flexDirection: 'row', justifyContent: 'space-between' }} style={{ background: sunken, cornerRadius: 16 }}>
-      <SummaryCell label="December" value="142 payments" s={t.num14w5} />
-      <SummaryCell label="In" value="₹1,20,000" s={t.num14w5Gain} />
-      <SummaryCell label="Out" value="₹78,450" s={t.num14w5} />
+    <View layout={{ height: 62, paddingHorizontal: 16 }} style={fill}>
+      <View layout={{ flex: 1, paddingHorizontal: 16, paddingVertical: 12, flexDirection: 'row', justifyContent: 'space-between' }} style={{ background: sunken, cornerRadius: 16 }}>
+        <SummaryCell label="December" value="142 payments" s={t.num14w5} />
+        <SummaryCell label="In" value="₹1,20,000" s={t.num14w5Gain} />
+        <SummaryCell label="Out" value="₹78,450" s={t.num14w5} />
+      </View>
     </View>
   ),
+  footer: () => <View layout={{ height: 32 }} style={fill} />,
   header: ({ item }) => (
-    <View layout={{ height: 52, paddingTop: 24, paddingHorizontal: 20, paddingBottom: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+    <View layout={{ height: 52, paddingTop: 24, paddingHorizontal: 20, paddingBottom: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }} style={fill}>
       <L s={item.data.review ? t.body14w6Warn : t.body14w6}>{item.data.title}</L>
       <L s={t.num12Faint}>{item.data.total}</L>
     </View>
@@ -559,10 +568,12 @@ const listRenderers: ListRenderers<Rows> = {
     const bottom = r.last ? ['bottomLeft', 'bottomRight'] : []
     const corners = [...top, ...bottom] as ('topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight')[]
     return (
-      <View layout={{ marginHorizontal: 16, paddingTop: 1, paddingHorizontal: 1, paddingBottom: r.last ? 1 : 0 }} style={{ background: r.review ? reviewBorder : border, cornerRadius: corners.length ? 16 : 0, maskedCorners: corners.length ? corners : undefined }}>
+      <View layout={{ paddingHorizontal: 16 }} style={fill}>
+      <View layout={{ paddingTop: 1, paddingHorizontal: 1, paddingBottom: r.last ? 1 : 0 }} style={{ background: r.review ? reviewBorder : border, cornerRadius: corners.length ? 16 : 0, maskedCorners: corners.length ? corners : undefined }}>
         <View style={{ background: r.review ? reviewFill : surface, cornerRadius: corners.length ? 15 : 0, maskedCorners: corners.length ? corners : undefined }}>
           <TxRow initials={r.tx.initials} title={r.tx.merchant} meta={r.tx.meta} amount={r.tx.amount} income={r.tx.income} />
         </View>
+      </View>
       </View>
     )
   },
@@ -570,17 +581,17 @@ const listRenderers: ListRenderers<Rows> = {
 
 function sourceOf(filter: number, query: string) {
   const source = new ListDataSource<Rows>({
-    isContentEqualByType: { summary: () => true, header: (a, b) => a.data === b.data, row: (a, b) => a.data === b.data },
+    isContentEqualByType: { summary: () => true, footer: () => true, header: (a, b) => a.data === b.data, row: (a, b) => a.data === b.data },
   })
-  source.replaceData(
-    buildItems(filter, query).map((it) =>
+  const items: ListItem<Rows>[] = buildItems(filter, query).map((it): ListItem<Rows> =>
       it.kind === 'summary'
         ? { type: 'summary' as const, key: it.key, data: null, height: 62 }
         : it.kind === 'header'
           ? { type: 'header' as const, key: it.key, data: it, height: 52 }
           : { type: 'row' as const, key: it.key, data: it, height: it.last ? 66 : 65 },
-    ),
-  )
+    )
+  items.push({ type: 'footer', key: 'footer', data: null, height: 32 })
+  source.replaceData(items)
   return source
 }
 
@@ -625,7 +636,7 @@ const Activity = memo(function Activity() {
       <View layout={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16, flexDirection: 'row', gap: 8 }}>
         {[0, 1, 2, 3].map((i) => <Chip key={i} i={i} on={filter === i} onTap={setFilter} />)}
       </View>
-      <List dataSource={source} renderers={listRenderers} estimatedItemSize={65} contentPadding={{ bottom: 32 }} layout={{ flex: 1 }} showsVerticalScrollIndicator={false} />
+      <List dataSource={source} renderers={listRenderers} estimatedItemSize={65} layout={{ flex: 1 }} style={{ background: '#FF00FF' }} showsVerticalScrollIndicator={false} />
     </View>
   )
 })

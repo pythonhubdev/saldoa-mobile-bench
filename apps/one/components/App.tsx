@@ -1,5 +1,5 @@
 // Saldoa benchmark app (SPEC2.md) in One: HTML and CSS rendered natively.
-import type { VirtualListHandle } from 'one'
+import { style, type VirtualListHandle } from 'one'
 import * as UI from 'one/ui'
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import './app.css'
@@ -419,15 +419,34 @@ function CompanionEntry() {
 
 // ───────────────────────────── Transaction row ─────────────────────────────
 
+// List rows use compiled style() classes (One's CSS guide: atomic classes compiled at build time, no style objects
+// built per render), since they render on every scroll.
+const sx = {
+  txRow: style({ display: 'flex', flexDirection: 'row', alignItems: 'center', height: 64, boxSizing: 'border-box', padding: '8px 16px' }),
+  avatar: style({ width: 40, height: 40, borderRadius: 12, backgroundColor: sunken, display: 'flex', alignItems: 'center', justifyContent: 'center' }),
+  txText: style({ flex: 1, minWidth: 0, marginLeft: 12, marginRight: 12 }),
+  // Bench build rule: the list paints #FF00FF behind its items; every item paints its full width opaque (bg around
+  // the cards), so a fully drawn list shows no magenta.
+  inset: style({ backgroundColor: bg, paddingLeft: 16, paddingRight: 16 }),
+  summary: style({ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', height: 62, boxSizing: 'border-box', padding: '12px 16px', borderRadius: 16, backgroundColor: sunken }),
+  header: style({ display: 'flex', flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', height: 52, boxSizing: 'border-box', padding: '24px 20px 8px', backgroundColor: bg }),
+  footer: style({ height: 32, backgroundColor: bg }),
+  card: style({ overflow: 'hidden', backgroundColor: surface, borderLeft: `1px solid ${border}`, borderRight: `1px solid ${border}`, borderTop: `1px solid ${border}` }),
+  review: style({ backgroundColor: reviewFill, borderLeftColor: reviewBorder, borderRightColor: reviewBorder, borderTopColor: reviewBorder, borderBottomColor: reviewBorder }),
+  first: style({ borderTopLeftRadius: 16, borderTopRightRadius: 16 }),
+  last: style({ borderBottom: `1px solid ${border}`, borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }),
+}
+const ellipsis: CSS = { ...t.body16w5, overflow: 'hidden', textOverflow: 'ellipsis' }
+
 const TxRow = memo(function TxRow(p: { initials: string; title: string; meta: string; amount: string; income: boolean; hide?: boolean }) {
   const s = p.income ? t.num16w5Gain : t.num16w5
   return (
-    <div style={{ ...row, height: 64, boxSizing: 'border-box', padding: '8px 16px' }}>
-      <div style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: sunken, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <div {...sx.txRow}>
+      <div {...sx.avatar}>
         <p style={t.body14w6Muted}>{p.initials}</p>
       </div>
-      <div style={{ flex: 1, minWidth: 0, marginLeft: 12, marginRight: 12 }}>
-        <p style={{ ...t.body16w5, overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.title}</p>
+      <div {...sx.txText}>
+        <p style={ellipsis}>{p.title}</p>
         <p style={t.body14Muted}>{p.meta}</p>
       </div>
       {p.hide ? <Amount value={p.amount} s={s} /> : <p style={s}>{p.amount}</p>}
@@ -437,11 +456,14 @@ const TxRow = memo(function TxRow(p: { initials: string; title: string; meta: st
 
 // ───────────────────────────── Activity ─────────────────────────────
 
+const summaryValue = (s: CSS): CSS => ({ ...s, marginTop: 2 })
+const sv = { num14w5: summaryValue(t.num14w5), num14w5Gain: summaryValue(t.num14w5Gain) }
+
 function SummaryCell({ label, value, s }: { label: string; value: string; s: CSS }) {
   return (
     <div>
       <p style={t.body12Muted}>{label}</p>
-      <p style={{ ...s, marginTop: 2 }}>{value}</p>
+      <p style={s}>{value}</p>
     </div>
   )
 }
@@ -449,30 +471,28 @@ function SummaryCell({ label, value, s }: { label: string; value: string; s: CSS
 const renderItem = (item: Item) => {
   if (item.kind === 'summary') {
     return (
-      <div style={{ ...between, alignItems: 'flex-start', height: 62, boxSizing: 'border-box', marginLeft: 16, marginRight: 16, padding: '12px 16px', borderRadius: 16, backgroundColor: sunken }}>
-        <SummaryCell label="December" value="142 payments" s={t.num14w5} />
-        <SummaryCell label="In" value="₹1,20,000" s={t.num14w5Gain} />
-        <SummaryCell label="Out" value="₹78,450" s={t.num14w5} />
+      <div {...sx.inset}>
+        <div {...sx.summary}>
+          <SummaryCell label="December" value="142 payments" s={sv.num14w5} />
+          <SummaryCell label="In" value="₹1,20,000" s={sv.num14w5Gain} />
+          <SummaryCell label="Out" value="₹78,450" s={sv.num14w5} />
+        </div>
       </div>
     )
   }
   if (item.kind === 'header') {
     return (
-      <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', height: 52, boxSizing: 'border-box', padding: '24px 20px 8px' }}>
+      <div {...sx.header}>
         <p style={item.review ? t.body14w6Warn : t.body14w6}>{item.title}</p>
         <p style={t.num12Faint}>{item.total}</p>
       </div>
     )
   }
-  const r = 16, c = item.review ? reviewBorder : border
   return (
-    <div style={{
-      marginLeft: 16, marginRight: 16, overflow: 'hidden', backgroundColor: item.review ? reviewFill : surface,
-      borderLeft: `1px solid ${c}`, borderRight: `1px solid ${c}`, borderTop: `1px solid ${c}`, borderBottom: item.last ? `1px solid ${c}` : '0',
-      borderTopLeftRadius: item.first ? r : 0, borderTopRightRadius: item.first ? r : 0,
-      borderBottomLeftRadius: item.last ? r : 0, borderBottomRightRadius: item.last ? r : 0,
-    }}>
-      <TxRow initials={item.tx.initials} title={item.tx.merchant} meta={item.tx.meta} amount={item.tx.amount} income={item.tx.income} />
+    <div {...sx.inset}>
+      <div {...style(sx.card, item.last ? sx.last : undefined, item.first ? sx.first : undefined, item.review ? sx.review : undefined)}>
+        <TxRow initials={item.tx.initials} title={item.tx.merchant} meta={item.tx.meta} amount={item.tx.amount} income={item.tx.income} />
+      </div>
     </div>
   )
 }
@@ -521,7 +541,7 @@ const Activity = memo(function Activity() {
       <div style={{ ...row, padding: '12px 16px 16px', gap: 8 }}>
         {[0, 1, 2, 3].map((i) => <Chip key={i} i={i} on={filter === i} onTap={(n) => update(n, query)} />)}
       </div>
-      <UI.VirtualList ref={list} items={items} itemKey={keyOf} renderItem={renderItem} estimatedRowHeight={65} footer={<div style={{ height: 32 }} />} style={{ flex: 1 }} />
+      <UI.VirtualList ref={list} items={items} itemKey={keyOf} renderItem={renderItem} estimatedRowHeight={65} footer={<div {...sx.footer} />} style={{ flex: 1, backgroundColor: '#FF00FF' }} />
     </div>
   )
 })

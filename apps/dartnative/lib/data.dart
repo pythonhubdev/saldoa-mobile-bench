@@ -10,16 +10,18 @@ const categories = ['Food and dining', 'Groceries', 'Shopping', 'Transport', 'Bi
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const transactionCount = 10000;
 
+/// Indian grouping (last 3 digits, then pairs), built in a StringBuffer (no string concatenation in a loop).
 String inr(int value) {
   final s = value.toString();
   if (s.length <= 3) return '₹$s';
-  var head = s.substring(0, s.length - 3);
-  var out = s.substring(s.length - 3);
-  while (head.length > 2) {
-    out = '${head.substring(head.length - 2)},$out';
-    head = head.substring(0, head.length - 2);
+  final head = s.length - 3, out = StringBuffer('₹');
+  var i = head % 2 == 0 ? 2 : 1;
+  out.write(s.substring(0, i));
+  for (; i < head; i += 2) {
+    out..write(',')..write(s.substring(i, i + 2));
   }
-  return '₹$head,$out';
+  out..write(',')..write(s.substring(head));
+  return out.toString();
 }
 
 String signed(int value) => '${value < 0 ? '−' : '+'}${inr(value.abs())}';

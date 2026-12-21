@@ -1,0 +1,4 @@
+js/dist/
+# build.sh copies these in (the bundle is built from js/, the fonts come from the repo's assets/fonts).
+android/app/src/main/assets/main.lynx.bundle
+android/app/src/main/assets/fonts/

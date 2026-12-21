@@ -5,7 +5,8 @@ mod log;
 
 use data::{FILTERS, Item, build_items, transactions};
 use whisker::css::{
-    AlignItems, Border, BorderStyle, Color, Display, EasingFunction, FlexDirection, FontStyle, FontWeight, JustifyContent,
+    AlignItems, Border, BorderStyle, ClipBox, ClipFillRule, ClipPath, ClipPathCommand, ClipPoint, Color, ColorStop, Gradient,
+    Percentage, Display, EasingFunction, FlexDirection, FontStyle, FontWeight, JustifyContent,
     Overflow, PositionKind, TransformFn, TransitionPropertyKind,
 };
 use whisker::prelude::*;
@@ -381,10 +382,41 @@ fn big_amount(value: &'static str, symbol: Css, style: Css, hidden: RwSignal<boo
     }
 }
 
-/// Sparkline: an inline SVG. whisker-svg draws no gradients, so the area is a flat 8 % tint of the line colour.
-/// Fonts: Whisker 0.19.4 on Android resolves font-family with Typeface.create(name), system fonts only, so the
+/// Sparkline. whisker-svg (0.14.11) still draws no gradients, so the area under the line is a View painted with a CSS
+/// `linear-gradient` (gain at 16 % to 0, top to bottom) and clipped by a CSS `clip-path` path through the same points;
+/// the 2 dp line is an inline SVG on top. Both are Whisker's own drawing.
+/// Fonts: Whisker 0.19.7 on Android still resolves font-family with Typeface.create(name), system fonts only, so the
 /// bundled Geist and Source Serif cannot load there; text falls back to Roboto (METHODOLOGY.md, deviations).
-const SPARK: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 358 48" preserveAspectRatio="none"><path d="M0 40 L30 37 L60 38 L90 32 L120 33 L150 28 L180 30 L210 24 L240 25 L270 18 L300 16 L330 12 L358 8 L358 48 L0 48 Z" fill="rgba(47,143,58,0.08)"/><path d="M0 40 L30 37 L60 38 L90 32 L120 33 L150 28 L180 30 L210 24 L240 25 L270 18 L300 16 L330 12 L358 8" fill="none" stroke="#2F8F3A" stroke-width="2" stroke-linejoin="round"/></svg>"##;
+const SPARK_POINTS: [(f32, f32); 13] = [(0., 40.), (30., 37.), (60., 38.), (90., 32.), (120., 33.), (150., 28.), (180., 30.), (210., 24.), (240., 25.), (270., 18.), (300., 16.), (330., 12.), (358., 8.)];
+/// The line's SVG, drawn in the box's own size: whisker-svg always scales with `xMidYMid meet`, so a 358-wide viewBox
+/// would not stretch to the card. Width = viewport - 16 * 2 page - 21 * 2 card + 4 * 2 bleed.
+fn spark_line(width: f32) -> String {
+    let d: Vec<String> = SPARK_POINTS.iter().map(|&(x, y)| format!("{:.2} {y}", x * width / 358.0)).collect();
+    format!(
+        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:.2} 48"><path d="M{}" fill="none" stroke="#2F8F3A" stroke-width="2" stroke-linejoin="round"/></svg>"##,
+        d.join(" L")
+    )
+}
+
+fn spark_area() -> Css {
+    let at = |x: f32, y: f32| ClipPoint::new(Percentage::new(x / 358.0 * 100.0), Percentage::new(y / 48.0 * 100.0));
+    let mut commands: Vec<ClipPathCommand> = SPARK_POINTS
+        .iter()
+        .enumerate()
+        .map(|(i, &(x, y))| if i == 0 { ClipPathCommand::MoveTo(at(x, y)) } else { ClipPathCommand::LineTo(at(x, y)) })
+        .collect();
+    commands.extend([ClipPathCommand::LineTo(at(358.0, 48.0)), ClipPathCommand::LineTo(at(0.0, 48.0)), ClipPathCommand::Close]);
+    absolute(Css::new())
+        .top(px(0))
+        .left(px(0))
+        .right(px(0))
+        .bottom(px(0))
+        .background_image(Gradient::linear_to_bottom([
+            ColorStop::new(Color::hex_alpha(0x2F8F3A29)),
+            ColorStop::new(Color::hex_alpha(0x2F8F3A00)),
+        ]))
+        .clip_path(ClipPath::Path { reference_box: ClipBox::BorderBox, fill_rule: ClipFillRule::NonZero, commands })
+}
 
 #[component]
 fn net_worth(hidden: RwSignal<bool>) -> Element {
@@ -401,7 +433,10 @@ fn net_worth(hidden: RwSignal<bool>) -> Element {
                 }
                 Text(value: "since 1 Dec", style: body(400, 12.0, 16.0, FAINT))
             }
-            Svg(content: SPARK.to_string(), color: hex(GAIN), style: Css::new().height(px(48)).margin_top(px(12)).margin_left(px(-4)).margin_right(px(-4)))
+            View(style: column().height(px(48)).margin_top(px(12)).margin_left(px(-4)).margin_right(px(-4))) {
+                View(style: spark_area())
+                Svg(content: computed(move || spark_line(whisker::viewport().get().width - 66.0)), color: hex(GAIN), style: absolute(Css::new()).top(px(0)).left(px(0)).right(px(0)).bottom(px(0)))
+            }
             View(style: rule().margin_top(px(16)))
             View(style: row().margin_top(px(14)).align_items(AlignItems::FlexEnd).gap(px(12))) {
                 Split(label: "You own", value: "₹24,08,900", hidden: hidden)
@@ -602,22 +637,41 @@ fn cell(label: &'static str, value: &'static str, style: Css) -> Element {
     }
 }
 
+/// Bench build only. Whisker lays items out at fractional pixels (62, 52 and 66 dp are not whole pixels at the phone's
+/// 2.2 density), so the anti-aliased edge where two items meet lets a hairline of the magenta List background through.
+/// Each item therefore paints, as its first (bottom-most) child, a 2 dp bg strip straddling its bottom edge (1 dp in,
+/// 1 dp out): the item's own content covers the inner half and the next item covers the outer half, so the strip shows
+/// only in that edge pixel. Without the sentinel it is invisible (it is the colour behind the list anyway).
+#[component]
+fn seam() -> Element {
+    render! { View(style: absolute(Css::new()).left(px(0)).right(px(0)).bottom(px(-1)).height(px(2)).background_color(Color::hex(BG))) }
+}
+
+/// One list item. Whisker's List keeps an item's Owner while its key stays, so the keys (data.rs) carry everything
+/// that can change for the same transaction or day (card edges, the day total): a changed item is a new key.
+/// Bench build (blank detection): every item paints its full width opaque (bg around the card, the card inside), so
+/// only rows not yet drawn show the List's magenta background.
 #[component]
 fn item_view(item: Item) -> Element {
+    let band = || column().background_color(Color::hex(BG)).padding_left(px(16)).padding_right(px(16));
     match item.clone() {
         Item::Summary => render! {
-            View(style: row().align_items(AlignItems::FlexStart).justify_content(JustifyContent::SpaceBetween).margin_left(px(16)).margin_right(px(16)).height(px(62))
-                .padding_left(px(16)).padding_right(px(16)).padding_top(px(12)).padding_bottom(px(12)).border_radius(px(16)).background_color(Color::hex(SUNKEN)))
-            {
-                Cell(label: "December", value: "142 payments", style: num(500, 14.0, 20.0, TEXT))
-                Cell(label: "In", value: "₹1,20,000", style: num(500, 14.0, 20.0, GAIN_TEXT))
-                Cell(label: "Out", value: "₹78,450", style: num(500, 14.0, 20.0, TEXT))
+            View(style: band()) {
+                Seam
+                View(style: row().align_items(AlignItems::FlexStart).justify_content(JustifyContent::SpaceBetween).height(px(62))
+                    .padding_left(px(16)).padding_right(px(16)).padding_top(px(12)).padding_bottom(px(12)).border_radius(px(16)).background_color(Color::hex(SUNKEN)))
+                {
+                    Cell(label: "December", value: "142 payments", style: num(500, 14.0, 20.0, TEXT))
+                    Cell(label: "In", value: "₹1,20,000", style: num(500, 14.0, 20.0, GAIN_TEXT))
+                    Cell(label: "Out", value: "₹78,450", style: num(500, 14.0, 20.0, TEXT))
+                }
             }
         },
         Item::Header { title, total, review, .. } => render! {
             View(style: row().align_items(AlignItems::Baseline).justify_content(JustifyContent::SpaceBetween).height(px(52)).padding_top(px(24))
-                .padding_left(px(20)).padding_right(px(20)).padding_bottom(px(8)))
+                .padding_left(px(20)).padding_right(px(20)).padding_bottom(px(8)).background_color(Color::hex(BG)))
             {
+                Seam
                 Text(value: title.clone(), style: body(600, 14.0, 20.0, if review { WARN_TEXT } else { TEXT }))
                 Text(value: total.clone(), style: num(400, 12.0, 16.0, FAINT))
             }
@@ -626,14 +680,17 @@ fn item_view(item: Item) -> Element {
             let tx = &transactions()[id];
             let edge = line(if review { REVIEW_BORDER } else { BORDER });
             let r = px(16);
-            let mut css = column().margin_left(px(16)).margin_right(px(16)).overflow(Overflow::Hidden)
+            let mut css = column().overflow(Overflow::Hidden)
                 .background_color(Color::hex(if review { REVIEW_FILL } else { SURFACE }))
                 .border_left(edge.clone()).border_right(edge.clone()).border_top(edge.clone());
             if last { css = css.border_bottom(edge.clone()).border_bottom_left_radius(r).border_bottom_right_radius(r); }
             if first { css = css.border_top_left_radius(r).border_top_right_radius(r); }
             render! {
-                View(style: css.clone()) {
-                    TxRow(initials: tx.initials.clone(), title: tx.merchant, meta: tx.meta.clone(), amount: tx.amount.clone(), income: tx.income, masked: false, fill: if review { REVIEW_FILL } else { SURFACE })
+                View(style: band()) {
+                    Seam
+                    View(style: css.clone()) {
+                        TxRow(initials: tx.initials.clone(), title: tx.merchant, meta: tx.meta.clone(), amount: tx.amount.clone(), income: tx.income, masked: false, fill: if review { REVIEW_FILL } else { SURFACE })
+                    }
                 }
             }
         }
@@ -679,9 +736,14 @@ fn activity() -> Element {
                 key: |it: &Item| it.key(),
                 children: |it: ReadSignal<Item>| render! { ItemView(item: it.get_untracked()) },
                 list_ref: list.r(),
-                content_style: column().padding_bottom(px(32)),
-                style: fill(),
+                footer: || render! { View(style: Css::new().height(px(32)).background_color(Color::hex(BG))) },
+                // Bench sentinel: the List's own background shows only where no item has drawn.
+                style: fill().background_color(Color::hex(0xFF00FF)),
             )
+            // Bench build only: the List's top edge also falls on a fractional pixel; this 1 dp bg strip, drawn over
+            // the List and straddling that edge (172 dp of header above it), keeps its anti-aliased row free of magenta.
+            View(style: computed(move || absolute(Css::new()).left(px(0)).right(px(0)).top(px(insets.get().top as f32 + 171.5)).height(px(1))
+                .background_color(Color::hex(BG))))
         }
     }
 }

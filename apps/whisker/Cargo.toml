@@ -28,11 +28,11 @@ bench = false
 whisker-config = ["whisker-cng/generate"]
 
 [dependencies]
-whisker = "0.19"
-whisker-cng = { version = "0.19.4", default-features = false }
-whisker-input = "0.14.9"
-whisker-safe-area = "0.14.9"
-whisker-svg = "0.14.9"
+whisker = "0.19.7"
+whisker-cng = { version = "0.19.7", default-features = false }
+whisker-input = "0.14.11"
+whisker-safe-area = "0.14.11"
+whisker-svg = "0.14.11"
 
 [profile.release]
 lto = true

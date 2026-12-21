@@ -95,7 +95,10 @@ impl Item {
     pub fn key(&self) -> String {
         match self {
             Item::Summary => "summary".into(),
-            Item::Header { key, .. } | Item::Row { key, .. } => key.clone(),
+            // The day total and the card edges change with the filter and search; Whisker keeps an item's
+            // Owner while its key stays, so they are part of the key.
+            Item::Header { key, total, .. } => format!("{key}:{total}"),
+            Item::Row { key, first, last, .. } => format!("{key}:{}{}", *first as u8, *last as u8),
         }
     }
     /// SPEC2.md, Activity: summary 62, header 52, row 65 (66 when it closes a card).

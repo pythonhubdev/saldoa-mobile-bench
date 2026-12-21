@@ -65,8 +65,10 @@ export type Item =
   | { kind: 'header'; key: string; title: string; total: string; review: boolean }
   | { kind: 'row'; key: string; tx: Tx; first: boolean; last: boolean; review: boolean };
 
-export const HEIGHT = { summary: 62, header: 52, row: 65 };
-export const itemHeight = (it: Item) => (it.kind === 'row' ? HEIGHT.row + (it.last ? 1 : 0) : HEIGHT[it.kind]);
+// Item types for the list's recycling pools, one per fixed height (the last row of a card has its bottom rule: 66).
+export type ItemType = 'summary' | 'header' | 'row' | 'rowLast';
+export const HEIGHT: Record<ItemType, number> = { summary: 62, header: 52, row: 65, rowLast: 66 };
+export const itemType = (it: Item): ItemType => (it.kind === 'row' ? (it.last ? 'rowLast' : 'row') : it.kind);
 
 export function buildItems(filter: number, query: string): Item[] {
   const q = query.trim().toLowerCase();
@@ -94,11 +96,4 @@ export function buildItems(filter: number, query: string): Item[] {
     card(ids, false, 't');
   }
   return items;
-}
-
-/** Offsets for getItemLayout: every item has a fixed height. */
-export function offsets(items: Item[]): Float64Array {
-  const o = new Float64Array(items.length + 1);
-  for (let i = 0; i < items.length; i++) o[i + 1] = o[i] + itemHeight(items[i]);
-  return o;
 }

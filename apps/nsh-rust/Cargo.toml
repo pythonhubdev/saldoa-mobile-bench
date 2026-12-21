@@ -7,5 +7,12 @@ publish = false
 [workspace]
 
 [dependencies]
-nsh-core = "0.9.0"
+nsh-core = "0.10.1"
 log = "0.4"
+
+# The release profile NSH builds its own prebuilt runtimes with (longbridge/nsh Cargo.toml): this app's package
+# compiles the runtime together with the app crate, so it gets the same.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1

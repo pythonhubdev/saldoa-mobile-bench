@@ -487,11 +487,12 @@ fn big_amount(value: &'static str, symbol: Text, style: fn(Text) -> Text, hidden
 
 const SPARK: [(f32, f32); 13] = [(0., 40.), (30., 37.), (60., 38.), (90., 32.), (120., 33.), (150., 28.), (180., 30.), (210., 24.), (240., 25.), (270., 18.), (300., 16.), (330., 12.), (358., 8.)];
 
-/// Sparkline on a canvas, as apps/nsh/App.tsx draws it: a gradient area under a 2 pt line.
-/// Its width is the card's inner width (window - 16 * 2 page - 21 * 2 card + 4 * 2 bleed).
+/// Sparkline on a canvas, as apps/nsh/App.tsx draws it: a gradient area under a 2 pt line. The canvas stretches to the
+/// card's inner width plus 4 on each side; its width comes from `on_layout`, as nsh-core's `canvas` doc suggests.
 fn sparkline() -> impl IntoElement {
+    let width = signal(0.0_f32);
     canvas(move || {
-        let w = window().width.0 - 32.0 - 42.0 + 8.0;
+        let w = width.get();
         let (sx, sy) = (w / 358.0, 1.0);
         let trace = |p: Painter| {
             SPARK.iter().enumerate().fold(p.begin_path(), |p, (i, &(x, y))| if i == 0 { p.move_to(x * sx, y * sy) } else { p.line_to(x * sx, y * sy) })
@@ -502,7 +503,7 @@ fn sparkline() -> impl IntoElement {
         let p = trace(Painter::new()).line_to(w, 48.0).line_to(0.0, 48.0).close_path().fill_style(g).fill();
         trace(p).stroke_color(rgb(GAIN)).line_width(2.0).line_join(nsh_core::canvas::LineJoin::Round).stroke()
     })
-    .w_full()
+    .on_layout(move |b: &Bounds<Points>| width.set(b.size.width.0))
     .h(px(48.0))
     .mt(px(12.0))
     .mx(px(-4.0))
@@ -733,18 +734,24 @@ fn cell(label: &'static str, value: &'static str, color: u32) -> View {
     view().child(body(label, 400, 12.0, 16.0, MUTED)).child(num(value, 500, 14.0, 20.0, color).mt(px(2.0)))
 }
 
-/// One list item. Cells are recycled, so everything reads `item()`.
+/// One list item. Cells are recycled, so everything reads the cell's current item, through one `computed` per cell
+/// (nsh.dev/docs/performance: derive values used by several bindings with `computed`). The branch is a `when`, made
+/// again only when the item's kind changes (nsh.dev/docs/lists, "Branch on the kind of a row inside the row").
+/// Bench build (blank detection): every item paints its full width opaque (bg around the card, the card inside), so
+/// only rows not yet drawn show the list's magenta background.
 fn item_view(item: impl Fn() -> Item + Copy + 'static) -> View {
-    let row_of = move || match item() {
-        Item::Row { id, first, last, review, .. } => (id, first, last, review),
-        _ => (0, false, false, false),
+    let current = computed(item);
+    let row_of = move || {
+        current.with(|it| match it {
+            Item::Row { id, first, last, review, .. } => (*id, *first, *last, *review),
+            _ => (0, false, false, false),
+        })
     };
     let tx = move || &transactions()[row_of().0];
     let r = 16.0;
-    view()
-        .child(when(move || matches!(item(), Item::Summary), || {
+    let summary = || {
+        view().px(px(16.0)).child(
             view()
-                .mx(px(16.0))
                 .h(px(62.0))
                 .px(px(16.0))
                 .py(px(12.0))
@@ -754,28 +761,34 @@ fn item_view(item: impl Fn() -> Item + Copy + 'static) -> View {
                 .justify_between()
                 .child(cell("December", "142 payments", TEXT))
                 .child(cell("In", "₹1,20,000", GAIN_TEXT))
-                .child(cell("Out", "₹78,450", TEXT))
-        }))
-        .child(when(move || matches!(item(), Item::Header { .. }), move || {
-            let header = move || match item() {
-                Item::Header { title, total, review, .. } => (title, total, review),
-                _ => (String::new(), String::new(), false),
-            };
+                .child(cell("Out", "₹78,450", TEXT)),
+        )
+    };
+    let header = move || {
+        let field = move |f: fn(&str, &str, bool) -> SharedString| {
+            move || {
+                current.with(|it| match it {
+                    Item::Header { title, total, review, .. } => f(title, total, *review),
+                    _ => SharedString::default(),
+                })
+            }
+        };
+        let review = move || current.with(|it| matches!(it, Item::Header { review: true, .. }));
+        view()
+            .h(px(52.0))
+            .pt(px(24.0))
+            .px(px(20.0))
+            .pb(px(8.0))
+            .flex_row()
+            .justify_between()
+            .items_baseline()
+            .child(body(field(|t, _, _| t.to_string().into()), 600, 14.0, 20.0, TEXT).text_color(move || rgb(if review() { WARN_TEXT } else { TEXT })))
+            .child(num(field(|_, t, _| t.to_string().into()), 400, 12.0, 16.0, FAINT))
+    };
+    let tx_card = move || {
+        let edge = move || rgb(if row_of().3 { REVIEW_BORDER } else { BORDER });
+        view().px(px(16.0)).child(
             view()
-                .h(px(52.0))
-                .pt(px(24.0))
-                .px(px(20.0))
-                .pb(px(8.0))
-                .flex_row()
-                .justify_between()
-                .items_baseline()
-                .child(body(move || header().0, 600, 14.0, 20.0, TEXT).text_color(move || rgb(if header().2 { WARN_TEXT } else { TEXT })))
-                .child(num(move || header().1, 400, 12.0, 16.0, FAINT))
-        }))
-        .child(when(move || matches!(item(), Item::Row { .. }), move || {
-            let edge = move || rgb(if row_of().3 { REVIEW_BORDER } else { BORDER });
-            view()
-                .mx(px(16.0))
                 .border_l(px(1.0))
                 .border_r(px(1.0))
                 .border_t(px(1.0))
@@ -812,8 +825,12 @@ fn item_view(item: impl Fn() -> Item + Copy + 'static) -> View {
                             num(move || tx().amount.clone(), 500, 16.0, 24.0, TEXT)
                                 .text_color(move || rgb(if tx().income { GAIN_TEXT } else { TEXT })),
                         ),
-                )
-        }))
+                ),
+        )
+    };
+    let is_summary = move || current.with(|it| matches!(it, Item::Summary));
+    let is_header = move || current.with(|it| matches!(it, Item::Header { .. }));
+    view().bg(rgb(BG)).child(when(is_summary, summary).otherwise(move || when(is_header, header).otherwise(tx_card)))
 }
 
 fn activity() -> impl IntoElement {
@@ -879,8 +896,9 @@ fn activity() -> impl IntoElement {
             })
             .key_at(move |i| items.with(|r| r.get(i).map(|it| it.key()).unwrap_or_default()))
             .estimated_item_size(px(65.0))
-            .footer(view().h(px(32.0)))
+            .footer(view().h(px(32.0)).bg(rgb(BG)))
             .flex_1()
+            .bg(rgb(0xFF00FF)) // bench sentinel: shows only where no item has drawn
             .element_ref(&list_ref),
         )
 }

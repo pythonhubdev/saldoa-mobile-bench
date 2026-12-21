@@ -30,6 +30,10 @@ android {
         versionName = dartnative.versionName
     }
 
+    // v3: arm64-v8a only. --target-platform limits the Dart code, but the DartNative runtime's x86_64 libraries
+    // (libdartnative_android.so, libyoga.so) were still packaged; leave them out.
+    packaging { jniLibs { excludes += listOf("lib/x86_64/**", "lib/x86/**", "lib/armeabi-v7a/**") } }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

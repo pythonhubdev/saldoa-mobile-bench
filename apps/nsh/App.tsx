@@ -497,39 +497,42 @@ function Cell(p: { label: string; value: string; style: TextStyle }) {
   );
 }
 
-/** One list item. Cells are recycled, so everything reads `item()`. */
+/** One list item. Cells are recycled, so everything reads `item()`; the branch is made again only when the item's
+ * kind changes (a `computed` of the kind, as nsh.dev/docs/lists "Branch on the kind of a row inside the row" says).
+ * Bench build (blank detection): every item paints its full width opaque (bg around the card, the card inside), so
+ * only rows not yet drawn show the list's magenta background. */
 function ItemView(p: { item: () => Item }) {
   const r = 16;
+  const kind = computed(() => p.item().kind);
+  const header = () => p.item() as Extract<Item, { kind: "header" }>;
+  const it = () => p.item() as Extract<Item, { kind: "row" }>;
   return (
-    <View>
-      <If when={p.item().kind === "summary"}>
-        <View style={{ marginHorizontal: 16, height: 62, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 16, backgroundColor: sunken, flexDirection: "row", justifyContent: "space-between" }}>
-          <Cell label="December" value="142 payments" style={t.num14w5} />
-          <Cell label="In" value="₹1,20,000" style={t.num14w5Gain} />
-          <Cell label="Out" value="₹78,450" style={t.num14w5} />
+    <View style={{ backgroundColor: bg }}>
+      {kind() === "summary" ? (
+        <View style={{ paddingHorizontal: 16 }}>
+          <View style={{ height: 62, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 16, backgroundColor: sunken, flexDirection: "row", justifyContent: "space-between" }}>
+            <Cell label="December" value="142 payments" style={t.num14w5} />
+            <Cell label="In" value="₹1,20,000" style={t.num14w5Gain} />
+            <Cell label="Out" value="₹78,450" style={t.num14w5} />
+          </View>
         </View>
-      </If>
-      <If when={p.item().kind === "header"}>
+      ) : kind() === "header" ? (
         <View style={{ height: 52, paddingTop: 24, paddingHorizontal: 20, paddingBottom: 8, flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" }}>
-          <Text style={(p.item() as { review: boolean }).review ? t.body14w6Warn : t.body14w6}>{(p.item() as { title: string }).title}</Text>
-          <Text style={t.num12Faint}>{(p.item() as { total: string }).total}</Text>
+          <Text style={header().review ? t.body14w6Warn : t.body14w6}>{header().title}</Text>
+          <Text style={t.num12Faint}>{header().total}</Text>
         </View>
-      </If>
-      <If when={p.item().kind === "row"}>
-        {(() => {
-          const it = () => p.item() as Extract<Item, { kind: "row" }>;
-          return (
-            <View style={{
-              marginHorizontal: 16, borderLeftWidth: 1, borderRightWidth: 1, borderTopWidth: 1, borderBottomWidth: it().last ? 1 : 0,
-              borderColor: it().review ? reviewBorder : border, overflow: "hidden", backgroundColor: it().review ? reviewFill : surface,
-              borderTopLeftRadius: it().first ? r : 0, borderTopRightRadius: it().first ? r : 0,
-              borderBottomLeftRadius: it().last ? r : 0, borderBottomRightRadius: it().last ? r : 0,
-            }}>
-              <TxRow initials={it().tx.initials} title={it().tx.merchant} meta={it().tx.meta} amount={it().tx.amount} income={it().tx.income} fill="transparent" />
-            </View>
-          );
-        })()}
-      </If>
+      ) : (
+        <View style={{ paddingHorizontal: 16 }}>
+          <View style={{
+            borderLeftWidth: 1, borderRightWidth: 1, borderTopWidth: 1, borderBottomWidth: it().last ? 1 : 0,
+            borderColor: it().review ? reviewBorder : border, overflow: "hidden", backgroundColor: it().review ? reviewFill : surface,
+            borderTopLeftRadius: it().first ? r : 0, borderTopRightRadius: it().first ? r : 0,
+            borderBottomLeftRadius: it().last ? r : 0, borderBottomRightRadius: it().last ? r : 0,
+          }}>
+            <TxRow initials={it().tx.initials} title={it().tx.merchant} meta={it().tx.meta} amount={it().tx.amount} income={it().tx.income} fill="transparent" />
+          </View>
+        </View>
+      )}
     </View>
   );
 }
@@ -581,8 +584,8 @@ function Activity() {
         each={items()}
         keyExtractor={(it) => it.key}
         estimatedItemSize={65}
-        style={{ flex: 1 }}
-        contentStyle={{ paddingBottom: 32 }}>
+        style={{ flex: 1, backgroundColor: "#FF00FF" /* bench sentinel: shows only where no item has drawn */ }}
+        footer={<View style={{ height: 32, backgroundColor: bg }} />}>
         {(item) => <ItemView item={item} />}
       </List>
     </View>

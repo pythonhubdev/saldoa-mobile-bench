@@ -1,113 +1,67 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Saldoa bench: React Native + Loom
 
-# Getting Started
+## v3
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+- Loom `main` at 417e09f57a9e416b2649d5d481807a3bee6b0033 (2026-12-19; package version 0.89.0-rc.4), packed with
+  `npm pack` in `packages/react-native-loom` as `vendor/react-native-loom-417e09f5.tgz`. React Native 0.89.1 (the
+  version Loom's `overrides.json` supports), React 19.3.1, React Compiler 1.0.0, react-native-safe-area-context 5.11.1,
+  @legendapp/list 3.10.0, babel-plugin-transform-remove-console 6.9.4. Application id `in.saldoa.bench.loom`, arm64-v8a.
+- Loom settings: `loom.renderer=true`, `loom.js=background` (the default mode), Loom JS renderer (the default;
+  manifest `loom.jsRenderer`), folding on through `react-native-loom/babel` (on by default). No feature packages:
+  no LoomList, no paint, no transitions, no `@react-native-loom/startup` (first-screen snapshots off; `loom.snapshot`
+  defaults to false). Loom's native code is built from source: 0.89.0-rc.4 has no prebuilt on Maven Central
+  (`loom.settings.gradle` checks and falls back).
+- Build: `npm ci && cd android && ANDROID_HOME=$HOME/Library/Android/sdk ./gradlew assembleRelease` (the source build
+  of Loom's ReactAndroid needs `ANDROID_HOME`; first build about 15 min) then
+  `cp android/app/build/outputs/apk/release/app-release.apk ../../results/builds/v3/loom.apk`.
+  Release: R8 + `shrinkResources`, no dev menu, Hermes bytecode. `npx loom doctor`: versions and toolchain match.
+- The JavaScript (`src/`) is identical to apps/reactnative; only the entry plumbing differs (`withLoom` in
+  metro.config.js, `react-native-loom/babel` in babel.config.js, `reactNativePath` in react-native.config.js).
+  `npx loom setup` also added the iOS SPM dependency hook to react-native.config.js; its `pod install` was not run.
 
-## Step 1: Start Metro
+### Performance docs applied
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+- Loom `website/docs/start/keeping-js-fast.md`: rows memoised (`CardRow` is `memo`, React Compiler on) and
+  `renderItem` does no work (items are prepared in `buildItems`); fixed sizes (`getFixedItemSize`); stable keys;
+  animations off the JS thread (`useNativeDriver`); release build. Not applied: "render lists further ahead" for
+  background mode (`drawDistance` kept at Legend List's default by decision, same as React Native);
+  `startTransition`/`useDeferredValue` (a chip or search rebuild is one pass over 10,000 prepared rows and a
+  one-screen commit, not a large update); workers and chunked loops (no heavy JS); `setNativeProps`/Reanimated for
+  press feedback (the app has no press highlights).
+- `website/docs/start/modes.md`: background mode, the default.
+- `website/docs/rendering/setup.md`, `folding.md`, `docs/start/capabilities.md`: Loom JS renderer and folding on.
+  Loom state, LoomList, paint and style transitions are not used, so the JavaScript stays the same as React Native's.
+- `website/docs/startup/`: first-screen snapshots stay off (experimental).
+- React Native's own pages, as in apps/reactnative/README.md: console calls stripped in release except the
+  `console.info` markers, inline requires, Hermes, `SafeAreaProvider initialMetrics`.
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+### Activity list: Legend List 3.10.0 (`@legendapp/list/react-native`)
 
-```sh
-# Using npm
-npm start
+Props set (legendapp.com/open-source/list/v3/performance, /guides, /api):
+`keyExtractor` (stable keys `summary`, `review`, `g<group>`, `r<id>`, `t<id>`), `getItemType` (`summary`, `header`,
+`row`, `rowLast`: one recycling pool per fixed height), `getFixedItemSize` (62 / 52 / 65 / 66 by type, so nothing is
+measured), `recycleItems`, `estimatedItemSize={65}` (rows are far from the 100 default), `estimatedListSize` (window
+less the fixed header and tab bar) with `showImmediately` (rows mount in the list's first commit, so the
+`activity_ready` marker follows a commit that holds rows), `dataKey` = filter + query (a chip or search change is a new
+data set; the list also scrolls to 0), `ListFooterComponent` (the 32 bottom padding as an opaque item),
+`keyboardShouldPersistTaps`. Not set: `extraData` (avoided, as the page says), `drawDistance` (default 250, by decision),
+`experimental_adaptiveRender` (off), `useRecyclingState`/`useRecyclingEffect` (rows have no local state to reset),
+`maintainVisibleContentPosition` (default; nothing is inserted above the viewport).
 
-# OR using Yarn
-yarn start
-```
+Bench sentinel: the list's own `style` paints `#FF00FF`. Every item is full width and opaque: the summary and each card
+row sit in a full-width `#F1EFE7` wrapper with 16 side padding (covering the insets and the outside of the rounded
+corners), day headers paint `#F1EFE7`, and the 32 bottom padding is a `#F1EFE7` footer item. The list's top edge is put
+on a whole device pixel (the 16 gap above it shrinks by under one pixel): with a fractional origin, Yoga's rounding
+left 1 px seams between the absolutely positioned rows (seen at density 2.2). When a filter or search leaves fewer rows
+than fill the screen, the empty area below the footer is magenta (no items there).
 
-## Step 2: Build and run your app
+### Sparkline
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+As React Native: `assets/sparkline@3x.png` (SPEC2, Assets), now stretched to the panel width (a v2 bug drew it at the
+asset's own 358 dp). Loom's `paint` could draw it as a vector, but that would make the JavaScript differ from React
+Native's.
 
-### Android
+### Other fixes since v2
 
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-New apps use Swift Package Manager (SPM) for iOS dependencies. `init` sets this up for you, so you do not need CocoaPods or `pod install`.
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
-```
-
-When you add or remove a native library, the next iOS build picks up the change. To refresh the Swift Package Manager setup by hand, run:
-
-```sh
-npx react-native spm update
-```
-
-If `init` printed a warning that the Swift Package Manager setup failed, run this command in the project folder, then try again:
-
-```sh
-npx react-native spm add --deintegrate
-```
-
-#### Using CocoaPods instead
-
-To create a new app with CocoaPods, add `--skip-spm` to the `init` command:
-
-```sh
-npx @react-native-community/cli@latest init MyApp --skip-spm
-```
-
-To switch an existing app from Swift Package Manager to CocoaPods, run:
-
-```sh
-npx react-native spm deinit
-bundle install
-cd ios && bundle exec pod install
-```
-
-With CocoaPods, run `bundle exec pod install` again each time you update your native dependencies. For more information, see the [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- The active tab pill: on Android, React Native 0.89 drew it square when its background was added on selection. The idle
+  pill now paints the tab bar's own colour (`surface`), so selecting only changes a colour and the pill stays round.
