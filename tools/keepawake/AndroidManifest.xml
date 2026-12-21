@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keeps the phone's screen on between benchmark runs (HyperOS refuses `svc power stayon` and settings writes from adb). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="in.saldoa.bench.keepawake">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
+    <application android:label="Saldoa keep awake">
+        <activity android:name=".Main" android:exported="true" android:theme="@android:style/Theme.Black.NoTitleBar">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity>
+    </application>
+</manifest>

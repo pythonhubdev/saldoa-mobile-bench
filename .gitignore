@@ -21,3 +21,6 @@ local.properties
 *.apk
 results/iphone/shots/
 results/ios2/shots/
+results/v3/android/data/
+tools/keepawake/out/
+*.idsig
