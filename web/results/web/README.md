@@ -139,6 +139,41 @@ Taps matched per app: nsh 42/42, octane-tsrx 42/42, one 42/42, tanstack 42/42
 Errors: none
 
 
+## Ranking: average place, as in the mobile bench
+
+This uses the method of saldoa-mobile-bench `tools/v3/rank3_android.py`, through `harness/rank_web.py`. It was not part of the plan when the runs were made.
+- **Place per table:** apps are sorted by median. Neighbours tie when their medians are under one 60 Hz refresh apart (16.7 ms, for times) or their per-round IQRs overlap. Ties chain into groups. An app's place is 1 + the number of apps in strictly better groups.
+- **Tests:** 8, each with equal weight. Tests with two tables are averaged first.
+  1. cold load
+  2. repeat visit
+  3. first working tap
+  4. screen change (log in → Home, tab → Activity)
+  5. tap to settled (eye, filter chip; p50)
+  6. missing rows (fling, drag)
+  7. dropped frames (fling, drag)
+  8. renderer memory
+- **Groups:** each test is dropped in turn. Apps whose place ranges overlap form one group.
+
+**As built (run 3, one session).** TanStack Start, One and Octane are one group: their place ranges overlap. NSH (TS) is fourth, and fourth in every drop-one order.
+
+| App | Average place | Place range (drop one test) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TanStack Start | 1.19 | 1–2 | 2.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.5 | 1.0 | 1.0 |
+| One | 1.31 | 1–3 | 1.0 | 1.0 | 1.0 | 1.0 | 2.5 | 1.0 | 1.0 | 2.0 |
+| Octane .tsrx | 1.56 | 2–3 | 3.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.5 | 1.0 | 3.0 |
+| NSH (TS) | 3.06 | 4–4 | 4.0 | 4.0 | 4.0 | 4.0 | 2.0 | 1.5 | 1.0 | 4.0 |
+
+**Max builds.** NSH (TS) comes from run 3, because it was not rebuilt; the others come from run 4. TanStack Start max is first or tied first in all 8 tests, and first whichever test is dropped. One max and Octane max form the next group.
+
+| App | Average place | Place range (drop one test) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TanStack Start max | 1.00 | 1–1 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 |
+| One max | 1.44 | 2–3 | 2.0 | 1.0 | 1.0 | 1.0 | 2.5 | 1.0 | 1.0 | 2.0 |
+| Octane .tsrx max | 1.50 | 2–3 | 3.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 3.0 |
+| NSH (TS) | 3.00 | 4–4 | 4.0 | 4.0 | 4.0 | 4.0 | 2.0 | 1.0 | 1.0 | 4.0 |
+
+Tests 6 and 7 barely separate the apps: no app dropped a frame, and no app left rows missing while dragging. On mobile, drag lag was a test of its own; here the repeat visit takes its place.
+
 ## Max-optimised builds (run 4: original vs max)
 
 Same apps, same screens (screenshots in `results/shots/*-max-*`). What "max" means:
