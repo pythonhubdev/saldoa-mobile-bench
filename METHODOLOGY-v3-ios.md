@@ -41,6 +41,6 @@ rounds; tie rule and ranking as in `METHODOLOGY-v3.md`.
 
 ## Known limits
 
-- XCTest's CPU numbers include the app's share of XCTest's accessibility queries; they are work, not latency.
+- XCTest's CPU numbers include the app's share of XCTest's UI queries; they are work, not latency.
 - XCTHitchMetric reports zero on this phone, so frames and hitches come from the Instruments pass only.
 - There is no input-to-frame latency and no blank-row measure on iOS here.
