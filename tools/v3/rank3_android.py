@@ -12,7 +12,7 @@ for line in md:
     if line.startswith("## "): metric = None; continue
     m = re.match(r"### (.*)", line)
     if m and metric and "as pre-registered" not in m[1]: table = m[1]; data.setdefault(metric, {})[table] = {}; continue
-    m = re.match(r"\| ([A-Z]) \| ([^|]+) \| \*\*([\d,.]+)\*\*", line)
+    m = re.match(r"\| ([A-Z]) \| ([^|]+) \| \*\*(-?[\d,.]+)\*\*", line)
     if line.startswith("### "): table = None
     if m and metric and table: data[metric][table][m[2].strip()] = m[1]
 ranks = lambda g: {a: 1 + sum(1 for h in g.values() if h < x) for a, x in g.items()}

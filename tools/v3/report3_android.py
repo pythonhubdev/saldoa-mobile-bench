@@ -82,10 +82,15 @@ def chart(path, title, unit, per_app, log=False):
 
 def main():
     a = argparse.ArgumentParser(); a.add_argument("out"); a.add_argument("--drag"); a.add_argument("--labels", default="{}")
+    a.add_argument("--extra", action="append", default=[], help="more samples files (e.g. re-measured runs) to add")
+    a.add_argument("--exclude", help="JSON file {run: reason}: runs left out of the tables, listed with the reason")
     a = a.parse_args(); LABEL.update(json.loads(a.labels))
     base = ROOT / "results/v3/android"; charts = base / "charts"; charts.mkdir(parents=True, exist_ok=True)
     rows = [json.loads(l) for l in open(base / f"raw/{a.out}-samples.jsonl")]
     if a.drag: rows += [json.loads(l) for l in open(base / f"raw/{a.drag}-samples.jsonl")]
+    excl = json.load(open(a.exclude)) if a.exclude else {}
+    rows = [r for r in rows if r.get("run") not in excl or r.get("warmup") or r.get("repeated_because")]
+    for x in a.extra: rows += [json.loads(l) for l in open(base / f"raw/{x}-samples.jsonl")]
     rows = [r for r in rows if not r.get("warmup") and not r.get("repeated_because") and (r.get("round") or 0) >= 0]
     by = defaultdict(lambda: defaultdict(list))  # app -> type -> runs
     for r in rows: by[r["app"]][r["type"]].append(r)
@@ -210,6 +215,7 @@ def main():
     if flags: md.append(f"- First-working-tap runs where Home's frame was presented before its marker was logged (last frame before the marker used): {', '.join(flags)}")
     sync = [(r["run"], r.get("sync_matched_share"), r.get("sync_isolated_share")) for r in allr if r["type"] == "recorded"]
     if sync: md.append(f"- Video↔trace sync: median share of app presents matched by a video frame (±2.5 ms) {np.median([s[1] or 0 for s in sync]):.2f}; isolated tap frames matched (±4 ms) {np.median([s[2] or 0 for s in sync]):.2f}.")
+    if excl: md.append(f"- Runs left out of the tables, with the reason: " + "; ".join(f"{k} ({v})" for k, v in sorted(excl.items())) + (f". Re-measured in the same rounds: {', '.join(a.extra)}." if a.extra else ". Not re-measured yet."))
     if problems: md.append(f"- Runs not in the tables (the analyser could not use them; each is in the samples file with its reason): {len(problems)}. The n column shows each app's rounds.")
     (base / f"{a.out}-report.md").write_text("\n".join(md) + "\n")
     json.dump(S, open(base / f"{a.out}-summary.json", "w"), indent=1)
