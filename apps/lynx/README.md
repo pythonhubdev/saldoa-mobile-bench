@@ -118,7 +118,7 @@ apps/lynx/build-ios.sh --sim      # Release simulator build (ios/build/dd-sim/..
 ```
 
 `bun --bun run build` runs rspeedy on Bun's runtime, which loads `lynx.config.ts` by itself; plain
-`bun run build` (so also `build.sh` as it stands) runs rspeedy on Node, whose `.ts` config loader imports the
+`bun run build` runs rspeedy on Node, whose `.ts` config loader imports the
 `typescript` package, which `package.json` no longer lists (`tsrs` replaced it), and fails with
 `ERR_MODULE_NOT_FOUND: typescript`. The Podfile's `post_install` is the guide's Xcode 26+ workaround
 (warnings not errors: `-Wno-error -Wno-c99-designator -Wno-deprecated-declarations -Wno-deprecated-implementations`).

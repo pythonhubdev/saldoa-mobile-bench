@@ -6,7 +6,7 @@
     "nitro-ui-glass": "0.7.0",
     "nitro-links": "0.7.0",
     "nitro-ui-cli": "0.7.0",
-    "react": "19.3.1"
+    "react": "19.3.0"
   },
   "workspaces": [
     "Modules/*"
