@@ -2,13 +2,28 @@
 # Detached v3 iPhone run: waits until the phone lets the test runner open (developer trusted, unlocked), then runs
 # tools/v3/bench3_iphone.py over every signed app in results/builds/v3/ios-signed. Keeps the Mac awake while it runs.
 #   screen -dmS saldoa-ios tools/v3/run_iphone.sh
+# Watchdog: if the run stops before "FINISHED", or its log is silent for 40 minutes (a hung step), it is stopped and
+# restarted with --resume, which keeps every valid pass already measured. Nothing is ever put on the phone's screen
+# except the apps and the test runner.
 B=$(cd "$(dirname "$0")/../.." && pwd); cd "$B"; caffeinate -dimsu -w $$ &
 D=${DEVICE:-00008130-000C18D63EA0001C}; LOG=results/v3/ios/data/run.log; mkdir -p results/v3/ios/data
-ORDER="nshrust flutter loom reactnative nsh nitroui one whisker dartnative lynx rune"
+ORDER=${ORDER:-"nshrust flutter loom reactnative nsh nitroui one whisker dartnative lynx rune"}
 until xcrun devicectl device process launch --terminate-existing --device $D in.saldoa.bench.runner.SaldoaBenchUITests.xctrunner >/dev/null 2>&1; do
   echo "$(date +%H:%M) waiting: the runner cannot open yet (developer not trusted, or phone locked)" >> $LOG; sleep 120; done
 apps=$(for a in $ORDER; do [ -d results/builds/v3/ios-signed/$a.app ] && echo -n "$a,"; done); apps=${apps%,}
 echo "$(date +%H:%M) start: $apps" >> $LOG
-.toolchains/venv/bin/python tools/v3/bench3_iphone.py --device $D --apps-dir results/builds/v3/ios-signed --apps "$apps" \
-  --rounds ${ROUNDS:-6} --first-round ${FIRST:-0} --shots --out iphone-v3 >> $LOG 2>&1
+for try in 1 2 3 4 5 6; do
+  .toolchains/venv/bin/python -u tools/v3/bench3_iphone.py --device $D --apps-dir results/builds/v3/ios-signed --apps "$apps" \
+    --rounds ${ROUNDS:-6} --first-round ${FIRST:-0} --out ${OUT:-iphone-v3} --resume >> $LOG 2>&1 &
+  P=$!
+  while kill -0 $P 2>/dev/null; do
+    sleep 60
+    if [ $(( $(date +%s) - $(stat -f %m $LOG) )) -gt 2400 ]; then
+      echo "$(date +%H:%M) watchdog: log silent for 40 min, restarting" >> $LOG
+      pkill -P $P; kill $P; pkill -f "xctrace record --device $D"; sleep 5
+    fi
+  done
+  tail -1 $LOG | grep -q FINISHED && break
+  echo "$(date +%H:%M) watchdog: run stopped early (try $try), resuming" >> $LOG; sleep 30
+done
 echo "$(date +%H:%M) done" >> $LOG

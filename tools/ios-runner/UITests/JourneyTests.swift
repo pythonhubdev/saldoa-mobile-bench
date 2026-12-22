@@ -167,9 +167,9 @@ final class Device2Tests: XCTestCase {
         return (v[0], v[1])
     }
 
-    private func shot() {
+    private func shot(_ name: String = "") {
         let s = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        s.lifetime = .keepAlways
+        s.name = name; s.lifetime = .keepAlways
         add(s)  // to check by eye that the touches landed
     }
 
@@ -185,6 +185,7 @@ final class Device2Tests: XCTestCase {
         // A profile build (DartNative) asks for local-network access on launch; the alert would swallow the taps.
         let alert = screen.alerts.firstMatch
         if alert.waitForExistence(timeout: 2), alert.buttons["Allow"].exists { alert.buttons["Allow"].tap(); sleep(1) }
+        if !activity { shot("welcome") }  // before any measuring
         at(point("LOGIN")).tap()
         sleep(2)
         if activity { at(point("TAB")).tap(); sleep(2) }
@@ -205,7 +206,7 @@ final class Device2Tests: XCTestCase {
             for _ in 0..<8 { at(point("EYE")).tap(); usleep(300_000) }
         }
         XCTAssertEqual(app.state, .runningForeground)
-        shot()
+        shot("home")
     }
 
     /// Activity: eight filter-chip taps (each rebuilds the 10,000-row list) per iteration.
@@ -217,7 +218,7 @@ final class Device2Tests: XCTestCase {
             for i in [1, 2, 3, 0, 1, 2, 3, 0] { at((chipX[i], chipY)).tap(); usleep(300_000) }
         }
         XCTAssertEqual(app.state, .runningForeground)
-        shot()
+        shot("activity-chips")
     }
 
     /// Activity: four flings down the list per iteration.
@@ -231,7 +232,7 @@ final class Device2Tests: XCTestCase {
             sleep(1)
         }
         XCTAssertEqual(app.state, .runningForeground)
-        shot()
+        shot("activity-fling")
     }
 }
 
@@ -252,10 +253,17 @@ final class Trace2Tests: XCTestCase {
         print("PHASE \(name) \(start) \(Date().timeIntervalSince1970)")
     }
 
+    /// A named screenshot between phases (outside every phase window), for the host to check the expected screen.
+    private func shot(_ name: String) {
+        let s = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        s.name = name; s.lifetime = .keepAlways
+        add(s)
+    }
+
     func testJourney() {
         let app = XCUIApplication(bundleIdentifier: env["BUNDLE_ID"]!)
-        app.terminate()
-        app.launch()
+        if env["ATTACHED"] == "1" { app.activate() }  // the host launched the app and attached Instruments to it
+        else { app.terminate(); app.launch() }
         let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let size = screen.frame.size, origin = screen.coordinate(withNormalizedOffset: .zero)
         let at: ((CGFloat, CGFloat)) -> XCUICoordinate = { origin.withOffset(CGVector(dx: $0.0, dy: $0.1)) }
@@ -265,8 +273,10 @@ final class Trace2Tests: XCTestCase {
         // A profile build (DartNative) asks for local-network access on launch; the alert would swallow the taps.
         let alert = screen.alerts.firstMatch
         if alert.waitForExistence(timeout: 2), alert.buttons["Allow"].exists { alert.buttons["Allow"].tap(); sleep(1) }
+        shot("welcome")
         phase("login") { at(point("LOGIN")).tap(); sleep(2) }
         phase("eye") { for _ in 0..<16 { at(point("EYE")).tap(); usleep(500_000) } }
+        shot("home")
         phase("tab") { at(point("TAB")).tap(); sleep(2) }
         phase("chips") { for i in [1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0] { at((chipX[i], chipY)).tap(); usleep(700_000) } }
         phase("fling") {
@@ -277,5 +287,20 @@ final class Trace2Tests: XCTestCase {
             }
         }
         XCTAssertEqual(app.state, .runningForeground)
+        shot("activity")
+    }
+}
+
+/// Phone state before each pass, for the repeat rule: prints "STATE thermal=<0-3> lowpower=<0|1> battery=<0-100> charging=<0|1>".
+/// 0 is nominal thermal state. Also fails if a system alert is on screen.
+final class StateTests: XCTestCase {
+    func testState() {
+        let p = ProcessInfo.processInfo
+        UIDevice.current.isBatteryMonitoringEnabled = true
+        let b = Int((UIDevice.current.batteryLevel * 100).rounded())
+        let charging = UIDevice.current.batteryState == .charging || UIDevice.current.batteryState == .full
+        print("STATE thermal=\(p.thermalState.rawValue) lowpower=\(p.isLowPowerModeEnabled ? 1 : 0) battery=\(b) charging=\(charging ? 1 : 0)")
+        let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        print("STATE alerts=\(screen.alerts.count)")
     }
 }
