@@ -54,10 +54,12 @@ Same as run 2:
 
 Changed:
 - **Rune's slow-drag stall is gone with the new revision.** Runs 1 and 2 measured 848 and 849 ms (last place); run 3
-  measures −14 ms (first; n = 5). A negative gap means the list content was drawn slightly ahead of where Pointer
-  location drew the finger. Rune's changes between the two revisions include touch-handling fixes (e.g. "honor
-  claims_drag_axis on direct touch hits"); why the gap is negative has not been checked. This one change moves Rune
-  from 4.78 to 3.41 and into the first group.
+  measures −14 ms (first; n = 5). The old figure meant the list did not follow the finger during the drag at all
+  (each drag lasts 1.5 s and is scored from 0.2 s, so content that never moves scores about 850 ms); with the new
+  revision it does. A negative gap means the list reached the screen slightly before Pointer location's drawing of
+  the finger, which itself lags the real finger; it does not by itself mean the list is ahead of the finger. Why it is
+  negative is still being checked against the gesture helper's scripted finger path. This one change moves Rune from
+  4.78 to 3.41 and into the first group.
 - Below the top group the order regroups: run 2 had one group of eight; run 3 separates NitroUI and RN + Loom (5–6)
   from DartNative, Whisker, One, React Native and Lynx (7–11).
 - Still unstable between runs (as between runs 1 and 2): eye toggle settled (0.61), Log in → Home (0.81), first
