@@ -5,6 +5,8 @@ builds and the same harness:
 
 - **Run 1**, overnight 20–21 December (00:11–04:44 IST): [mi11xpro-v3-report.md](mi11xpro-v3-report.md).
 - **Run 2**, 21 December (08:21–13:40 IST): [mi11xpro-v3-run2-report.md](mi11xpro-v3-run2-report.md).
+- **Run 3**, 22 December, every framework on its latest version: [RUN3.md](RUN3.md) (summary, ranking, run 2 against
+  run 3) and [mi11xpro-v3-run3-report.md](mi11xpro-v3-run3-report.md); charts in [charts/run3/](charts/run3/).
 
 **The numbers below, the charts and the cards are run 2.** Run 1 is the check: the section "Run 1 against run 2"
 says where the two agree and where they do not. The phone ran faster in the morning (run 1 started on a battery

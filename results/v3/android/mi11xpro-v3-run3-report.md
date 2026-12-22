@@ -102,16 +102,16 @@ React Native and NSH (TS) log their Welcome marker from JS after Welcome is alre
 
 | Group | App | Median | IQR (per round) | n | P95 | P99 | Video: first change P50 | Video: settled P50 / P95 / P99 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A | Flutter | **44** | 44–45 | 6 | 54 | 56 | 47 | 47 / 60 / 66 |
+| A | Flutter | **44** | 44–45 | 6 | 54 | 56 | 48 | 48 / 61 / 66 |
 | A | DartNative | **47** | 45–47 | 6 | 56 | 59 | 49 | 49 / 60 / 63 |
-| A | Lynx | **47** | 46–47 | 6 | 60 | 65 | 50 | 56 / 72 / 76 |
+| A | Lynx | **47** | 46–47 | 6 | 60 | 65 | 49 | 53 / 72 / 76 |
 | A | Rune | **47** | 47–48 | 6 | 56 | 63 | 43 | 43 / 54 / 64 |
 | A | NitroUI | **48** | 47–50 | 6 | 58 | 61 | 46 | 46 / 62 / 65 |
 | A | NSH (TS) | **49** | 48–49 | 6 | 63 | 67 | 50 | 50 / 66 / 70 |
 | A | RN + Loom | **49** | 49–49 | 6 | 63 | 65 | 49 | 49 / 66 / 68 |
 | A | NSH (Rust) | **49** | 49–50 | 6 | 66 | 71 | 49 | 49 / 65 / 69 |
 | A | One | **49** | 49–50 | 6 | 68 | 76 | 48 | 48 / 72 / 77 |
-| B | Whisker | **61** | 59–62 | 6 | 81 | 85 | 61 | 61 / 79 / 87 |
+| B | Whisker | **61** | 59–62 | 6 | 81 | 85 | 62 | 62 / 79 / 87 |
 | B | React Native | **61** | 60–62 | 6 | 78 | 90 | 63 | 63 / 82 / 98 |
 
 ### Hide amounts (eye) toggle: finger lift to settled (b, from video)
@@ -120,33 +120,33 @@ React Native and NSH (TS) log their Welcome marker from JS after Welcome is alre
 | Group | App | Median | IQR (per round) | n |
 | --- | --- | --- | --- | --- |
 | A | Rune | **42** | 40–47 | 6 |
-| A | Flutter | **48** | 46–49 | 4 |
+| A | NitroUI | **47** | 46–49 | 6 |
+| A | Flutter | **48** | 47–51 | 6 |
 | A | One | **48** | 47–50 | 6 |
-| A | NitroUI | **48** | 46–49 | 5 |
-| A | RN + Loom | **49** | 49–49 | 4 |
+| A | RN + Loom | **49** | 49–50 | 6 |
 | A | NSH (Rust) | **49** | 49–50 | 6 |
 | B | DartNative | **50** | 48–53 | 6 |
 | B | NSH (TS) | **50** | 50–51 | 6 |
-| B | Lynx | **54** | 53–57 | 5 |
-| C | Whisker | **61** | 60–62 | 4 |
+| B | Lynx | **53** | 52–56 | 6 |
 | C | React Native | **62** | 60–64 | 6 |
+| C | Whisker | **63** | 61–65 | 6 |
 
 ### Filter chip: finger lift to first presented frame (a)
 *Screen: Activity. Unit: ms; median of per-round medians. Lower is better.* 
 
 | Group | App | Median | IQR (per round) | n | P95 | P99 | Video: first change P50 | Video: settled P50 / P95 / P99 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A | Whisker | **43** | 42–44 | 6 | 164 | 216 | 134 | 134 / 219 / 219 |
-| B | Flutter | **56** | 55–58 | 6 | 71 | 73 | 61 | 61 / 72 / 76 |
+| A | Whisker | **43** | 42–44 | 6 | 164 | 216 | 120 | 120 / 187 / 219 |
+| B | Flutter | **56** | 55–58 | 6 | 71 | 73 | 62 | 63 / 73 / 77 |
 | B | Rune | **61** | 59–64 | 6 | 79 | 87 | 54 | 54 / 74 / 82 |
 | B | One | **64** | 63–68 | 6 | 142 | 156 | 64 | 89 / 194 / 200 |
-| C | NitroUI | **67** | 63–73 | 6 | 103 | 110 | 67 | 105 / 154 / 161 |
+| C | NitroUI | **67** | 63–73 | 6 | 103 | 110 | 68 | 109 / 159 / 163 |
 | C | DartNative | **68** | 66–69 | 6 | 85 | 86 | 68 | 71 / 107 / 108 |
 | D | NSH (Rust) | **78** | 77–86 | 6 | 100 | 110 | 83 | 83 / 103 / 107 |
-| D | RN + Loom | **82** | 82–83 | 6 | 114 | 119 | 81 | 87 / 111 / 129 |
+| D | RN + Loom | **82** | 82–83 | 6 | 114 | 119 | 82 | 90 / 111 / 141 |
 | E | NSH (TS) | **93** | 92–97 | 6 | 120 | 132 | 92 | 92 / 116 / 145 |
 | E | React Native | **99** | 94–105 | 6 | 142 | 151 | 101 | 108 / 142 / 155 |
-| F | Lynx | **884** | 797–899 | 6 | 1,884 | 2,000 | 782 | 782 / 1,727 / 1,929 |
+| F | Lynx | **884** | 797–899 | 6 | 1,884 | 2,000 | 920 | 920 / 1,864 / 1,929 |
 
 ### Filter chip: finger lift to settled (b, from video)
 *Screen: Activity. Unit: ms; median of per-round medians. Lower is better.* 
@@ -154,16 +154,16 @@ React Native and NSH (TS) log their Welcome marker from JS after Welcome is alre
 | Group | App | Median | IQR (per round) | n |
 | --- | --- | --- | --- | --- |
 | A | Rune | **57** | 51–63 | 6 |
-| A | Flutter | **62** | 61–64 | 4 |
+| A | Flutter | **62** | 61–63 | 6 |
 | B | DartNative | **72** | 69–73 | 6 |
-| C | RN + Loom | **84** | 82–88 | 4 |
 | C | NSH (Rust) | **87** | 79–92 | 6 |
+| C | RN + Loom | **88** | 83–94 | 6 |
 | C | One | **89** | 83–96 | 6 |
 | C | NSH (TS) | **91** | 88–92 | 6 |
 | D | React Native | **108** | 101–110 | 6 |
-| D | NitroUI | **114** | 100–120 | 5 |
-| E | Whisker | **130** | 112–154 | 4 |
-| F | Lynx | **988** | 982–1,042 | 5 |
+| D | Whisker | **116** | 114–140 | 6 |
+| D | NitroUI | **117** | 104–121 | 6 |
+| E | Lynx | **1,015** | 984–1,075 | 6 |
 
 ## 5. Blank rows (recorded runs; sentinel magenta)
 
@@ -172,16 +172,16 @@ React Native and NSH (TS) log their Welcome marker from JS after Welcome is alre
 
 | Group | App | Median | IQR (per round) | n | Worst frame (rows) | Blank row·ms per s (median) | Distance (dp, median) | Peak speed (dp/s, median) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A | Flutter | **0.0** | 0.0–0.0 | 4 | 0.00 | 0.0 | 1,748 | 3,658 |
-| A | RN + Loom | **0.0** | 0.0–0.0 | 4 | 0.04 | 0.0 | 1,752 | 3,299 |
-| A | Lynx | **0.0** | 0.0–0.0 | 5 | 0.00 | 0.0 | 1,732 | 4,297 |
-| A | NitroUI | **0.0** | 0.0–0.0 | 5 | 0.00 | 0.0 | 1,783 | 3,473 |
+| A | Flutter | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 1,749 | 3,683 |
+| A | RN + Loom | **0.0** | 0.0–0.0 | 6 | 0.04 | 0.0 | 1,753 | 3,368 |
+| A | Lynx | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 1,732 | 4,280 |
+| A | NitroUI | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 1,784 | 3,364 |
 | A | NSH (TS) | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 1,730 | 3,446 |
 | A | NSH (Rust) | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 1,729 | 3,367 |
 | A | One | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 1,807 | 4,876 |
 | A | React Native | **0.0** | 0.0–0.1 | 6 | 0.03 | 0.0 | 1,753 | 3,354 |
 | A | Rune | **0.0** | 0.0–0.0 | 6 | 0.03 | 0.0 | 1,883 | 3,923 |
-| A | Whisker | **0.0** | 0.0–0.0 | 4 | 0.00 | 0.0 | 1,783 | 3,626 |
+| A | Whisker | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 1,782 | 3,639 |
 | B | DartNative | **2.1** | 2.1–2.1 | 6 | 0.41 | 0.0 | 1,785 | 3,412 |
 
 ### Fling ~8,000 dp/s: share of scrolling time with any blank
@@ -189,50 +189,50 @@ React Native and NSH (TS) log their Welcome marker from JS after Welcome is alre
 
 | Group | App | Median | IQR (per round) | n | Worst frame (rows) | Blank row·ms per s (median) | Distance (dp, median) | Peak speed (dp/s, median) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A | Flutter | **0.0** | 0.0–0.0 | 4 | 0.00 | 0.0 | 7,598 | 9,681 |
-| A | Lynx | **0.0** | 0.0–0.0 | 5 | 0.00 | 0.0 | 7,581 | 10,871 |
-| A | NitroUI | **0.0** | 0.0–0.0 | 5 | 0.00 | 0.0 | 4,100 | 8,658 |
+| A | Flutter | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 7,657 | 10,046 |
+| A | Lynx | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 7,585 | 11,040 |
+| A | NitroUI | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 4,102 | 8,641 |
 | A | NSH (TS) | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 7,572 | 9,689 |
 | A | NSH (Rust) | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 7,570 | 8,989 |
 | B | DartNative | **0.5** | 0.4–0.6 | 6 | 1.01 | 3.0 | 4,110 | 8,834 |
-| B | Whisker | **0.6** | 0.3–1.0 | 4 | 0.08 | 0.0 | 4,098 | 9,269 |
+| B | Whisker | **0.6** | 0.4–0.8 | 6 | 0.08 | 0.0 | 4,099 | 9,333 |
 | B | Rune | **1.0** | 0.1–1.8 | 6 | 0.04 | 0.1 | 4,373 | 10,851 |
 | C | One | **2.2** | 2.0–2.3 | 6 | 0.06 | 0.0 | 4,115 | 12,675 |
 | C | React Native | **2.4** | 1.9–2.9 | 6 | 0.42 | 1.4 | 4,021 | 8,731 |
-| D | RN + Loom | **2.8** | 2.6–2.8 | 4 | 0.10 | 1.4 | 4,028 | 8,951 |
+| C | RN + Loom | **2.8** | 2.3–2.8 | 6 | 0.10 | 1.4 | 4,023 | 8,743 |
 
 ### Fling ~15,000 dp/s: share of scrolling time with any blank
 *Screen: Activity. Unit: % of time. Lower is better.* 
 
 | Group | App | Median | IQR (per round) | n | Worst frame (rows) | Blank row·ms per s (median) | Distance (dp, median) | Peak speed (dp/s, median) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A | Flutter | **0.0** | 0.0–0.0 | 4 | 0.00 | 0.0 | 7,687 | 13,813 |
-| A | Lynx | **0.0** | 0.0–0.0 | 5 | 0.00 | 0.0 | 7,291 | 10,584 |
-| A | NitroUI | **0.0** | 0.0–0.0 | 5 | 0.00 | 0.0 | 4,160 | 16,468 |
+| A | Flutter | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 7,717 | 13,556 |
+| A | Lynx | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 7,300 | 10,624 |
+| A | NitroUI | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 4,160 | 16,468 |
 | A | NSH (TS) | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 7,668 | 16,485 |
 | A | NSH (Rust) | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 7,661 | 17,431 |
 | A | Rune | **0.0** | 0.0–0.0 | 6 | 0.03 | 0.0 | 4,435 | 16,803 |
-| B | Whisker | **0.5** | 0.1–0.8 | 4 | 0.08 | 0.0 | 4,160 | 11,162 |
+| B | Whisker | **0.1** | 0.0–0.7 | 6 | 0.08 | 0.0 | 4,159 | 11,162 |
 | B | DartNative | **0.6** | 0.5–0.7 | 6 | 2.41 | 7.2 | 4,231 | 14,972 |
 | C | One | **2.0** | 1.9–2.0 | 6 | 0.10 | 0.4 | 4,007 | 10,517 |
 | D | React Native | **3.1** | 2.7–3.4 | 6 | 2.04 | 1.8 | 3,997 | 14,536 |
-| D | RN + Loom | **3.2** | 2.9–3.2 | 4 | 0.99 | 1.7 | 4,006 | 12,613 |
+| D | RN + Loom | **3.2** | 2.9–3.2 | 6 | 0.99 | 1.7 | 3,995 | 12,668 |
 
 ### Burst of 5 flings: share of scrolling time with any blank
 *Screen: Activity. Unit: % of time. Lower is better.* 
 
 | Group | App | Median | IQR (per round) | n | Worst frame (rows) | Blank row·ms per s (median) | Distance (dp, median) | Peak speed (dp/s, median) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A | Flutter | **0.0** | 0.0–0.0 | 4 | 0.00 | 0.0 | 2,274 | 10,500 |
-| A | RN + Loom | **0.0** | 0.0–0.0 | 4 | 0.00 | 0.0 | 2,088 | 9,403 |
-| A | Lynx | **0.0** | 0.0–0.0 | 5 | 0.00 | 0.0 | 2,109 | 8,874 |
-| A | NitroUI | **0.0** | 0.0–0.0 | 5 | 0.00 | 0.0 | 2,112 | 9,387 |
+| A | Flutter | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 2,276 | 10,723 |
+| A | RN + Loom | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 2,057 | 9,559 |
+| A | Lynx | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 2,145 | 9,321 |
+| A | NitroUI | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 2,120 | 9,309 |
 | A | NSH (TS) | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 2,342 | 9,528 |
 | A | NSH (Rust) | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 2,347 | 9,220 |
 | A | One | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 1,785 | 11,504 |
 | A | React Native | **0.0** | 0.0–0.0 | 6 | 0.00 | 0.0 | 1,936 | 9,025 |
 | A | Rune | **0.0** | 0.0–0.8 | 6 | 0.03 | 0.0 | 2,055 | 10,539 |
-| A | Whisker | **0.0** | 0.0–0.1 | 4 | 0.04 | 0.0 | 1,365 | 7,211 |
+| A | Whisker | **0.0** | 0.0–0.4 | 6 | 0.08 | 0.0 | 1,495 | 8,040 |
 | B | DartNative | **0.6** | 0.5–0.9 | 6 | 1.01 | 0.0 | 2,099 | 9,329 |
 
 ## 6. Late frames (timed runs; SurfaceFlinger present times)
@@ -329,17 +329,17 @@ React Native and NSH (TS) log their Welcome marker from JS after Welcome is alre
 
 | Group | App | Median | IQR (per round) | n | Cross-check: buffer queue→present P50 (ms) | P95 (ms) |
 | --- | --- | --- | --- | --- | --- | --- |
-| A | Rune | **-14** | -14–-13 | 5 | 20.5 | 21.7 |
-| B | Flutter | **0** | 0–15 | 5 | 21.0 | 21.8 |
-| C | NSH (Rust) | **24** | 23–24 | 6 | 19.9 | 28.7 |
-| C | NSH (TS) | **25** | 24–29 | 6 | 19.9 | 28.7 |
-| C | NitroUI | **30** | 28–31 | 6 | 20.5 | 21.4 |
-| C | DartNative | **30** | 28–31 | 4 | 20.5 | 21.8 |
-| D | Whisker | **34** | 33–35 | 5 | 25.7 | 27.9 |
-| D | RN + Loom | **40** | 36–45 | 6 | 18.9 | 27.8 |
-| E | One | **47** | 46–48 | 5 | 17.1 | 25.6 |
-| E | React Native | **47** | 40–49 | 6 | 18.6 | 27.9 |
-| F | Lynx | **62** | 56–63 | 6 | 15.8 | 20.3 |
+| A | Rune | **-13** | -14–2 | 6 | 20.5 | 21.7 |
+| A | Flutter | **8** | 0–15 | 6 | 21.0 | 21.8 |
+| B | NSH (Rust) | **24** | 23–24 | 6 | 19.9 | 28.7 |
+| B | NSH (TS) | **25** | 24–29 | 6 | 19.9 | 28.7 |
+| B | NitroUI | **30** | 28–31 | 6 | 20.5 | 21.4 |
+| B | DartNative | **30** | 30–32 | 6 | 20.5 | 21.8 |
+| C | Whisker | **35** | 33–36 | 6 | 25.7 | 27.9 |
+| C | RN + Loom | **40** | 36–45 | 6 | 18.9 | 27.8 |
+| D | One | **46** | 45–48 | 6 | 17.1 | 25.6 |
+| D | React Native | **47** | 40–49 | 6 | 18.6 | 27.9 |
+| E | Lynx | **62** | 56–63 | 6 | 15.8 | 20.3 |
 
 ## 8. Memory
 
@@ -379,7 +379,7 @@ React Native and NSH (TS) log their Welcome marker from JS after Welcome is alre
 
 ## Run conditions
 
-- Runs: 250; battery temperature 37.0–43.0 °C; thermal waits: 0; host 1-min load 1.1–16.8.
+- Runs: 264; battery temperature 32.0–43.0 °C; thermal waits: 0; host 1-min load 0.9–16.8.
 - First-working-tap runs where Home's frame was presented before its marker was logged (last frame before the marker used): r0-flutter-firsttap, r0-lynx-firsttap, r0-nitroui-firsttap, r0-one-firsttap, r1-dartnative-firsttap, r1-flutter-firsttap, r1-lynx-firsttap, r1-nitroui-firsttap, r2-dartnative-firsttap, r2-flutter-firsttap, r2-lynx-firsttap, r2-nitroui-firsttap, r3-dartnative-firsttap, r3-flutter-firsttap, r3-lynx-firsttap, r3-nitroui-firsttap, r4-flutter-firsttap, r4-lynx-firsttap, r4-nitroui-firsttap, r5-flutter-firsttap, r5-nitroui-firsttap
 - Video↔trace sync: median share of app presents matched by a video frame (±2.5 ms) 0.99; isolated tap frames matched (±4 ms) 1.00.
-- Runs left out of the tables, with the reason: r0-rune-dragrec (a keep-screen-on page from the bench's own phone keep-alive script came to the front and took the drags); r1-flutter-recorded (a keep-screen-on page from the bench's own phone keep-alive script came to the front during the recording); r1-one-dragrec (a keep-screen-on page from the bench's own phone keep-alive script came to the front and took the drags); r1-whisker-recorded (a keep-screen-on page from the bench's own phone keep-alive script came to the front during the recording); r2-flutter-recorded (a keep-screen-on page from the bench's own phone keep-alive script came to the front during the recording); r2-whisker-dragrec (a keep-screen-on page from the bench's own phone keep-alive script came to the front and took the drags); r3-dartnative-dragrec (a keep-screen-on page from the bench's own phone keep-alive script came to the front and took the drags); r3-loom-recorded (a keep-screen-on page from the bench's own phone keep-alive script came to the front during the recording); r3-lynx-recorded (a keep-screen-on page from the bench's own phone keep-alive script came to the front during the recording); r4-flutter-dragrec (a keep-screen-on page from the bench's own phone keep-alive script came to the front and took the drags); r4-whisker-recorded (a keep-screen-on page from the bench's own phone keep-alive script came to the front during the recording); r5-dartnative-dragrec (a keep-screen-on page from the bench's own phone keep-alive script came to the front and took the drags); r5-loom-recorded (a keep-screen-on page from the bench's own phone keep-alive script came to the front during the recording); r5-nitroui-recorded (a keep-screen-on page from the bench's own phone keep-alive script came to the front during the recording). Not re-measured yet.
+- Runs left out of the tables, with the reason: r0-rune-dragrec (a keep-screen-on page from the bench's own phone keep-alive script came to the front and took the drags); r1-flutter-recorded (a keep-screen-on page from the bench's own phone keep-alive script came to the front during the recording); r1-one-dragrec (a keep-screen-on page from the bench's own phone keep-alive script came to the front and took the drags); r1-whisker-recorded (a keep-screen-on page from the bench's own phone keep-alive script came to the front during the recording); r2-flutter-recorded (a keep-screen-on page from the bench's own phone keep-alive script came to the front during the recording); r2-whisker-dragrec (a keep-screen-on page from the bench's own phone keep-alive script came to the front and took the drags); r3-dartnative-dragrec (a keep-screen-on page from the bench's own phone keep-alive script came to the front and took the drags); r3-loom-recorded (a keep-screen-on page from the bench's own phone keep-alive script came to the front during the recording); r3-lynx-recorded (a keep-screen-on page from the bench's own phone keep-alive script came to the front during the recording); r4-flutter-dragrec (a keep-screen-on page from the bench's own phone keep-alive script came to the front and took the drags); r4-whisker-recorded (a keep-screen-on page from the bench's own phone keep-alive script came to the front during the recording); r5-dartnative-dragrec (a keep-screen-on page from the bench's own phone keep-alive script came to the front and took the drags); r5-loom-recorded (a keep-screen-on page from the bench's own phone keep-alive script came to the front during the recording); r5-nitroui-recorded (a keep-screen-on page from the bench's own phone keep-alive script came to the front during the recording). Re-measured in the same rounds: mi11xpro-v3-run3-redo, mi11xpro-v3-run3-redo-drag.
