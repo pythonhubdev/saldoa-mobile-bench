@@ -8,11 +8,11 @@ builds and the same harness:
 - **Run 3**, 22 December, every framework on its latest version: [RUN3.md](RUN3.md) (summary, ranking, run 2 against
   run 3) and [mi11xpro-v3-run3-report.md](mi11xpro-v3-run3-report.md); charts in [charts/run3/](charts/run3/).
 
-**The numbers below, the charts and the cards are run 2.** Run 1 is the check: the section "Run 1 against run 2"
+**The cards in [cards/](cards/) are run 3** (run 2's are in [cards/run2/](cards/run2/)). **The numbers below and the charts in charts/ are run 2.** Run 1 is the check: the section "Run 1 against run 2"
 says where the two agree and where they do not. The phone ran faster in the morning (run 1 started on a battery
 charging from 8 %), so the comparison is about order and tie groups, not raw milliseconds.
 
-Charts (run 2): [charts/](charts/). Cards: [cards/](cards/). Screenshots of every app's three screens at rest
+Charts (run 2): [charts/](charts/); run 3: [charts/run3/](charts/run3/). Screenshots of every app's three screens at rest
 (0 sentinel pixels in every Activity screen): [screens/](screens/).
 
 ## Summary (run 2)
