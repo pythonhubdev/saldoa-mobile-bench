@@ -8,29 +8,37 @@ The final comparison is **TypeScript only**: TanStack Start (React), TanStack St
 NSH (TS). Rust-based options (NSH Rust, Rune) were measured earlier and are summarised in the appendix. They are out
 of scope because the web app should be written in TypeScript.
 
-## Verdict (web): run 5, latest versions, all builds in one session
+## Verdict (web): run 6, latest versions (22 December)
 
-Run 5 (22 December, 00:40–02:04 IST): every framework on its latest release, built with bun, all 7 builds measured in one session, 5 rounds, 35/35 rows, 42/42 taps, 0 errors. Data: `results/mac-run5.jsonl`. Sections further down describe the earlier runs, made on older versions.
+Run 6 (22 December, 16:45–18:09 IST) used One 3.19.0 and octane 0.43.1; every other package was already at its latest version in run 5. All 7 builds ran in one session: 5 rounds, seed 2112, 35/35 rows, 42/42 taps, 0 errors. Data: `results/mac-run6.jsonl`. Run 5 (One 3.18.1, octane 0.43.0) is kept as `results/mac-run5.jsonl`. Every median in run 6 is within run-to-run noise of run 5, so the One and Octane updates made no measurable difference. TanStack and NSH rebuilt to identical file hashes.
 
 | | TanStack Start (React) | Octane (.tsrx) | One | NSH (TS) |
 | --- | --- | --- | --- | --- |
-| Cold first visit (Welcome ready) | 2.12 s · 356 KB | 2.37 s · 407 KB | **1.91 s** · 370 KB | 10.61 s · 1.84 MB |
-| Cold, max build (subset fonts) | **1.47 s** · 219 KB | 1.71 s · 270 KB | 1.52 s · 232 KB | not rebuilt |
-| Warm repeat visit | 238 ms | 238 ms | 231 ms | 342 ms |
-| First working tap | 169 ms | 190 ms | 154 ms | 457 ms |
-| Filter tap settles (p50 / p95) | 24 / 36 ms | 23 / 36 ms | 41 / 51 ms | 55 / 75 ms |
+| Cold first visit (Welcome ready) | 2.13 s · 356 KB | 2.39 s · 408 KB | **1.92 s** · 370 KB | 10.64 s · 1.84 MB |
+| Cold, max build (subset fonts) | **1.49 s** · 219 KB | 1.73 s · 271 KB | 1.53 s · 232 KB | not rebuilt |
+| Warm repeat visit | 236 ms | 249 ms | 237 ms | 342 ms |
+| First working tap | 174 ms | 187 ms | 176 ms | 422 ms |
+| Filter tap settles (p50 / p95) | 23 / 35 ms | 23 / 36 ms | 40 / 50 ms | 56 / 78 ms |
 | Scroll: dropped frames | 0 | 0 | 0 | 0 |
-| Fling frames missing content | 19 | 20 | **5** | 16 |
-| Renderer memory | **338 MB** | 358 MB | 348 MB | 428 MB |
+| Fling frames missing content | 26 | 26 | **9** | 14 |
+| Renderer memory | **342 MB** | 372 MB | 349 MB | 426 MB |
 
-**Ranking** (average place in 8 tests, the mobile bench's method; details under "Ranking" below):
-- All 7 builds: 1. TanStack Start max (1.06); 2. One max (1.44); 3. One, TanStack Start, Octane max and Octane, one group (1.75–2.31), because their place ranges overlap; 4. NSH (TS) (4.94).
-- As built: TanStack Start (1.19) and One (1.25) tie for first; Octane third (1.81); NSH (TS) fourth (3.06).
-- Max builds: TanStack Start max (1.00), One max (1.25), Octane max (1.62), NSH (TS) (3.00). Here every place is clear.
+**Ranking** (average place in 8 tests, the mobile bench's method):
+- As built: One (1.25) and TanStack Start (1.25) tie for first. Octane is third (1.62) and NSH (TS) fourth (3.06).
+- Max builds: TanStack Start max (1.06), One max (1.38), Octane max (1.56), NSH (TS) (3.06). Every place is clear.
+- All 7 builds: TanStack Start max is first (1.12, first whichever test is dropped). One max, TanStack, Octane max, One and Octane form one group behind it (1.50–2.25), and NSH (TS) is last (5.12).
 
-**What changed with the latest versions.** One 3.18.1 fixed One's filter-chip settle: p95 was 257 ms on 3.15.1 and is 51 ms now. It still trails TanStack and Octane (36 ms), but the gap is small. Octane 0.43, Vite 8.4.5 and Vite+ 1.11 changed little. TanStack was already on its latest versions.
+| App | Average place | Place range (drop one test) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TanStack Start max | 1.12 | 1–1 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 2.0 | 1.0 | 1.0 |
+| One max | 1.50 | 2–3 | 2.0 | 1.0 | 1.0 | 1.0 | 3.0 | 1.0 | 1.0 | 2.0 |
+| TanStack Start | 1.75 | 2–5 | 5.0 | 1.0 | 1.0 | 1.0 | 1.0 | 2.0 | 1.0 | 2.0 |
+| Octane .tsrx max | 1.88 | 2–5 | 3.0 | 1.0 | 1.0 | 1.0 | 1.0 | 2.0 | 1.0 | 5.0 |
+| One | 2.00 | 3–6 | 4.0 | 1.0 | 1.0 | 1.0 | 3.0 | 1.0 | 1.0 | 4.0 |
+| Octane .tsrx | 2.25 | 4–6 | 6.0 | 1.0 | 1.0 | 1.0 | 1.0 | 2.0 | 1.0 | 5.0 |
+| NSH (TS) | 5.12 | 7–7 | 7.0 | 7.0 | 7.0 | 7.0 | 3.0 | 2.0 | 1.0 | 7.0 |
 
-For Saldoa's web and marketing app: **TanStack Start (React)** remains the pick. With the font subset it is first in every test or tied for first. As built it ties One, and it has the lowest memory and the steadiest taps. **One** is now a close second everywhere, and the only one that also builds native apps from the same code, so its mobile results decide whether that matters.
+For Saldoa's web and marketing app, **TanStack Start (React)** remains the pick. With the font subset it is first in every test or tied for first. As built it ties One, has the lowest memory and the steadiest taps. **One** is a close second everywhere. It is the only option here that also builds native apps from the same code, so its mobile results decide whether that matters.
 
 ## Setup
 
@@ -55,8 +63,8 @@ the end of the next frame. Every app passed a screenshot walkthrough first (`res
 | App | Framework, version | Build |
 | --- | --- | --- |
 | TanStack Start (React) | TanStack Start 1.170.1, React 19.3.1, React Compiler 1.0.0, TanStack Virtual 3.15.4, Vite 8.4.4 (run 5: Vite 8.4.5, bun) | `vite build`, prerendered then hydrated |
-| TanStack Start on Octane | `@octanejs/tanstack-start` 0.2.41, Octane 0.42.0, `@octanejs/tanstack-virtual` 0.1.91; app in `.tsrx` (run 5: 0.2.42, Octane 0.43.0, 0.1.92, @tsrx/oxc 0.26, bun) | `vite build`, prerendered then hydrated |
-| One | One CLI 3.15.1 (run 5: 3.18.1, the latest), React Compiler on | `one export` (SSG). Web fixes: viewport meta and `body { margin: 0 }` added |
+| TanStack Start on Octane | `@octanejs/tanstack-start` 0.2.41, Octane 0.42.0, `@octanejs/tanstack-virtual` 0.1.91; app in `.tsrx` (run 5: 0.2.42, Octane 0.43.0, 0.1.92, @tsrx/oxc 0.26, bun; run 6: Octane 0.43.1) | `vite build`, prerendered then hydrated |
+| One | One CLI 3.15.1 (run 5: 3.18.1; run 6: 3.19.0, the latest), React Compiler on | `one export` (SSG). Web fixes: viewport meta and `body { margin: 0 }` added |
 | NSH (TS) | NSH 0.10.1 (latest stable at run 5) | NSH web build |
 
 TanStack and Octane typecheck with tsrs (`tsrs --noEmit --fast`), which does not change their output. All apps load

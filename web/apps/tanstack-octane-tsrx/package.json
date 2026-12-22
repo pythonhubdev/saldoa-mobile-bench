@@ -11,7 +11,7 @@
     "@octanejs/tanstack-router": "^0.3.29",
     "@octanejs/tanstack-start": "^0.2.42",
     "@octanejs/tanstack-virtual": "^0.1.92",
-    "octane": "^0.43.0"
+    "octane": "^0.43.1"
   },
   "devDependencies": {
     "@tsrx/oxc": "^0.26.0",
