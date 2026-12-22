@@ -10,7 +10,7 @@ of scope because the web app should be written in TypeScript.
 
 ## Verdict (web): run 6, latest versions (22 December)
 
-Run 6 (22 December, 16:45–18:09 IST) used One 3.19.0 and octane 0.43.1; every other package was already at its latest version in run 5. All 7 builds ran in one session: 5 rounds, seed 2112, 35/35 rows, 42/42 taps, 0 errors. Data: `results/mac-run6.jsonl`. Run 5 (One 3.18.1, octane 0.43.0) is kept as `results/mac-run5.jsonl`. Every median in run 6 is within run-to-run noise of run 5, so the One and Octane updates made no measurable difference. TanStack and NSH rebuilt to identical file hashes.
+Run 6 (22 December, 16:45–18:09 IST) used One 3.19.0, octane 0.43.1 and @vitejs/plugin-react 6.4.0; every other package was already at its latest version in run 5. All 7 builds ran in one session: 5 rounds, seed 2112, 35/35 rows, 42/42 taps, 0 errors. Data: `results/mac-run6.jsonl`. Run 5 (One 3.18.1, octane 0.43.0) is kept as `results/mac-run5.jsonl`. Every median in run 6 is within run-to-run noise of run 5, so the One and Octane updates made no measurable difference. TanStack and NSH rebuilt to identical file hashes.
 
 | | TanStack Start (React) | Octane (.tsrx) | One | NSH (TS) |
 | --- | --- | --- | --- | --- |
