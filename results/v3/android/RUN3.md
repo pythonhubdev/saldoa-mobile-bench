@@ -57,9 +57,14 @@ Changed:
   measures −14 ms (first; n = 5). The old figure meant the list did not follow the finger during the drag at all
   (each drag lasts 1.5 s and is scored from 0.2 s, so content that never moves scores about 850 ms); with the new
   revision it does. A negative gap means the list reached the screen slightly before Pointer location's drawing of
-  the finger, which itself lags the real finger; it does not by itself mean the list is ahead of the finger. Why it is
-  negative is still being checked against the gesture helper's scripted finger path. This one change moves Rune from
-  4.78 to 3.41 and into the first group.
+  the finger, which itself lags the real finger. Checked against the gesture helper's scripted finger path (rounds 2
+  and 4, Rune and Flutter): Rune's list is not ahead of the real finger. Pointer location's marker trails the scripted
+  finger by about 33 ms in the Flutter recordings, and Flutter's list by the same (hence Flutter's 0); Rune's list
+  reaches the screen about 20 ms before the marker, so, if the marker's own delay is the same in both recordings, Rune's
+  list trails the real finger by roughly 13–15 ms against Flutter's 33 ms. (The Rune recordings' video-to-trace sync
+  is weaker, 0.6 of presents matched against 1.0 for Flutter, so their absolute times are not used.) After the finger
+  lifts, both lists keep moving with their fling, with no snap back. This one change moves Rune from 4.78 to 3.41 and
+  into the first group.
 - Below the top group the order regroups: run 2 had one group of eight; run 3 separates NitroUI and RN + Loom (5–6)
   from DartNative, Whisker, One, React Native and Lynx (7–11).
 - Still unstable between runs (as between runs 1 and 2): eye toggle settled (0.61), Log in → Home (0.81), first
