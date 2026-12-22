@@ -1,31 +1,32 @@
-# v3 versions: Android run (20–21 Dec) and iPhone run (22 Dec)
+# v3 versions: Android runs 1–2 (20–21 Dec), Android run 3 and iPhone run (22 Dec)
 
-The framework releases are the same in both runs unless a row says otherwise. Between the runs the JavaScript
-tooling was updated (`bun update --latest --recursive` in each app, installs with bun, type checks with tsrs instead of
-tsc) and One went from 3.15.1 to 3.18.1. None of these apps ships tsc output: TypeScript was only ever type-checked.
+Android run 3 and the iPhone run use the same versions. Between Android run 2 and run 3 the JavaScript tooling was
+updated (`bun update --latest --recursive` in each app, installs with bun, type checks with tsrs instead of tsc), and
+Flutter, One and Rune moved to newer releases (bold). None of these apps ships tsc output: TypeScript was only ever
+type-checked. NitroUI keeps React 19.3.0: its runtime pins it, and 19.3.1 gives two copies of React and a blank screen.
 
 ## Toolchains
 
-| Piece | Android run | iPhone run |
+| Piece | Android runs 1–2 | Android run 3 and iPhone run |
 | - | - | - |
-| Device | Mi 11X Pro, HyperOS, Android 14 | iPhone 15 Pro Max, iOS 27.3 (24C65) |
+| Device | Mi 11X Pro, HyperOS, Android 14 | Mi 11X Pro; iPhone 15 Pro Max, iOS 27.3 (24C65) |
 | Xcode / iOS SDK | — | Xcode 27.3 (27C47), iPhoneOS SDK 27.3 |
 | bun | 1.5.0 | 1.5.0 |
-| Flutter | 3.50.3 (Dart 3.14.3) | 3.50.3 (Dart 3.14.3) |
+| Flutter | 3.50.3 (Dart 3.14.3) | **3.50.4** (Dart 3.14.4) |
 | DartNative | 1.16.0 (Dart 3.14.4), release | 1.16.0 (Dart 3.14.4), release |
-| One | 3.15.1 | **3.18.1** |
+| One | 3.15.1 | **3.19.0** |
 | NSH (TS and Rust) | 0.10.1 (b799cb0) | 0.10.1 (b799cb0) |
 | Whisker | 0.19.7 (crate; CLI 0.19.4) | 0.19.7 (crate; CLI 0.19.4) |
-| React Native (RN, RN + Loom) | 0.89.1, Hermes | 0.89.1, Hermes 260318099.0.9 (CocoaPods) |
-| Rune | dev f8c738f7dd25 | dev f8c738f7dd25 |
+| React Native (RN, RN + Loom) | 0.89.1, Hermes | 0.89.1, Hermes (iOS: 260318099.0.9 via CocoaPods) |
+| Rune | dev f8c738f7dd25 | **dev f0dd562007ad** |
 | Lynx | 4.3.0 (Android SDK) | see apps/lynx/README.md (iOS) |
 
-Metro compiles the React Native apps with its own Babel (nested `@babel/core` 7.29.21) in both runs; the top-level
+Metro compiles the React Native apps with its own Babel (nested `@babel/core` 7.29.21) in every run; the top-level
 Babel 8 below is a dev dependency only.
 
 ## JavaScript packages (direct dependencies, from the lock files)
 
-| App | Package | Android run (20–21 Dec) | iOS run |
+| App | Package | Android runs 1–2 | Android run 3 and iPhone run |
 | - | - | - | - |
 | reactnative | @babel/core | 7.29.20 | 8.1.9 (changed) |
 | reactnative | @babel/preset-env | 7.29.20 | 8.1.5 (changed) |
