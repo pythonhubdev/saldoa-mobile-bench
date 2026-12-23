@@ -5,7 +5,13 @@
 # Watchdog: if the run stops before "FINISHED", or its log is silent for 40 minutes (a hung step), it is stopped and
 # restarted with --resume, which keeps every valid pass already measured. Nothing is ever put on the phone's screen
 # except the apps and the test runner.
-B=$(cd "$(dirname "$0")/../.." && pwd); cd "$B"; caffeinate -dimsu -w $$ &
+B=$(cd "$(dirname "$0")/../.." && pwd); cd "$B"
+# One run at a time: a second copy would drive the phone at the same moment and spoil both runs' numbers.
+LOCK=results/v3/ios/data/run.pid
+if [ -f $LOCK ] && kill -0 "$(cat $LOCK)" 2>/dev/null; then echo "another run is active (pid $(cat $LOCK))"; exit 1; fi
+if pgrep -f "Python -u tools/v3/bench3_iphone[.]py" >/dev/null; then echo "a bench3_iphone.py process is already running"; exit 1; fi
+echo $$ > $LOCK; trap 'rm -f $LOCK; pkill -P $$' EXIT
+caffeinate -dimsu -w $$ &
 D=${DEVICE:-00008130-000C18D63EA0001C}; LOG=results/v3/ios/data/run.log; mkdir -p results/v3/ios/data
 ORDER=${ORDER:-"nshrust flutter loom reactnative nsh nitroui one whisker dartnative lynx rune"}
 until xcrun devicectl device process launch --terminate-existing --device $D in.saldoa.bench.runner.SaldoaBenchUITests.xctrunner >/dev/null 2>&1; do
@@ -13,6 +19,7 @@ until xcrun devicectl device process launch --terminate-existing --device $D in.
 apps=$(for a in $ORDER; do [ -d results/builds/v3/ios-signed/$a.app ] && echo -n "$a,"; done); apps=${apps%,}
 echo "$(date +%H:%M) start: $apps" >> $LOG
 for try in 1 2 3 4 5 6; do
+  pgrep -f "Python -u tools/v3/bench3_iphone[.]py" >/dev/null && { echo "$(date +%H:%M) another bench3_iphone.py is running; stopping" >> $LOG; exit 1; }
   .toolchains/venv/bin/python -u tools/v3/bench3_iphone.py --device $D --apps-dir results/builds/v3/ios-signed --apps "$apps" \
     --rounds ${ROUNDS:-6} --first-round ${FIRST:-0} --out ${OUT:-iphone-v3} --resume >> $LOG 2>&1 &
   P=$!

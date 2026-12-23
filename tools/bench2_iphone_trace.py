@@ -26,8 +26,10 @@ def run(*cmd, **kw): return subprocess.run(cmd, capture_output=True, text=True, 
 def rows(trace, schema):
     """Rows of one trace table as lists of (tag, text, fmt), with xctrace's id/ref sharing resolved."""
     x = run("xcrun", "xctrace", "export", "--input", str(trace), "--xpath", f'/trace-toc/run[@number="1"]/data/table[@schema="{schema}"]').stdout
-    seen, out = {}, []
-    for row in ET.fromstring(x).iter("row"):
+    root = ET.fromstring(x)
+    # ids can sit on nested elements too, and a ref can come before a later row; index every id in the table first
+    seen, out = {e.attrib["id"]: e for e in root.iter() if "id" in e.attrib}, []
+    for row in root.iter("row"):
         cells = []
         for c in row:
             if "ref" in c.attrib: c = seen[c.attrib["ref"]]

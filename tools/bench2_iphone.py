@@ -25,7 +25,7 @@ def measure(device, bundle, iterations, shots):
 
     env = os.environ | {"TEST_RUNNER_BUNDLE_ID": bundle, "TEST_RUNNER_ITERATIONS": str(iterations)} | {f"TEST_RUNNER_{k}": v for k, v in POINTS.items()}
     xctestrun = next((RUNNER / "build/dev/Build/Products").glob("*iphoneos*.xctestrun"))
-    cmd = ["xcodebuild", "test-without-building", "-xctestrun", str(xctestrun), "-destination", f"id={device}", "-resultBundlePath", str(out)]
+    cmd = ["xcodebuild", "test-without-building", "-xctestrun", str(xctestrun), "-destination", f"id={device}", "-resultBundlePath", str(out), "-collect-test-diagnostics", "never"]
     cmd += [f"-only-testing:SaldoaBenchUITests/Device2Tests/{t}" for t in (os.environ.get("ONLY") or ",".join(TESTS)).split(",")]
     test = run(*cmd, env=env)
     metrics = run("xcrun", "xcresulttool", "get", "test-results", "metrics", "--path", str(out)).stdout

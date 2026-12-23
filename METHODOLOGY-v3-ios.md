@@ -90,5 +90,48 @@ Checks added, applied to every pass by the harness (`tools/v3/bench3_iphone.py`)
   tool's and does not depend on how fast the app launches. When it happens the launch test alone is run again on
   the same install, up to 8 times, and the first run with all 5 values is kept; the number of empty runs is
   recorded with every pass, and empty rates are compared across apps in the report.
+  Added 23 Dec 04:15, during round 1 (no values changed): the probe ran one launch per test, so it could not show
+  that the dropout is per launch. In a 5-launch run XCTest warns "Received unexpected number of metrics: 0 in
+  iteration with index N"; when the first launch is missed the whole run comes back empty, and when a later one is
+  missed the run has fewer than 5 values (seen once: Whisker, 3 of 5). Such a run is counted as incomplete and
+  rerun like an empty one; only runs with all 5 values are used. Every launch rerun's xcodebuild output is kept in
+  `data/launch-runs/`. A rerun is stopped after 2 minutes (a normal one takes about 30 s): more than once xcodebuild hung for
+  minutes collecting device diagnostics after the test had passed and printed its values, and the result bundle was
+  never written. When that happens the values XCTest printed for that run (the same measurement, to the
+  microsecond) are used, and the row is marked `"source": "xcodebuild output"`.
 - The run is detached from any session (`tools/v3/run_iphone.sh` in `screen`), with a watchdog that restarts a hung
   or stopped run where it left off. Nothing else is put on the phone's screen during the run.
+
+### Run log notes (23 December 2026, during round 1)
+
+- 04:09: I restarted the detached run by hand so the launch-rerun change above took effect. Stopping the old run
+  loop by its `screen` name did not stop it (the name also matched the keep-awake session), so from 04:10:35 to
+  04:29 two copies of the harness drove the phone at once. Every pass that finished in that window (Whisker timing
+  and frame passes, a Whisker timing failure, a DartNative timing pass) is marked `"valid": false` with a
+  `"discarded"` reason in the raw files and measured again; no pass from before 04:10:35 was affected (each pass
+  ran alone, and the second copy's first step on the phone came after it). `tools/v3/run_iphone.sh` now refuses to
+  start while another copy or another harness process is running.
+- 05:00: Lynx's timing pass ended at thermal "fair" twice in a row (it started at nominal both times). A repeat
+  after a pass that ended warm, and every make-up pass, now waits for nominal and then 5 minutes more, and checks
+  nominal again, before it starts. Nothing about the passes themselves changed. Restarted while the run was only
+  waiting for the phone to cool.
+- 05:14: a Lynx timing pass finished all four tests at 05:07:06 (all passed), then xcodebuild spent over 10 minutes
+  in device diagnostics collection (`devicectl diagnose`, a sysdiagnose-like capture on the phone) before writing
+  its results; the earlier hangs were the same step. That capture also works the phone between passes. Every
+  xcodebuild run (timing, launch reruns, frame pass, phone state) now passes `-collect-test-diagnostics never`.
+  The hung pass was stopped and is measured again; it has no row in the raw files.
+
+### Amendment, 23 December 2026, 05:42 IST (thermal gate at the end of a pass)
+
+Lynx's timing pass ended at "fair" on four attempts in a row, each started at "nominal" (two after an extra 5
+minutes' rest), with steady numbers (launch 0.226-0.243 s, CPU for 8 chip taps 8.7-9.3 s, fling CPU 4.15-4.23 s,
+peak memory about 230 MB): the warming comes from the pass itself (Lynx does by far the most CPU work per tap).
+Decided rule, for every app from now on: a pass still starts only at "nominal" (waiting to cool if needed); a pass
+that ends at "fair" is accepted and marked `ended_fair`; a pass that ends at "serious" or worse is redone. Every pass
+accepted before this was nominal at both ends and meets the rule. For round 1, Lynx's first attempt after the
+diagnostics fix that meets it (05:20:17) is used, marked `accepted_by`; the report shows each pass's end state and
+compares Lynx's accepted passes with its discarded ones.
+- 05:56: Rune's round-1 frame pass failed in analysis: the trace export referred to an id carried by a nested
+  element, which the table reader (`tools/bench2_iphone_trace.py`) did not index. It now indexes every id in the
+  table first. Re-analysing the Flutter test trace from before the run gives identical frames and hitches.
+  The pass is measured again.

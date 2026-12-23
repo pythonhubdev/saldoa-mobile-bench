@@ -37,6 +37,7 @@ SHOTS = DATA / "shots"   # git-ignored: screenshots can show notifications
 REF = DATA / "ref"
 TOL = float(os.environ.get("SHOT_TOL", "14"))
 THERMAL_MAX = int(os.environ.get("THERMAL_MAX", "0"))   # 0 = nominal; only the smoke test allows more   # mean abs difference, 0-255, on the checked region
+END_MAX = int(os.environ.get("END_MAX", "1"))   # highest thermal state accepted at the end of a pass (1 = fair)
 
 
 def log(*a): print(time.strftime("%H:%M:%S"), *a, flush=True)
@@ -53,7 +54,7 @@ def xctestrun():
 def state(device):
     """Thermal (0 nominal .. 3 critical), Low Power Mode, battery, charging, alerts on screen."""
     t = m2.run("xcodebuild", "test-without-building", "-xctestrun", str(xctestrun()), "-destination", f"id={device}",
-               "-only-testing:SaldoaBenchUITests/StateTests/testState", timeout=300)
+               "-collect-test-diagnostics", "never", "-only-testing:SaldoaBenchUITests/StateTests/testState", timeout=300)
     s = {}
     for m in re.finditer(r"STATE ([^\n]+)", t.stdout):
         for kv in m.group(1).split():
@@ -116,6 +117,34 @@ def check_shots(app, dest, expected):
     return not bad, diffs, bad
 
 
+def launch_only(device, bundle, app, iterations):
+    """testLaunch alone (2 min limit; a normal run takes about 30 s); its xcodebuild output is kept in data/launch-runs/ for every run."""
+    out = Path(tempfile.mkdtemp()) / "r.xcresult"; logs = DATA / "launch-runs"; logs.mkdir(parents=True, exist_ok=True)
+    env = os.environ | {"TEST_RUNNER_BUNDLE_ID": bundle, "TEST_RUNNER_ITERATIONS": str(iterations)}
+    try:
+        t = m2.run("xcodebuild", "test-without-building", "-xctestrun", str(xctestrun()), "-destination", f"id={device}",
+                   "-resultBundlePath", str(out), "-collect-test-diagnostics", "never", "-only-testing:SaldoaBenchUITests/Device2Tests/testLaunch", env=env, timeout=120)
+        code, text = t.returncode, t.stdout + t.stderr
+    except subprocess.TimeoutExpired as e:
+        code, text = -9, f"TIMEOUT after 120 s\n{(e.stdout or b'').decode(errors='replace') if isinstance(e.stdout, bytes) else (e.stdout or '')}"
+    (logs / f"{time.strftime('%H%M%S')}-{app}.log").write_text(text)
+    rows = []
+    if out.exists():
+        metrics = m2.run("xcrun", "xcresulttool", "get", "test-results", "metrics", "--path", str(out)).stdout
+        for tt in json.loads(metrics or "[]"):
+            for r in tt["testRuns"]:
+                for m in r["metrics"]:
+                    rows.append({"test": "testLaunch", "metric": m["displayName"], "id": m["identifier"], "unit": m["unitOfMeasurement"], "values": m["measurements"]})
+    shutil.rmtree(out.parent, ignore_errors=True)
+    # Sometimes the test passes and prints its measurement, then xcodebuild hangs collecting device diagnostics and
+    # the result bundle is never written. The values XCTest printed for that run are then used (same measurement).
+    m = re.search(r"testLaunch\]' measured \[Duration \(AppLaunch\), s\].*?values: \[([^\]]+)\]", text)
+    if not any(r["metric"].startswith("Duration") for r in rows) and m and "testLaunch]' passed" in text:
+        rows = [{"test": "testLaunch", "metric": "Duration (AppLaunch)", "id": "com.apple.dt.XCTMetric_ApplicationLaunch-AppLaunch",
+                 "unit": "s", "values": [float(x) for x in m.group(1).split(",")], "source": "xcodebuild output"}]
+    return (0 if code == 0 else code), rows, ([] if code == 0 else [f"launch-only run exit {code}"])
+
+
 def metrics_pass(device, bundle, app, iterations, dest):
     m2.POINTS.clear(); m2.POINTS.update(points(app))
     tmp = Path(tempfile.mkdtemp())
@@ -128,11 +157,9 @@ def metrics_pass(device, bundle, app, iterations, dest):
     while code == 0 and not any(r["test"] == "testLaunch" and len(r["values"]) == iterations for r in rows) and empty < 8:
         empty += 1
         rows = [r for r in rows if r["test"] != "testLaunch"]
-        os.environ["ONLY"] = "testLaunch"
-        try: c2, r2, e2 = m2.measure(device, bundle, iterations, None)
-        finally: os.environ.pop("ONLY", None)
+        c2, r2, e2 = launch_only(device, bundle, app, iterations)
         rows += [r for r in r2 if r["test"] == "testLaunch"]
-        if c2: code, errors = c2, errors + e2
+        if c2: errors = errors + e2
     ok = code == 0 and bool(rows) and all(r["values"] for r in rows) and {r["test"] for r in rows} >= set(m2.TESTS)
     if not any(r["test"] == "testLaunch" for r in rows): errors = errors + [f"no launch values after {empty} extra launch runs"]
     sok, diffs, bad = check_shots(app, dest, ["welcome", "home", "activity-chips", "activity-fling"])
@@ -152,7 +179,7 @@ def trace_pass(device, bundle, exe, app, dest):
     time.sleep(8)
     env = os.environ | {"TEST_RUNNER_BUNDLE_ID": bundle, "TEST_RUNNER_ATTACHED": "1"} | {f"TEST_RUNNER_{k}": v for k, v in points(app).items()}
     t = t2.run("xcodebuild", "test-without-building", "-xctestrun", str(xctestrun()), "-destination", f"id={device}",
-               "-resultBundlePath", str(result), "-only-testing:SaldoaBenchUITests/Trace2Tests/testJourney", env=env, timeout=600)
+               "-resultBundlePath", str(result), "-collect-test-diagnostics", "never", "-only-testing:SaldoaBenchUITests/Trace2Tests/testJourney", env=env, timeout=600)
     time.sleep(3); rec.send_signal(signal.SIGINT)   # stop recording once the journey is over (xctrace then saves)
     t_end = time.time()
     try: rec.wait(timeout=1200)   # then xctrace saves the trace
@@ -175,13 +202,17 @@ def trace_pass(device, bundle, exe, app, dest):
     return ok and sok, row
 
 
-def wait_cool(device):
-    """State before a pass; waits (up to COOL_MIN, default 60 min) while the thermal state is above nominal."""
-    s = {}
+def wait_cool(device, settle=0):
+    """State before a pass; waits (up to COOL_MIN, default 60 min) while the thermal state is above nominal.
+    settle: once nominal, wait this many seconds more and require nominal again (used after a pass ended warm)."""
+    s = {}; settled = settle == 0
     for _ in range(int(os.environ.get("COOL_MIN", "60")) + 1):
         try: s = state(device)
         except Exception as e: s = {"error": str(e)[:100]}
-        if "thermal" in s and s["thermal"] <= THERMAL_MAX: return s
+        if "thermal" in s and s["thermal"] <= THERMAL_MAX:
+            if settled: return s
+            log(f"nominal; letting the phone rest {settle} s more before the repeat"); time.sleep(settle); settled = True; continue
+        settled = settle == 0
         log("waiting: phone state", s); time.sleep(60)
     return s
 
@@ -217,11 +248,13 @@ def measure_app(a, app, r, kinds, out, attempts=3, makeup=False):
         log(app, r, "install failed", i.stderr[-200:]); return False
     time.sleep(15)  # let the phone settle after an install
     all_ok = True
-    after = None
+    after = None; row = {}
     for kind in kinds:
         for attempt in range(attempts):
             # The state read just after the previous pass is the state before this one, if it allows a start.
-            st = after if (after and "thermal" in after and after["thermal"] <= THERMAL_MAX and not after.get("alerts")) else wait_cool(a.device)
+            warm = makeup or (attempt > 0 and any("at the end" in e for e in (row.get("errors") or [])))
+            st = (after if (after and "thermal" in after and after["thermal"] <= THERMAL_MAX and not after.get("alerts"))
+                  else wait_cool(a.device, settle=300 if warm else 0))
             dest = SHOTS / f"{a.out}-{r}-{app}-{kind}-{'m' if makeup else ''}{attempt}"
             shutil.rmtree(dest, ignore_errors=True)
             try:
@@ -233,7 +266,9 @@ def measure_app(a, app, r, kinds, out, attempts=3, makeup=False):
             row["state_after"] = after
             problems = []
             if "thermal" not in st or st["thermal"] > THERMAL_MAX: problems.append(f"thermal state {st.get('thermal')}")
-            if "thermal" not in after or after["thermal"] > THERMAL_MAX: problems.append(f"thermal state {after.get('thermal')} at the end")
+            # Amendment 23 Dec 05:42: a pass may end at "fair" (accepted, marked ended_fair); "serious" or worse is redone.
+            if "thermal" not in after or after["thermal"] > END_MAX: problems.append(f"thermal state {after.get('thermal')} at the end")
+            elif after["thermal"] > THERMAL_MAX: row["ended_fair"] = True
             if after.get("alerts", 0): problems.append(f"{after['alerts']} system alert(s) on screen after the pass")
             if st.get("alerts", 0): problems.append(f"{st['alerts']} system alert(s) on screen before the pass")
             if st.get("lowpower"): problems.append("Low Power Mode on")
