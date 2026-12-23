@@ -135,3 +135,13 @@ compares Lynx's accepted passes with its discarded ones.
   element, which the table reader (`tools/bench2_iphone_trace.py`) did not index. It now indexes every id in the
   table first. Re-analysing the Flutter test trace from before the run gives identical frames and hitches.
   The pass is measured again.
+
+### Amendment, 23 December 2026, 07:35 IST (run split over two nights; written before any comparison)
+
+The phone was needed during the day, so the run was stopped cleanly at 07:27, after NSH (TS)'s round-2 frame pass.
+Round 1 (all 11 apps, finished 05:59) stands. Round 2 is measured again from the start tonight, so that every round
+is measured in one sitting. This morning's partial round 2 (NSH (Rust), Rune, Lynx, DartNative, Whisker, One,
+NitroUI and NSH (TS); 05:59-07:27, every pass valid at the first attempt) is moved to
+`results/v3/ios/raw/day-check/` and is not used in the results. It is kept only as a day-vs-night check of the same
+apps, reported separately. Before resuming: developer trust, lock state, Do Not Disturb and thermal state are
+checked, and every app gets a smoke run (it installs, opens and matches its reference screenshots).
