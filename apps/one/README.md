@@ -2,6 +2,17 @@
 
 SPEC2.md in One (HTML and CSS rendered natively). Source in `components/` and `routes/`.
 
+## One 3.22.0 (24 December 2026)
+
+Build with One CLI v3.22.0 (`one upgrade --to 3.22.0`). The commands below are unchanged.
+
+What changed in the app, with the same screens and the same list for every filter and search:
+- A filter tap still rebuilds the whole list. Each transaction stores which filters it passes, item keys are whole
+  numbers, and a day's name and total become text when its header is shown, so a rebuild makes no strings.
+- An Activity row is one box with its own border instead of a card around a row, and its initials are one text element.
+- The page dots on Home read the scroll position through `one/values`, so a swipe between the cards renders nothing in
+  React.
+
 ## v3 (20 December 2026)
 
 Versions: One CLI v3.15.1 (`one upgrade`; the binary carries the framework), React Compiler on (`react.compiler: true`).

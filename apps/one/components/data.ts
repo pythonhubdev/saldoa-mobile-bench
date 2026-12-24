@@ -30,6 +30,7 @@ export interface Tx {
   amount: string;
   value: number;
   search: string;
+  filters: number; // one bit per filter it passes
 }
 
 function make(i: number): Tx {
@@ -44,6 +45,7 @@ function make(i: number): Tx {
     meta: review ? `Needs a category · ${time}` : `${category} · ${time}`,
     amount: signed(value),
     search: `${merchant.toLowerCase()}\n${category.toLowerCase()}`,
+    filters: 1 | (income ? 4 : 2) | (review ? 8 : 0),
   };
 }
 
@@ -57,13 +59,15 @@ export function dayLabel(g: number): string {
 
 export const FILTERS = ['All', 'Money out', 'Money in', 'To review · 769'];
 
-const passes = (t: Tx, f: number) => (f === 1 ? !t.income : f === 2 ? t.income : f === 3 ? t.review : true);
-
-// List items: kind, then the card position for rows.
+// List items: kind, then the card position for rows. Keys are numbers and a header's text is made when it shows, so a
+// rebuild of 10,000 rows makes no strings. A row's key is its number, a group's follows the rows and the first four items'
+// follow the groups: One keeps a list on its fast path only while every key is a whole number from 0 to 65,535.
 export type Item =
-  | { kind: 'summary'; key: string }
-  | { kind: 'header'; key: string; title: string; total: string; review: boolean }
-  | { kind: 'row'; key: string; tx: Tx; first: boolean; last: boolean; review: boolean };
+  | { kind: 'summary'; key: number }
+  | { kind: 'header'; key: number; group: number; total: number }
+  | { kind: 'row'; key: number; tx: Tx; first: boolean; last: boolean; review: boolean };
+export const REVIEW = -1; // the To review group
+const TOP = COUNT + Math.ceil(COUNT / 6);
 
 export const HEIGHT = { summary: 62, header: 52, row: 65 };
 export const itemHeight = (it: Item) => (it.kind === 'row' ? HEIGHT.row + (it.last ? 1 : 0) : HEIGHT[it.kind]);
@@ -71,27 +75,26 @@ export const itemHeight = (it: Item) => (it.kind === 'row' ? HEIGHT.row + (it.la
 export function buildItems(filter: number, query: string): Item[] {
   const q = query.trim().toLowerCase();
   const items: Item[] = [];
-  const card = (ids: number[], review: boolean, prefix: string) =>
-    ids.forEach((id, j) =>
-      items.push({ kind: 'row', key: `${prefix}${id}`, tx: TRANSACTIONS[id], first: j === 0, last: j === ids.length - 1, review }),
-    );
   if (filter === 0 && q === '') {
-    items.push({ kind: 'summary', key: 'summary' });
-    items.push({ kind: 'header', key: 'review', title: 'To review', total: '2', review: true });
-    card([6, 19], true, 'r');
+    items.push(
+      { kind: 'summary', key: TOP },
+      { kind: 'header', key: TOP + 1, group: REVIEW, total: 2 },
+      { kind: 'row', key: TOP + 2, tx: TRANSACTIONS[6], first: true, last: false, review: true },
+      { kind: 'row', key: TOP + 3, tx: TRANSACTIONS[19], first: false, last: true, review: true },
+    );
   }
-  for (let g = 0; g * 6 < COUNT; g++) {
-    const ids: number[] = [];
-    let total = 0;
-    for (let i = g * 6; i < g * 6 + 6 && i < COUNT; i++) {
-      const t = TRANSACTIONS[i];
-      if (!passes(t, filter) || (q !== '' && !t.search.includes(q))) continue;
-      ids.push(i);
-      total += t.value;
+  const bit = 1 << filter;
+  for (let start = 0, group = 0; start < COUNT; start += 6, group++) {
+    let header: Extract<Item, { kind: 'header' }> | undefined, row: Extract<Item, { kind: 'row' }> | undefined;
+    for (let i = start; i < start + 6 && i < COUNT; i++) {
+      const tx = TRANSACTIONS[i];
+      if ((tx.filters & bit) === 0 || (q !== '' && !tx.search.includes(q))) continue;
+      const first = header === undefined;
+      if (!header) items.push((header = { kind: 'header', key: COUNT + group, group, total: 0 }));
+      header.total += tx.value;
+      items.push((row = { kind: 'row', key: i, tx, first, last: false, review: false }));
     }
-    if (ids.length === 0) continue;
-    items.push({ kind: 'header', key: `g${g}`, title: dayLabel(g), total: signed(total), review: false });
-    card(ids, false, 't');
+    if (row) row.last = true;
   }
   return items;
 }
