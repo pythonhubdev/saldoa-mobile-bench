@@ -3,7 +3,7 @@
 # release .app at results/builds/v3/ios/rune.app. Pass --sim for a simulator (aarch64-apple-ios-sim) build.
 set -e
 cd "$(dirname "$0")"
-RUNE="${RUNE_CHECKOUT:-$HOME/.cargo/git/checkouts/rune-c9b805e9ed8a3730/f0dd562}"   # Rune at the Cargo.toml rev
+RUNE="${RUNE_CHECKOUT:-$HOME/.cargo/git/checkouts/rune-c9b805e9ed8a3730/fe9b5cf}"   # Rune at the Cargo.toml rev
 [ -x "$RUNE/scripts/ios-app" ] || { cargo fetch >/dev/null; }
 export CARGO_TARGET_DIR="$PWD/target"   # else ios-app builds into the Rune checkout
 TARGET=device; [ "$1" = "--sim" ] && TARGET=sim

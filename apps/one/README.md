@@ -2,6 +2,20 @@
 
 SPEC2.md in One (HTML and CSS rendered natively). Source in `components/` and `routes/`.
 
+## Weekend update (26 December 2026)
+
+- One **3.19.0 → 3.24.0** (`one upgrade --to 3.24.0`; `one upgrade --check` still named 3.23.0 as latest). The
+  3.19.0 binary is kept as `.toolchains/one/bin/one-3.19.0`. `one check`: 0 errors, 0 warnings.
+- Changes since 3.19.0 that touch what we measure (GitHub releases; the onestack.dev changelog pages return 404):
+  3.19.1 iOS production bundles drop the dev menu overlay; 3.20.2 and 3.20.4 VirtualList speedups; 3.21.0 opt-in
+  VirtualList row recycling by `itemType`, a request for 120 Hz while content moves, reconciler and mount speedups;
+  3.22.0 a stale-rows fix and appends that mount only the new rows; 3.23.0 Android scrolling lists on native views
+  by default, startup code and fonts packed and mapped, frame submission off the main thread; 3.24.0 iOS lists keep
+  drawn rows, Android layout-only boxes flatten, flings step before the frame that shows them.
+- New guidance applied (`ui-virtual-list.md`, `itemType`): rows are recycled by type, the same split as the RN
+  apps' Legend List `getItemType` (`row`, `rowLast`, `header`, ...). Rows hold no local state, so nothing resets.
+- Icon font fixed (`docs/icons-26dec.md`): rebuilt.
+
 ## v3 (20 December 2026)
 
 Versions: One CLI v3.15.1 (`one upgrade`; the binary carries the framework), React Compiler on (`react.compiler: true`).

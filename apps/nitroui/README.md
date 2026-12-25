@@ -2,6 +2,13 @@
 
 SPEC2.md in NitroUI. Source in `src/`, native projects in `android/` and `ios/`.
 
+## Weekend update (26 December 2026)
+
+- NitroUI **0.7.0 → 0.8.0** (nitro-ui-core, -renderer, -navigation, -glass, nitro-links, nitro-ui-cli; 24 Dec).
+  React stays **19.3.0**: `bun update --latest` moved it to 19.3.1, but nitro-ui-renderer, -navigation, -glass and
+  -harness 0.8.0 still depend on exactly `react@19.3.0`, so 19.3.1 would again give two copies of React (the blank
+  screen of 22 Dec). Pinned back; the lock has one React. Type check (tsrs): clean. Icon font fixed.
+
 ## v3 (20 December 2026)
 
 Versions: nitro-ui-core / -renderer / -runtime / -layout / -navigation / -glass / -cli and nitro-links 0.7.0

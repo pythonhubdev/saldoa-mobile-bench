@@ -497,6 +497,9 @@ const renderItem = (item: Item) => {
   )
 }
 const keyOf = (it: Item) => it.key
+// One 3.21+: opt-in row recycling by type (ui-virtual-list.md, `itemType`); same split as RN's Legend List getItemType.
+// Rows hold no local state, so nothing resets on recycle.
+const typeOf = (it: Item) => (it.kind === 'row' ? (it.last ? 'rowLast' : 'row') : it.kind)
 
 function Chip({ i, on, onTap }: { i: number; on: boolean; onTap: (i: number) => void }) {
   return (
@@ -541,7 +544,7 @@ const Activity = memo(function Activity() {
       <div style={{ ...row, padding: '12px 16px 16px', gap: 8 }}>
         {[0, 1, 2, 3].map((i) => <Chip key={i} i={i} on={filter === i} onTap={(n) => update(n, query)} />)}
       </div>
-      <UI.VirtualList ref={list} items={items} itemKey={keyOf} renderItem={renderItem} estimatedRowHeight={65} footer={<div {...sx.footer} />} style={{ flex: 1, backgroundColor: '#FF00FF' }} />
+      <UI.VirtualList ref={list} items={items} itemKey={keyOf} itemType={typeOf} renderItem={renderItem} estimatedRowHeight={65} footer={<div {...sx.footer} />} style={{ flex: 1, backgroundColor: '#FF00FF' }} />
     </div>
   )
 })

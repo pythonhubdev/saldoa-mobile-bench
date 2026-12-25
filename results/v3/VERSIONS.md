@@ -1,4 +1,91 @@
-# v3 versions: Android runs 1–2 (20–21 Dec), Android run 3 and iPhone run (22 Dec)
+# v3 versions
+
+## Weekend run (updated 26 December 2026)
+
+Every framework was moved to its latest stable release (or the newest commit where it has no releases) on
+26 December, for the weekend rerun on both phones. Changes are in bold. What changed in each framework and the
+sources are in each app's README ("Weekend update").
+
+| Piece | v3 runs (Android run 3, iPhone, 22-23 Dec) | Weekend run |
+| - | - | - |
+| Xcode / iOS SDK | 27.3 (27C47) / 27.3 | 27.3 (27C47) / 27.3 |
+| bun | 1.5.0 | 1.5.0 (latest) |
+| Flutter | 3.50.4 (Dart 3.14.4) | 3.50.4 (Dart 3.14.4), latest stable; `pub upgrade --major-versions` changed nothing |
+| DartNative | 1.16.0 (framework 5239da69b2a), release | **1.17.0** (framework abec7afb1aa, Dart 3.14.4), release |
+| One | 3.19.0 | **3.24.0** |
+| NSH (TS and Rust) | 0.10.1 (b799cb0) | **0.11.0** (02c8f4f); Rust app: nsh-core 0.11.0, taffy 0.17.0 |
+| Whisker | 0.19.7 (crate; CLI 0.19.4) | 0.19.7 crate and CLI (`~/.whisker-0.19.7`, the CLI the builds call; latest release, 20 Dec) |
+| React Native (RN, RN + Loom) | 0.89.1, Hermes | 0.89.1, Hermes (latest stable) |
+| Legend List | 3.10.0 | 3.10.0 (latest; 4.0.0 only as `next`) |
+| react-native-loom | main 417e09f5 (0.89.0-rc.4) | **main 0d81600433c6** (25 Dec; 0.89.0-rc.4) |
+| Rune | dev f0dd562007ad | **dev fe9b5cfd5409** (23 Dec) |
+| Lynx | SDK 4.3.0, @lynx-js/react 0.130.1, rspeedy 0.19.5 | unchanged (all latest) |
+| NitroUI | 0.7.0, React 19.3.0 pin | **0.8.0**, React 19.3.0 pin kept (0.8.0's packages depend on exactly 19.3.0) |
+| tsrs | 7.1.0 | 7.1.0 |
+
+Not a version change, but it changes every app except Whisker: the icon font's side bearings were fixed
+(`docs/icons-26dec.md`), so icons sit where the design puts them. RN and RN + Loom on iPhone now bundle their fonts
+from the Xcode project instead of having them copied into the built app.
+
+### JavaScript packages (direct dependencies, from the lock files)
+
+| App | Package | v3 runs (22 Dec) | weekend (26 Dec) |
+| - | - | - | - |
+| reactnative | @babel/core | 8.1.9 | 8.1.9 |
+| reactnative | @babel/preset-env | 8.1.5 | 8.1.5 |
+| reactnative | @babel/runtime | 8.1.8 | 8.1.8 |
+| reactnative | @legendapp/list | 3.10.0 | 3.10.0 |
+| reactnative | @react-native-community/cli | 21.1.2 | 21.1.2 |
+| reactnative | @react-native/babel-preset | 0.89.1 | 0.89.1 |
+| reactnative | @react-native/community-cli-plugin | 0.89.1 | 0.89.1 |
+| reactnative | @react-native/metro-config | 0.89.1 | 0.89.1 |
+| reactnative | @react-native/typescript-config | 0.89.1 | 0.89.1 |
+| reactnative | @types/react | 19.3.4 | 19.3.4 |
+| reactnative | babel-plugin-react-compiler | 1.0.0 | 1.0.0 |
+| reactnative | babel-plugin-transform-remove-console | 6.9.4 | 6.9.4 |
+| reactnative | react | 19.3.1 | 19.3.1 |
+| reactnative | react-native | 0.89.1 | 0.89.1 |
+| reactnative | react-native-safe-area-context | 5.11.1 | 5.11.1 |
+| reactnative | tsrs | 7.1.0 | 7.1.0 |
+| reactnative | @babel/core used by Metro (nested) | 7.x | 7.29.21 |
+| loom | @babel/core | 8.1.9 | 8.1.9 |
+| loom | @babel/preset-env | 8.1.5 | 8.1.5 |
+| loom | @babel/runtime | 8.1.8 | 8.1.8 |
+| loom | @legendapp/list | 3.10.0 | 3.10.0 |
+| loom | @react-native-community/cli | 21.1.2 | 21.1.2 |
+| loom | @react-native/babel-preset | 0.89.1 | 0.89.1 |
+| loom | @react-native/community-cli-plugin | 0.89.1 | 0.89.1 |
+| loom | @react-native/metro-config | 0.89.1 | 0.89.1 |
+| loom | @react-native/typescript-config | 0.89.1 | 0.89.1 |
+| loom | @types/react | 19.3.4 | 19.3.4 |
+| loom | babel-plugin-react-compiler | 1.0.0 | 1.0.0 |
+| loom | babel-plugin-transform-remove-console | 6.9.4 | 6.9.4 |
+| loom | react | 19.3.1 | 19.3.1 |
+| loom | react-native | 0.89.1 | 0.89.1 |
+| loom | react-native-loom | vendor/react-native-loom-417e09f5.tgz | vendor/react-native-loom-0d816004.tgz (changed) |
+| loom | react-native-safe-area-context | 5.11.1 | 5.11.1 |
+| loom | tsrs | 7.1.0 | 7.1.0 |
+| loom | @babel/core used by Metro (nested) | 7.x | 7.29.21 |
+| lynx | @lynx-js/react | 0.130.1 | 0.130.1 |
+| lynx | @lynx-js/react-rsbuild-plugin | 0.22.9 | 0.22.9 |
+| lynx | @lynx-js/rspeedy | 0.19.5 | 0.19.5 |
+| lynx | @lynx-js/types | 4.5.0 | 4.5.0 |
+| lynx | tsrs | 7.1.0 | 7.1.0 |
+| nitroui | @types/react | 19.3.4 | 19.3.4 |
+| nitroui | nitro-links | 0.7.0 | 0.8.0 (changed) |
+| nitroui | nitro-ui-cli | 0.7.0 | 0.8.0 (changed) |
+| nitroui | nitro-ui-core | 0.7.0 | 0.8.0 (changed) |
+| nitroui | nitro-ui-glass | 0.7.0 | 0.8.0 (changed) |
+| nitroui | nitro-ui-navigation | 0.7.0 | 0.8.0 (changed) |
+| nitroui | nitro-ui-renderer | 0.7.0 | 0.8.0 (changed) |
+| nitroui | react | 19.3.0 | 19.3.0 |
+| nitroui | tsrs | 7.1.0 | 7.1.0 |
+
+React Native's top-level lock entries changed only in transitive packages (Babel helpers, browserslist data).
+
+---
+
+# Earlier: v3 versions, Android runs 1–2 (20–21 Dec), Android run 3 and iPhone run (22 Dec)
 
 Android run 3 and the iPhone run use the same versions. Between Android run 2 and run 3 the JavaScript tooling was
 updated (`bun update --latest --recursive` in each app, installs with bun, type checks with tsrs instead of tsc), and

@@ -4,8 +4,9 @@ iOS run uses (bun.lock in the working tree). Prints a Markdown table of every di
 Metro itself compiles with (its own nested @babel/core).
 
     python3 tools/v3/versions3.py > results/v3/VERSIONS-js.md
+    python3 tools/v3/versions3.py v3-ios "v3 runs (22 Dec)" "weekend (26 Dec)"   # any git ref against the working tree
 """
-import json, re, subprocess
+import json, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,14 +30,15 @@ def bun_lock(text):
 
 
 def main():
-    print("| App | Package | Android run (20–21 Dec) | iOS run |\n| - | - | - | - |")
+    ref, a_label, b_label = (sys.argv[1:4] + ["origin/v3", "Android run (20–21 Dec)", "iOS run"][len(sys.argv) - 1:])[:3]
+    print(f"| App | Package | {a_label} | {b_label} |\n| - | - | - | - |")
     for app, d in APPS.items():
         pj = json.loads((ROOT / d / "package.json").read_text())
         direct = sorted({**pj.get("dependencies", {}), **pj.get("devDependencies", {})})
-        old_pj = json.loads(git_show("origin/v3", f"{d}/package.json") or "{}")
+        old_pj = json.loads(git_show(ref, f"{d}/package.json") or "{}")
         direct = sorted(set(direct) | set(old_pj.get("dependencies", {})) | set(old_pj.get("devDependencies", {})))
-        lock = git_show("origin/v3", f"{d}/package-lock.json")
-        old = npm_lock(lock) if lock else bun_lock(git_show("origin/v3", f"{d}/bun.lock") or '{"packages":{}}')
+        lock = git_show(ref, f"{d}/package-lock.json")
+        old = npm_lock(lock) if lock else bun_lock(git_show(ref, f"{d}/bun.lock") or '{"packages":{}}')
         new = bun_lock((ROOT / d / "bun.lock").read_text())
         for p in direct:
             a, b = old.get(p, "—"), new.get(p, "—")

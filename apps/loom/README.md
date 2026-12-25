@@ -1,5 +1,19 @@
 # Saldoa bench: React Native + Loom
 
+## Weekend update (26 December 2026)
+
+- Loom `main` **417e09f5 → 0d81600433c6** (2026-12-25; still package version 0.89.0-rc.4, which is not on npm),
+  packed with `bun pm pack` as `vendor/react-native-loom-0d816004.tgz`; `bunx loom materialize` and `bunx loom setup`
+  (it only re-indented one Info.plist line); `bunx loom doctor`: 0 problems. 452 commits, mostly fixes: list
+  scrolling and scroll events, renderer commit and layout races, iOS texts far off screen released with their view,
+  Android images decoded again when their view grows, Yoga memory layout. No new guidance for this app.
+- React Native stays 0.89.1 (the latest stable); `bun update --latest` changed only transitive packages.
+- Android build break: Android lint (`lintVitalAnalyzeRelease`, a release-build check that adds nothing to the APK)
+  crashed inside lint itself on Loom's new `BatchedAnimatedPropsMountItem.kt`. `tools/build/android_v3.sh` now skips
+  lint vital for Loom only (`-x lintVitalRelease -x lintVitalAnalyzeRelease -x lintVitalReportRelease`).
+- iPhone: the fonts are now in the Xcode project (`ios/SaldoaBench/Fonts/`, `UIAppFonts`) instead of being copied
+  into the built app. Icon font fixed (`docs/icons-26dec.md`).
+
 ## v3
 
 - Loom `main` at 417e09f57a9e416b2649d5d481807a3bee6b0033 (2026-12-19; package version 0.89.0-rc.4), packed with

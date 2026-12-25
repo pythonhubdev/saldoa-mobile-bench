@@ -10,7 +10,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 # Rune is pre-release: pin a `dev` revision (README "Add it"). 2026-12-20, dev head.
-rune = { git = "https://github.com/anomalyco/rune", rev = "f0dd562007ad0edfa4d0c74c63cb3807998aba9d" }
+rune = { git = "https://github.com/anomalyco/rune", rev = "fe9b5cfd5409a32d66958d3ecad4645197ae2c75" }
 
 [profile.release]
 opt-level = 3

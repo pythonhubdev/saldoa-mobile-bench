@@ -1,5 +1,12 @@
 # Saldoa bench: React Native
 
+## Weekend update (26 December 2026)
+
+- React Native stays **0.89.1** (latest stable, 15 Dec); Legend List stays **3.10.0** (latest; 4.0.0 is still
+  `next`). `bun update --latest --recursive` changed only transitive packages. Type check (tsrs): clean.
+- iPhone: the fonts are now in the Xcode project (`ios/SaldoaBench/Fonts/`, `UIAppFonts`) instead of being copied
+  into the built app. Icon font fixed (`docs/icons-26dec.md`).
+
 ## v3
 
 - React Native 0.89.1 (New Architecture, Hermes; hermes-compiler 260318099.0.9), React 19.3.1, React Compiler

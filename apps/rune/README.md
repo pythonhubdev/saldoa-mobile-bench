@@ -12,6 +12,14 @@ host (`dev.rune.RuneActivity` / `RuneView`, a `SurfaceView` + `Choreographer`) d
 - Sparkline: Rune's own vector drawing (`El::shape_with` + `Shape::fill_gradient` with a vertical
   linear gradient, then a 2-wide stroke). `assets/sparkline@3x.png` is not used.
 
+## Weekend update (26 December 2026)
+
+- Rune `dev` **f0dd562 → fe9b5cfd5409a32d66958d3ecad4645197ae2c75** (2026-12-23, head of `dev`; 322 commits). The
+  rune CLI was reinstalled from the same rev (`cargo +1.99.1 install --git ... --rev fe9b5cf... rune-cli --locked`).
+  `build-ios.sh` points at the new checkout. Rune has no release notes; from commit titles: incremental `place_inner`
+  on rebuilds, precomputed root-scroll ownership in paint, scratch-buffer pooling (less allocation), faster text
+  scanning, offscreen plain icons skipped in paint. Nothing changes how the app should be written.
+
 ## v3
 
 Versions (2026-12-20):

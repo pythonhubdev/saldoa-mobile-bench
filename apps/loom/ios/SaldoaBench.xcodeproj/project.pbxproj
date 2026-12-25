@@ -8,25 +8,43 @@
 
 /* Begin PBXBuildFile section */
 		02A2CDBD726B998DC303602F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
+		04CE6B567762807273EE42D0 /* SaldoaIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 00FE5B52082B4C0DFF9CFBE8 /* SaldoaIcons.ttf */; };
 		0C80B921A6F3F58F76C31292 /* libPods-SaldoaBench.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DCACB8F33CDC322A6C60F78 /* libPods-SaldoaBench.a */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
+		42C8983C6002CAE81E9F0137 /* GeistMono-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7A16D604F27D410339C1DB3D /* GeistMono-Medium.ttf */; };
+		571AF02001F5FE22A7073C90 /* SourceSerif4Display-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4289D12D319AD11C14C84039 /* SourceSerif4Display-Regular.ttf */; };
+		719D4FB12634A772C8B283C9 /* Geist-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 850E008DBA025827D3AF0EE5 /* Geist-Medium.ttf */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EE2CA45674006654EF /* SceneDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		86E9A4FD40D13AD8C8DDB6A5 /* GeistMono-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4B47B1A4811FEF9DD7F1D5ED /* GeistMono-SemiBold.ttf */; };
+		90632514268BD1F92B352E97 /* GeistMono-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1C8CA89EC4BFA0DA73DDA9CF /* GeistMono-Regular.ttf */; };
+		DEC38318935CFB6449F4819E /* Geist-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6D91390B4F9F0612C32748B0 /* Geist-SemiBold.ttf */; };
+		E6F623F8CBAF48ABD2FB2F00 /* Geist-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = EF45947FBF64A361721CF0D7 /* Geist-Regular.ttf */; };
+		FD0266D199247D6824132866 /* SourceSerif4Display-It.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 18306516E47A8EBE71830B98 /* SourceSerif4Display-It.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		00FE5B52082B4C0DFF9CFBE8 /* SaldoaIcons.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = SaldoaIcons.ttf; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* SaldoaBench.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SaldoaBench.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = SaldoaBench/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = SaldoaBench/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = SaldoaBench/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		18306516E47A8EBE71830B98 /* SourceSerif4Display-It.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "SourceSerif4Display-It.ttf"; sourceTree = "<group>"; };
+		1C8CA89EC4BFA0DA73DDA9CF /* GeistMono-Regular.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "GeistMono-Regular.ttf"; sourceTree = "<group>"; };
 		3B4392A12AC88292D35C810B /* Pods-SaldoaBench.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-SaldoaBench.debug.xcconfig"; path = "Target Support Files/Pods-SaldoaBench/Pods-SaldoaBench.debug.xcconfig"; sourceTree = "<group>"; };
+		4289D12D319AD11C14C84039 /* SourceSerif4Display-Regular.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "SourceSerif4Display-Regular.ttf"; sourceTree = "<group>"; };
+		4B47B1A4811FEF9DD7F1D5ED /* GeistMono-SemiBold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "GeistMono-SemiBold.ttf"; sourceTree = "<group>"; };
 		5709B34CF0A7D63546082F79 /* Pods-SaldoaBench.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-SaldoaBench.release.xcconfig"; path = "Target Support Files/Pods-SaldoaBench/Pods-SaldoaBench.release.xcconfig"; sourceTree = "<group>"; };
 		5DCACB8F33CDC322A6C60F78 /* libPods-SaldoaBench.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-SaldoaBench.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		6D91390B4F9F0612C32748B0 /* Geist-SemiBold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Geist-SemiBold.ttf"; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = SaldoaBench/AppDelegate.swift; sourceTree = "<group>"; };
 		761780EE2CA45674006654EF /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = SaldoaBench/SceneDelegate.swift; sourceTree = "<group>"; };
+		7A16D604F27D410339C1DB3D /* GeistMono-Medium.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "GeistMono-Medium.ttf"; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = SaldoaBench/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		850E008DBA025827D3AF0EE5 /* Geist-Medium.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Geist-Medium.ttf"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
+		EF45947FBF64A361721CF0D7 /* Geist-Regular.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "Geist-Regular.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -50,6 +68,7 @@
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
+				FCE0AC8DCDD0D1B544188194 /* Fonts */,
 			);
 			name = SaldoaBench;
 			sourceTree = "<group>";
@@ -99,6 +118,23 @@
 				5709B34CF0A7D63546082F79 /* Pods-SaldoaBench.release.xcconfig */,
 			);
 			path = Pods;
+			sourceTree = "<group>";
+		};
+		FCE0AC8DCDD0D1B544188194 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				850E008DBA025827D3AF0EE5 /* Geist-Medium.ttf */,
+				EF45947FBF64A361721CF0D7 /* Geist-Regular.ttf */,
+				6D91390B4F9F0612C32748B0 /* Geist-SemiBold.ttf */,
+				7A16D604F27D410339C1DB3D /* GeistMono-Medium.ttf */,
+				1C8CA89EC4BFA0DA73DDA9CF /* GeistMono-Regular.ttf */,
+				4B47B1A4811FEF9DD7F1D5ED /* GeistMono-SemiBold.ttf */,
+				00FE5B52082B4C0DFF9CFBE8 /* SaldoaIcons.ttf */,
+				18306516E47A8EBE71830B98 /* SourceSerif4Display-It.ttf */,
+				4289D12D319AD11C14C84039 /* SourceSerif4Display-Regular.ttf */,
+			);
+			name = Fonts;
+			path = SaldoaBench/Fonts;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -164,6 +200,15 @@
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				02A2CDBD726B998DC303602F /* PrivacyInfo.xcprivacy in Resources */,
+				719D4FB12634A772C8B283C9 /* Geist-Medium.ttf in Resources */,
+				E6F623F8CBAF48ABD2FB2F00 /* Geist-Regular.ttf in Resources */,
+				DEC38318935CFB6449F4819E /* Geist-SemiBold.ttf in Resources */,
+				42C8983C6002CAE81E9F0137 /* GeistMono-Medium.ttf in Resources */,
+				90632514268BD1F92B352E97 /* GeistMono-Regular.ttf in Resources */,
+				86E9A4FD40D13AD8C8DDB6A5 /* GeistMono-SemiBold.ttf in Resources */,
+				04CE6B567762807273EE42D0 /* SaldoaIcons.ttf in Resources */,
+				FD0266D199247D6824132866 /* SourceSerif4Display-It.ttf in Resources */,
+				571AF02001F5FE22A7073C90 /* SourceSerif4Display-Regular.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

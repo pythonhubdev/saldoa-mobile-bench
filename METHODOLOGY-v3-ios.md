@@ -145,3 +145,40 @@ NitroUI and NSH (TS); 05:59-07:27, every pass valid at the first attempt) is mov
 `results/v3/ios/raw/day-check/` and is not used in the results. It is kept only as a day-vs-night check of the same
 apps, reported separately. Before resuming: developer trust, lock state, Do Not Disturb and thermal state are
 checked, and every app gets a smoke run (it installs, opens and matches its reference screenshots).
+
+## Amendment, 26 December 2026, 03:20 IST (weekend run; written before any weekend data)
+
+Approved by the person on 26 December. Applies to the weekend rerun with the updated frameworks
+(`results/v3/VERSIONS.md`). Nothing from the 22-23 December run changes. Until each new measure passes its check
+below on the phone, it is not used. A measure that fails its check is reported as not measured, with the reason.
+
+Dropped:
+- **CPU per tap and per fling** (`testHome`, `testChips`, `testFling` CPU time and instructions). They count work,
+  not delay, and they include the app's share of XCTest's own UI queries.
+- **XCTest's launch metric** (`XCTApplicationLaunchMetric`). It is replaced by launch to content below, and it also
+  dropped out on this phone (see 22 December).
+
+Added:
+1. **Blank rows.** The screen is recorded over the cable while the flings run, using the screen-capture device macOS
+   offers for a connected iPhone (`tools/v3/iphone_screenrec.swift`; it writes every frame's capture time). Blank
+   rows are counted the same way as on Android: the list's magenta background (the sentinel) showing where rows
+   should be. Checks before it is used:
+   - It must catch React Native's blank rows. React Native is the app known to show them, from the DartNative
+     team's video results and our Android run. A recorder that shows none for React Native is not used.
+   - Frame intervals: the capture rate and its spread are read from the frame times. If the capture runs below the
+     display's 120 Hz (for example 60 fps), the report says so, and blank rows are a share of the recorded frames.
+     Runs with gaps longer than two capture intervals in the fling window are measured again.
+2. **Launch to content**, replacing XCTest's launch metric. Launch to Welcome is timed from the launch command
+   (`devicectl ... process launch`, host clock) to the first recorded frame showing the Welcome screen. Login to
+   Home is timed from the login tap to the first frame showing Home. The apps' own markers (`welcome_ready`,
+   `home_ready`, the same as on Android) are recorded alongside and compared with the video. Where they disagree,
+   the video is used and the difference is reported.
+3. **Hitch time per second of scrolling**: Instruments' hitch time in the fling phase, divided by the time the list
+   was moving (the same quantity as Whisker ShopBench's hitch ratio, in ms per s).
+4. **Memory after returning Home**: the app's physical footprint about 2 s after going back from Activity (with its
+   10,000 rows) to Home.
+5. **Tap to response**, only if Instruments shows the touch and the first frame that answers it with timestamps
+   proved accurate against the screen recording. Otherwise it is reported as not measured.
+
+Test before the run: React Native and one other app, when the iPhone is connected. The results of these tests stay
+out of the results files.

@@ -2,6 +2,15 @@
 
 SPEC2.md in NSH (longbridge/nsh), written in TSX (`App.tsx`, `data.ts`).
 
+## Weekend update (26 December 2026)
+
+- NSH **0.10.1 → 0.11.0** (02c8f4f), CLI in `~/.nsh-0.11.0` (0.10.1 kept in `~/.nsh-0.10.1`); the build scripts use
+  0.11.0. Release notes (github.com/longbridge/nsh releases): Android baseline profile for launches after install;
+  less UI-thread work when an Android page opens; recycled list rows placed in about half the time; scroll-to-update
+  delay down from 13-18 ms to 0.5 ms; lower memory for image-heavy Android screens; Taffy 0.17 (first-frame layout
+  about 1% slower). Breaking changes are desktop-only (NavPage, file dialogs) and do not touch this app.
+- No new guidance in the performance or list docs that this app does not already follow. Icon font fixed.
+
 ## v3
 
 - NSH **0.10.1** (b799cb0, release of 2026-12-18), CLI and Android runtime installed side by side in `~/.nsh-0.10.1`

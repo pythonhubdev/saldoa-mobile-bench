@@ -61,6 +61,18 @@ which tells iOS to use `SceneDelegate`, and `LaunchTheme` in
 `android/app/src/main/res/values*/styles.xml`, which the Android manifest
 gives the app's screen.
 
+## Weekend update (26 December 2026)
+
+- DartNative **1.16.0 → 1.17.0** (`dn upgrade`; framework abec7afb1aa, Dart 3.14.4); `dn pub upgrade
+  --major-versions` changed only `dn_plugins.lock` (records 1.17.0). Release notes (github.com/DartNative/dartnative
+  releases, dartnative.com/changelog): no change to startup, lists, taps or memory in 1.17.0. Store builds (`dn build
+  ipa`, `appbundle`, archive) now stop without a licence key; our `dn build apk --release` and `dn build ios --release`
+  are not store builds and still read the key set with `dn config` (never printed).
+- Release check (26 Dec): the iPhone build has an AOT `App.framework/App` and no `kernel_blob.bin`; the key is
+  compiled in (subscriber key, which the licence allows for shipping our own apps).
+- Icon font fixed (`docs/icons-26dec.md`). The iPhone tab bar's top line drawing over the Companion button is a
+  DartNative iOS issue (`docs/drafts/dartnative-ios-border-over-overflow.md`); our code is unchanged.
+
 ## v3 (Saldoa benchmark)
 
 Versions: DartNative 1.16.0 (framework 5239da69b2a, engine 543805cff5, Dart 3.14.4), the newest release on

@@ -65,7 +65,13 @@ def main():
         names.append(name); glyphs[name] = g; metrics[name] = (adv, 0)
         cmap[0xE000 + i] = name; points[name] = 0xE000 + i
     fb = FontBuilder(UPM, isTTF=True)
-    fb.setupGlyphOrder(names); fb.setupCharacterMap(cmap); fb.setupGlyf(glyphs); fb.setupHorizontalMetrics(metrics)
+    fb.setupGlyphOrder(names); fb.setupCharacterMap(cmap); fb.setupGlyf(glyphs)
+    # A glyph's left side bearing must equal its xMin (OpenType hmtx). With lsb 0, CoreText, FreeType and the other
+    # TrueType rasterisers move each glyph so its ink starts at the pen position, so icons drew up to 3.4 dp left
+    # of their box (26 Dec 2026: 10 of 11 apps; Whisker draws the SVGs and was not affected).
+    glyf = fb.font["glyf"]
+    metrics = {n: (adv, getattr(glyf[n], "xMin", 0)) for n, (adv, _) in metrics.items()}
+    fb.setupHorizontalMetrics(metrics)
     fb.setupHorizontalHeader(ascent=UPM, descent=0)
     fb.setupNameTable({"familyName": "SaldoaIcons", "styleName": "Regular", "psName": "SaldoaIcons",
                        "fullName": "SaldoaIcons Regular", "uniqueFontIdentifier": "SaldoaIcons-Regular-1.0"})

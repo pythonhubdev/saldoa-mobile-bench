@@ -2,6 +2,11 @@
 
 SPEC2.md in NSH (longbridge/nsh), the whole app written in Rust (`src/lib.rs`, `src/data.rs`; `nsh.json` `"root"`).
 
+## Weekend update (26 December 2026)
+
+- NSH **0.10.1 → 0.11.0**: `nsh-core = "0.11.0"` (lock: nsh-core, nsh-macros 0.11.0, taffy 0.17.0) and the 0.11.0 CLI.
+  Changes as in apps/nsh/README.md. Icon font fixed.
+
 ## v3
 
 - NSH **0.10.1** (b799cb0): `nsh-core = "0.10.1"` and the 0.10.1 CLI in `~/.nsh-0.10.1`.
