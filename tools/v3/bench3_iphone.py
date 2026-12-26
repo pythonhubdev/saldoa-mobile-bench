@@ -31,6 +31,9 @@ import bench2_iphone as m2          # noqa: E402
 import bench2_iphone_trace as t2    # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import iphone_video as iv           # noqa: E402
+# Amendment of 26 Dec: CPU and XCTest's launch metric are dropped (testLaunch is no longer run); memory after
+# returning Home is added.
+m2.TESTS[:] = ["testHome", "testChips", "testFling", "testHomeAfterActivity"]
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = dict(m2.POINTS)
@@ -99,7 +102,7 @@ def region(name):
 def compare(app, name, png):
     """Mean absolute difference (0-255) against the reference, on a 1/10-size grey image; None if no reference."""
     from PIL import Image, ImageChops, ImageStat
-    ref = REF / app / f"{name}.png"
+    ref = REF / app / f"{'home' if name == 'home-after-activity' else name}.png"
     if not ref.exists(): return None
     a, b = (Image.open(p).convert("L") for p in (ref, png))
     if a.size != b.size: return 255.0
@@ -153,19 +156,9 @@ def metrics_pass(device, bundle, app, iterations, dest):
     tmp = Path(tempfile.mkdtemp())
     code, rows, errors = m2.measure(device, bundle, iterations, tmp)
     name_shots(tmp, dest)
-    # On this phone XCTApplicationLaunchMetric sometimes returns no values at all (the test passes, the metric is
-    # empty; about half the time, any app). The launch test alone is then run again, up to 8 times, and the first
-    # run that returns all its values is kept; the empty runs are counted.
-    empty = 0
-    while code == 0 and not any(r["test"] == "testLaunch" and len(r["values"]) == iterations for r in rows) and empty < 8:
-        empty += 1
-        rows = [r for r in rows if r["test"] != "testLaunch"]
-        c2, r2, e2 = launch_only(device, bundle, app, iterations)
-        rows += [r for r in r2 if r["test"] == "testLaunch"]
-        if c2: errors = errors + e2
+    empty = 0   # testLaunch is no longer run (amendment of 26 Dec), so no extra launch runs
     ok = code == 0 and bool(rows) and all(r["values"] for r in rows) and {r["test"] for r in rows} >= set(m2.TESTS)
-    if not any(r["test"] == "testLaunch" for r in rows): errors = errors + [f"no launch values after {empty} extra launch runs"]
-    sok, diffs, bad = check_shots(app, dest, ["welcome", "home", "activity-chips", "activity-fling"])
+    sok, diffs, bad = check_shots(app, dest, ["welcome", "home", "activity-chips", "activity-fling", "home-after-activity"])
     if not ok and not errors: errors = [f"exit {code}, {len(rows)} metrics"]
     return ok and sok, {"exit": code, "errors": errors + bad, "metrics": rows, "shots": diffs, "launch_empty_runs": empty}
 

@@ -234,6 +234,23 @@ final class Device2Tests: XCTestCase {
         XCTAssertEqual(app.state, .runningForeground)
         shot("activity-fling")
     }
+
+    /// Memory after returning Home (amendment of 26 Dec): per iteration, Activity, four flings, then the Home tab;
+    /// XCTMemoryMetric's absolute physical footprint is read at the end of the block, 10 s after Home was tapped.
+    func testHomeAfterActivity() {
+        let (app, size, at) = opened(activity: false)
+        measure(metrics: [XCTMemoryMetric(application: app)], options: iterations) {
+            at(point("TAB")).tap(); sleep(2)
+            for _ in 0..<4 {
+                at((size.width / 2, size.height * 0.75)).press(forDuration: 0.02, thenDragTo: at((size.width / 2, size.height * 0.35)),
+                                                              withVelocity: 3000, thenHoldForDuration: 0)
+            }
+            sleep(2)
+            at(point("HOME")).tap(); sleep(10)
+        }
+        XCTAssertEqual(app.state, .runningForeground)
+        shot("home-after-activity")
+    }
 }
 
 /// The same v2 journey with no XCTest metrics, for a frame trace recorded from the host with Instruments

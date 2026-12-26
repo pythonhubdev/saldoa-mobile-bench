@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RUNNER = ROOT / "tools/ios-runner"
 TESTS = ["testLaunch", "testHome", "testChips", "testFling"]
 # Points on a 430x932 iPhone 15 Pro Max, checked on screenshots; POINTS (JSON) overrides them.
-POINTS = {"LOGIN": "336,840", "EYE": "299,87", "TAB": "130,875", "CHIP_Y": "198", "CHIP_X": "36,107,196,304"} | json.loads(os.environ.get("POINTS", "{}"))
+POINTS = {"LOGIN": "336,840", "EYE": "299,87", "TAB": "130,875", "HOME": "45,875", "CHIP_Y": "198", "CHIP_X": "36,107,196,304"} | json.loads(os.environ.get("POINTS", "{}"))
 
 
 def run(*cmd, **kw): return subprocess.run(cmd, capture_output=True, text=True, **({"timeout": 900} | kw))
