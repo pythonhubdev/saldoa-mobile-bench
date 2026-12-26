@@ -45,6 +45,11 @@ Groups (overlapping place ranges chain): **1.** NSH (Rust), NSH (TS). **2.** Flu
 DartNative, React Native, Whisker (the ranges chain from 3rd to 10th, so no order is claimed inside this group). **3.** Lynx.
 With the lost flings included the ranking is identical.
 
+**Two phones, same picture.** On the Mi 11X Pro (run 3) and the iQOO Z6 Pro (runs 4 and 5), the same four apps led
+(NSH Rust, NSH TS, Flutter, Rune) and Lynx was last. DartNative was 7th, 7th and 8th. Across all five runs (runs 1–3
+on the Mi 11X Pro, 4–5 on the iQOO, apps updated to their latest versions along the way), NSH (Rust) had the best
+average place and NSH (TS) was in the top three (RUN3.md, RUN4.md and the run 1–2 reports).
+
 ### DartNative's filter chip value, shown both ways
 
 DartNative's list leaves rows undrawn after each return to "All" (a DartNative bug in licensed release builds; draft
