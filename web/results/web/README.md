@@ -85,6 +85,10 @@ in run 6.
 | Blank drag frames | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Chrome missing-content flag (round 1's test 6), shown | 16 | 10 | 10 | 20 | 7 | 8 | 17 |
 
+NSH's first paint is 10–14 ms after its Welcome ready because they are the same frame: NSH draws nothing before
+Welcome, so its first paint is the Welcome frame, timed by Chrome when it reaches the screen; Welcome ready is read
+in the animation-frame callback just before. Round 1 shows the same gap (12–14 ms in every round).
+
 **What the new blank-row test found.** One's Activity list leaves rows undrawn in about 31% of fling frames (up to
 58% of the screen magenta), on both builds. Chrome's missing-content flag, round 1's test 6, does not see this (One
 scored best there, 7–8). Every other build shows blank in under 1% of fling frames, and none on slow drags.
