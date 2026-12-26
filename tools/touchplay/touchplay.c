@@ -5,7 +5,7 @@
 //
 //   touchplay <screen w> <screen h>
 //   then one script per line on stdin: "<id>;<step>;<step>..."; prints "done <id>" after each.
-//   steps: tap X Y   |   swipe X1 Y1 X2 Y2 MS   |   sleep MS      (screen pixels, ms)
+//   steps: tap X Y   |   swipe X1 Y1 X2 Y2 MS   |   swipes X1 Y1 X2 Y2 MS STEP_MS   |   sleep MS   (screen pixels, ms)
 // Taps are held 40 ms. Swipes are straight lines at constant speed, one position every 4 ms (and the end point),
 // then lifted. Prints "touchplay done" when finished.
 #include <fcntl.h>
@@ -44,15 +44,16 @@ static void up(void) { ev(EV_ABS, ABS_MT_TRACKING_ID, -1); ev(EV_KEY, BTN_TOUCH,
 static void play(char *script) {
   char *save = NULL;
   for (char *s = strtok_r(script, ";", &save); s; s = strtok_r(NULL, ";", &save)) {
-    double a[5] = {0}; char k[16] = {0};
-    int n = sscanf(s, " %15s %lf %lf %lf %lf %lf", k, a, a + 1, a + 2, a + 3, a + 4);
+    double a[6] = {0}; char k[16] = {0};
+    int n = sscanf(s, " %15s %lf %lf %lf %lf %lf %lf", k, a, a + 1, a + 2, a + 3, a + 4, a + 5);
     if (n < 1) continue;
     if (!strcmp(k, "sleep")) until(now() + a[0] / 1000);
     else if (!strcmp(k, "tap")) { double t = now(); down(a[0], a[1]); until(t + 0.040); up(); }
-    else if (!strcmp(k, "swipe")) {
-      double t0 = now(), dur = a[4] / 1000; down(a[0], a[1]);
+    else if (!strcmp(k, "swipe") || !strcmp(k, "swipes")) {
+      // swipes X1 Y1 X2 Y2 MS STEP_MS: the same stroke with another report interval (for input checks only)
+      double t0 = now(), dur = a[4] / 1000, step = (!strcmp(k, "swipes") && a[5] > 0) ? a[5] / 1000 : 0.004; down(a[0], a[1]);
       for (int i = 1;; i++) {
-        double t = i * 0.004; if (t > dur) t = dur;
+        double t = i * step; if (t > dur) t = dur;
         until(t0 + t); pos(a[0] + (a[2] - a[0]) * t / dur, a[1] + (a[3] - a[1]) * t / dur); syn();
         if (t >= dur) break;
       }
