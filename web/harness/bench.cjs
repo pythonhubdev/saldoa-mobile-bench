@@ -34,6 +34,10 @@ const SEED = Number(argv.seed ?? Date.now() % 100000)
 // --phases: which runs to do per app per round (default all): load, warm, first_tap, interact.
 const PHASES = (argv.phases ?? 'load,warm,first_tap,interact').split(',')
 const W = 393, H = 852
+// --blank 1: after the memory reading, a separate, untraced scroll pass (same flings and drags) recorded by screencast;
+// blank_frames.py counts frames showing the list's #FF00FF background (rows not drawn). Off by default, so runs
+// without it match run 6.
+const BLANK = argv.blank === '1'
 
 // Tap points, the same for every app (SPEC2 layout; checked on each app's screenshots).
 const COL = (W - 32 - 8) / 2.4
@@ -93,19 +97,38 @@ async function tap(cdp, [x, y]) {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
 }
 
+// Initial code size: every JS (and wasm) file that finished loading before welcome_ready, re-fetched off the clock and
+// gzipped at level 9, so every build is sized the same way whatever the server sends (serve.mjs sends brotli-11).
+async function initialCode(list) {
+  const seen = new Set(), out = { initial_js_files: 0, initial_js_raw: 0, initial_js_gzip: 0, initial_wasm_raw: 0, initial_wasm_gzip: 0 }
+  for (const { k, url } of list) {
+    if (seen.has(url)) continue; seen.add(url)
+    try {
+      const buf = Buffer.from(await (await fetch(url)).arrayBuffer())
+      const gz = require('zlib').gzipSync(buf, { level: 9 }).length
+      if (k === 'js') { out.initial_js_files++; out.initial_js_raw += buf.length; out.initial_js_gzip += gz } else { out.initial_wasm_raw += buf.length; out.initial_wasm_gzip += gz }
+    } catch {}
+  }
+  return out
+}
+
 async function loadRun(app) {
   const { browser, page, cdp } = await launch()
   try {
     await cdp.send('Network.enable')
     await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 1638.4 * 1024 / 8, uploadThroughput: 750 * 1024 / 8 })
     let bytes = 0, requests = 0
-    cdp.on('Network.loadingFinished', (e) => { bytes += e.encodedDataLength; requests++ })
+    const kinds = new Map(), done = [] // initial code: JS and wasm responses finished before welcome_ready
+    cdp.on('Network.responseReceived', (e) => { const m = e.response.mimeType || ''; const k = /javascript|ecmascript/.test(m) ? 'js' : /wasm/.test(m) ? 'wasm' : null; if (k && /^https?:/.test(e.response.url)) kinds.set(e.requestId, { k, url: e.response.url }) })
+    cdp.on('Network.loadingFinished', (e) => { bytes += e.encodedDataLength; requests++; if (kinds.has(e.requestId)) done.push(kinds.get(e.requestId)) })
     await page.goto(app.url, { waitUntil: 'commit', timeout: 180000 })
     const w = await waitMark(page, 'welcome_ready', 180000)
+    const initial = done.slice()
     await sleep(3000)
     const r = await page.evaluate(() => ({ fcp: performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null, lcp: window.__bench.lcp }))
-    return { welcome_ready_ms: w?.frame ?? null, fcp_ms: r.fcp, lcp_ms: r.lcp, bytes, requests }
-  } finally { await browser.close() }
+    await browser.close()
+    return { welcome_ready_ms: w?.frame ?? null, fcp_ms: r.fcp, lcp_ms: r.lcp, bytes, requests, ...(await initialCode(initial)) }
+  } finally { await browser.close().catch(() => {}) }
 }
 
 // Warm load: same throttling as the cold load, but a repeat visit. The app is served with caching on (serve.mjs
@@ -193,6 +216,34 @@ async function processMemory(cdp) {
   } catch (e) { return { memory_error: String(e).slice(0, 200) } }
 }
 
+// Blank rows by sentinel: screencast the same flings and drags and count frames with magenta on screen.
+async function blankPass(page, cdp) {
+  const dir = fs.mkdtempSync(require('path').join(require('os').tmpdir(), 'saldoa-blank-'))
+  let kind = 'idle', n = 0
+  cdp.on('Page.screencastFrame', (f) => {
+    fs.writeFileSync(`${dir}/${kind}__${String(n++).padStart(5, '0')}.jpg`, Buffer.from(f.data, 'base64'))
+    cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {})
+  })
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 85, maxWidth: W, maxHeight: H, everyNthFrame: 1 })
+  await sleep(500)
+  for (const speed of [3000, 8000, 15000]) for (let i = 0; i < 4; i++) {
+    kind = 'fling'
+    await cdp.send('Input.synthesizeScrollGesture', { x: P.list[0], y: P.list[1], yDistance: i % 2 ? 1200 : -1200, speed, gestureSourceType: 'touch', preventFling: false, repeatCount: 1 })
+    await sleep(2500)
+  }
+  for (let i = 0; i < 4; i++) {
+    kind = 'drag'
+    await cdp.send('Input.synthesizeScrollGesture', { x: P.list[0], y: P.list[1], yDistance: i % 2 ? 600 : -600, speed: 400, gestureSourceType: 'touch', preventFling: true })
+    await sleep(800)
+  }
+  kind = 'idle'
+  await cdp.send('Page.stopScreencast'); await sleep(300)
+  try {
+    const py = process.env.PY || 'python3'
+    return JSON.parse(execFileSync(py, [require('path').join(__dirname, 'blank_frames.py'), dir]).toString())
+  } catch (e) { return { error: String(e).slice(0, 200) } } finally { if (!process.env.KEEP_BLANK) fs.rmSync(dir, { recursive: true, force: true }) }
+}
+
 async function interactionRun(app) {
   const { browser, page, cdp } = await launch()
   try {
@@ -233,6 +284,7 @@ async function interactionRun(app) {
     const buf = await browser.stopTracing()
     await sleep(2000)
     const mem = await processMemory(browserCdp)
+    const blank = BLANK ? await blankPass(page, cdp) : undefined
     const heap = await cdp.send('Performance.enable').then(() => cdp.send('Performance.getMetrics')).then((m) => Math.round((m.metrics.find((x) => x.name === 'JSHeapUsedSize')?.value ?? 0) / 1048576)).catch(() => null)
 
     // Align the page clock to trace time through the taps' own input events.
@@ -259,7 +311,7 @@ async function interactionRun(app) {
       chip_first_p50: median(by('chip').map((r) => r.first)), chip_first_p95: pct(by('chip').map((r) => r.first), 0.95),
       chip_settle_p50: median(by('chip').map((r) => r.settle)), chip_settle_p95: pct(by('chip').map((r) => r.settle), 0.95),
       fling: scrollSum('fling'), drag: scrollSum('drag'),
-      ...mem, js_heap_mb: heap, taps_matched: Math.min(inputs.length, steps.length) + '/' + steps.length,
+      ...mem, js_heap_mb: heap, ...(blank ? { blank } : {}), taps_matched: Math.min(inputs.length, steps.length) + '/' + steps.length,
     }
   } finally { await browser.close() }
 }

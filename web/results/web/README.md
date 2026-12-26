@@ -40,6 +40,33 @@ Run 6 (22 December, 16:45–18:09 IST) used One 3.19.0, octane 0.43.1 and @vitej
 
 For Saldoa's web and marketing app, **TanStack Start (React)** remains the pick. With the font subset it is first in every test or tied for first. As built it ties One, has the lowest memory and the steadiest taps. **One** is a close second everywhere. It is the only option here that also builds native apps from the same code, so its mobile results decide whether that matters.
 
+
+## Amendment for round 2 (27 December 2026, written before measuring)
+
+Round 2 is run 7: all 7 builds, 5 rounds, seed 2112, the same Mac, Chrome and settings as run 6. Changes from round 1:
+
+1. **Test 6 is now blank rows, by the magenta sentinel** (as in the mobile method). It replaces Chrome's
+   missing-content flag, which is still recorded and shown but not ranked: that flag misses a virtual list that has not
+   rendered its rows yet. Every Activity list paints `#FF00FF` behind its rows. After the traced scrolls and the memory
+   reading, `bench.cjs --blank 1` repeats the same flings (3,000 / 8,000 / 15,000 px/s, 4 each) and 4 slow drags,
+   recorded with Chrome's screencast (JPEG, 393×852). `harness/blank_frames.py` counts frames where magenta
+   (R>200, G<90, B>200) covers more than 1% of the screen. Ranked on blank fling frames and blank drag frames.
+   Check before the run: a control build with its rows hidden was blank in every frame (2,041/2,041), and every real
+   build read 0 on drags and at rest. The pass runs after the traced part, so tests 4, 5, 7 and 8 are measured as in round 1.
+2. **Test 5 averages first frame and settled for each tap** (eye and chip), as on mobile. In round 1 it ranked settled only.
+3. **Initial JS, shown, not ranked**: every JS file that finished loading before `welcome_ready` on the cold load,
+   re-fetched off the clock and gzipped at level 9 (`initial_js_gzip`), so every build is sized the same way whatever
+   the server sends. Wasm is counted separately (`initial_wasm_gzip`).
+4. **Start-up on the cards**: first paint (FCP) is shown, not ranked; Welcome ready is ranked (unchanged), laid out like
+   the Android start-up card.
+
+Not added: build time, edit-to-screen, server response time, server memory, CSS or MotionMark checks.
+Ranking: `python3 harness/rank_web.py results/mac-run7.jsonl --method=2`. Round 1's ranking is unchanged without the flag.
+
+Versions for round 2 (bun; Vite/Rolldown as before): One CLI 3.26.1, NSH 0.11.1, TanStack Start 1.170.3,
+TanStack Router 1.172.1, Octane 0.45.0 (`@octanejs/tanstack-start` 0.2.44, `-router` 0.3.31, `-virtual` 0.1.94),
+Vite 8.4.6; max builds on vite-plus 1.12.0 (core 8.4.5000). React 19.3.1 and the rest unchanged.
+
 ## Setup
 
 | | |

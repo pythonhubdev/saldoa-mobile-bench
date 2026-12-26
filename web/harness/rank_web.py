@@ -2,9 +2,13 @@
 Per table: apps sorted by median; neighbours tie when the median gap is under one refresh at 60 Hz (16.7 ms, time
 metrics) or their per-round IQRs overlap; ties chain into groups; place = 1 + apps in strictly better groups.
 Tests with several tables are averaged first, then the 8 tests with equal weight. Sensitivity: drop each test in turn.
-Usage: rank_web.py results/a.jsonl [more.jsonl] [--apps a,b,c]"""
+Usage: rank_web.py results/a.jsonl [more.jsonl] [--apps a,b,c] [--method=2]
+--method=2 (web round 2, 27 December 2026): test 5 averages first frame and settled for each tap (as on mobile);
+test 6 is blank rows by the magenta sentinel (interact.blank, from bench.cjs --blank 1) in place of Chrome's
+missing-content flag."""
 import json, sys, statistics as st
-args = [a for a in sys.argv[1:] if not a.startswith('--apps')]
+args = [a for a in sys.argv[1:] if not a.startswith('--')]
+M2 = '--method=2' in sys.argv
 only = next((a.split('=',1)[1].split(',') for a in sys.argv[1:] if a.startswith('--apps=')), None)
 rows = [json.loads(l) for f in args for l in open(f)]
 if only: rows = [r for r in rows if r['app'] in only]
@@ -21,6 +25,12 @@ TESTS = {  # test: [(table, path, is_time)]
   '7 Dropped frames': [('fling', 'interact.fling.dropped_pct', False), ('drag', 'interact.drag.dropped_pct', False)],
   '8 Memory': [('renderer', 'interact.renderer_rss_mb', False)],
 }
+if M2:
+    TESTS['5 Tap response'] = [('eye first', 'interact.eye_first_p50', True), ('eye settled', 'interact.eye_settle_p50', True),
+                               ('chip first', 'interact.chip_first_p50', True), ('chip settled', 'interact.chip_settle_p50', True)]
+    TESTS['6 Blank rows'] = [('fling', 'interact.blank.fling.blank_frames', False), ('drag', 'interact.blank.drag.blank_frames', False)]
+    TESTS = {k: TESTS[k] for k in sorted(TESTS)}
+    del TESTS['6 Missing rows'], TESTS['5 Tap to settled']
 apps = sorted({r['app'] for r in rows})
 def stats(v):
     q = st.quantiles(v, n=4, method='inclusive') if len(v) > 1 else [v[0]] * 3
