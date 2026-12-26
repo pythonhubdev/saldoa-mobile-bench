@@ -1,5 +1,26 @@
 # v3 versions
 
+## Android run 5 (checked 26 December 2026, 18:15 IST)
+
+Every framework was checked again for a newer release before run 5 (`bun info`, `bun outdated`, GitHub releases and
+branch heads, crates.io, `flutter pub outdated`, `dn upgrade`). Changed (bold); every other piece is as in the weekend
+run below.
+
+| Piece | Run 4 (26 Dec, morning) | Run 5 |
+| - | - | - |
+| One | 3.25.1 | **3.26.1** (3.26.0 and 3.26.1 released 26 Dec; `one upgrade --to 3.26.1`, 3.25.1 kept as `.toolchains/one/bin/one-3.25.1`) |
+| NSH (TS and Rust) | 0.11.0 (02c8f4f) | **0.11.1** (9b9260c), CLI in `~/.nsh-0.11.1`; Rust app: nsh-core and nsh-macros 0.11.1 (lock also moved read-fonts 0.41.0 → 0.47.0 and skrifa 0.44.0 → 0.50.0, which nsh-core 0.11.1 pulls in) |
+| react-native-loom | main 0d81600433c6 | **main 9dd40472485a** (26 Dec; still 0.89.0-rc.4), `vendor/react-native-loom-9dd40472.tgz` |
+| Flutter | 3.50.4 | 3.50.4 (latest stable) |
+| DartNative | 1.17.0 | 1.17.0 (latest release) |
+| Whisker | 0.19.7 | 0.19.7 (latest on crates.io) |
+| Rune | dev fe9b5cfd5409 | dev fe9b5cfd5409 (head of `dev`) |
+| Lynx | SDK 4.3.0, @lynx-js/react 0.130.2, rspeedy 0.19.6 | unchanged (latest) |
+| NitroUI | 0.8.0, React 19.3.0 pin | unchanged (latest; 0.8.0 still depends on exactly React 19.3.0, so the pin stays) |
+| React Native, Legend List, tsrs, bun | 0.89.1, 3.10.0, 7.1.0, 1.5.0 | unchanged (latest) |
+
+What changed in each framework, with sources, is in each changed app's README ("Run 5 update").
+
 ## Weekend run (updated 26 December 2026)
 
 Every framework was moved to its latest stable release (or the newest commit where it has no releases) on

@@ -6,7 +6,7 @@ B=$(cd "$(dirname "$0")/../.." && pwd); T=$B/.toolchains; LOGS=${LOGS:-/tmp/sald
 export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 SDK=$(xcrun --sdk iphoneos --show-sdk-path)
 export BINDGEN_EXTRA_CLANG_ARGS_aarch64_apple_ios="-isysroot $SDK" XDG_CONFIG_HOME=$HOME/.config
-NSH=$HOME/.nsh-0.11.0/bin/nsh
+NSH=$HOME/.nsh-0.11.1/bin/nsh
 NS=(CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO)
 run() { n=$1; shift; if "$@" > "$LOGS/dev-$n.log" 2>&1; then echo "ok $n $(date +%H:%M)"; else echo "FAIL $n"; tail -5 "$LOGS/dev-$n.log"; return 1; fi; }
 apps=${*:-flutter dartnative reactnative loom nitroui one nsh nshrust whisker}

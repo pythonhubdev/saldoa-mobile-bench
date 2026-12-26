@@ -98,12 +98,13 @@ class Gesture:
 G = Gesture()
 
 
-def keepawake():
+def keepawake(black=False):
     """Mi runs: a black keep-awake activity (adb could not keep that screen on). INPUT=touch (iQOO): the phone's own
     "stay awake while charging" keeps the screen on, and runs start from the home screen."""
     # FRONT=keepawake (iQOO first-working-tap re-measure, 26 Dec): touches sent before the launch must land on the
-    # black activity, not on the home screen (where Log in's position is the camera icon).
-    front_home = INPUT == "touch" and os.environ.get("FRONT") != "keepawake"
+    # black activity, not on the home screen (where Log in's position is the camera icon). From run 5 the
+    # first-working-tap runs always do this (black=True); every other run starts from the home screen, as in run 4.
+    front_home = INPUT == "touch" and not black and os.environ.get("FRONT") != "keepawake"
     sh("input keyevent KEYCODE_HOME" if front_home else "am start -n in.saldoa.bench.keepawake/.Main")
 
 
@@ -243,7 +244,7 @@ def run_timed(app, d, rid, taps=20, warmup=False):
 def run_firsttap(app, d, rid):
     pkg = package(app); trace = "/data/misc/perfetto-traces/v3.pb"; log = {"app": app, "run": rid, "type": "firsttap"}
     perfetto_start(pkg, trace)
-    sh(f"am force-stop {pkg}"); keepawake(); time.sleep(1.5); subprocess.run(ADB + ["logcat", "-c"])
+    sh(f"am force-stop {pkg}"); keepawake(black=True); time.sleep(1.5); subprocess.run(ADB + ["logcat", "-c"])
     # Log in every 50 ms (a 40 ms tap + 10 ms) for 6 s, sent before the launch so the first tap lands at once.
     G.start([s for _ in range(120) for s in (("tap", *LOG_IN), ("sleep", 10))])
     log["launch_cmd_ns"] = mono_ns()

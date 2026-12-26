@@ -4,14 +4,14 @@
 # Usage: tools/build/android_v3.sh [app ...]
 B=$(cd "$(dirname "$0")/../.." && pwd); T=$B/.toolchains; O=$B/results/builds/v3; LOGS=${LOGS:-/tmp/saldoa-android-build-v3}
 mkdir -p "$LOGS" "$O"; export ANDROID_HOME=$HOME/Library/Android/sdk XDG_CONFIG_HOME=$HOME/.config LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
-NSH=$HOME/.nsh-0.11.0/bin/nsh
+NSH=$HOME/.nsh-0.11.1/bin/nsh
 run() { n=$1; shift; if "$@" > "$LOGS/$n.log" 2>&1; then echo "ok $n $(date +%H:%M)"; else echo "FAIL $n"; tail -5 "$LOGS/$n.log"; return 1; fi; }
 apps=${*:-flutter dartnative reactnative loom nitroui one nsh nshrust whisker rune lynx}
 for a in $apps; do case $a in
   flutter) (cd $B/apps/flutter && run flutter flutter build apk --release --target-platform android-arm64 && cp build/app/outputs/flutter-apk/app-release.apk $O/flutter.apk) ;;
   dartnative) (cd $B/apps/dartnative && run dartnative $HOME/zero/bin/dn build apk --release --target-platform android-arm64 && cp build/app/outputs/dn-apk/app-release.apk $O/dartnative.apk) ;;
   # Loom builds React Native's Android code from source; Android lint (a release-build check that changes nothing in
-  # the APK) crashes on Loom 0d81600's BatchedAnimatedPropsMountItem.kt (a lint bug, 26 Dec), so Loom skips lint vital.
+  # the APK) crashes on Loom's BatchedAnimatedPropsMountItem.kt (a lint bug, since 0d81600, 26 Dec), so Loom skips lint vital.
   reactnative|loom) (cd $B/apps/$a && run $a-install bun install --frozen-lockfile && cd android && run $a ./gradlew --no-daemon assembleRelease \
       $([ $a = loom ] && echo -x lintVitalRelease -x lintVitalAnalyzeRelease -x lintVitalReportRelease) && cp app/build/outputs/apk/release/app-release.apk $O/$a.apk) ;;
   nitroui) (cd $B/apps/nitroui && run nitroui-install bun install --frozen-lockfile && run nitroui bun run android --build-only --release && cp android/app/build/outputs/apk/release/app-release.apk $O/nitroui.apk) ;;

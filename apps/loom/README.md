@@ -1,5 +1,14 @@
 # Saldoa bench: React Native + Loom
 
+## Run 5 update (26 December 2026, evening)
+
+- Loom `main` **0d81600433c6 → 9dd40472485a** (26 Dec; still 0.89.0-rc.4), packed with `bun pm pack` as
+  `vendor/react-native-loom-9dd40472.tgz`; `bunx loom materialize`, `bunx loom setup` (no change), `bunx loom doctor`:
+  0 problems. 8 commits, from their titles: Android launches start rendering without waiting for the view managers of
+  views not yet used; the layout thread stays attached to the Java VM; the baseline profile covers the libraries a
+  launch runs; the process's file table grows off the render thread at startup; Reanimated shared-value adapters; a
+  bench variant. No new guidance for this app.
+
 ## Weekend update (26 December 2026)
 
 - Loom `main` **417e09f5 → 0d81600433c6** (2026-12-25; still package version 0.89.0-rc.4, which is not on npm),

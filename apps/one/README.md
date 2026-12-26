@@ -48,6 +48,15 @@ Mi run-3 videos, with One 3.19 through 3.25.1, with and without `itemType`. Both
 their own background colour (`boxShadow: 0 1px 0 0 <bg>`), which paints that pixel; the next item draws over it
 wherever there is no seam. Checked: 0 sentinel pixels at rest on Activity at four scroll positions.
 
+### One 3.26.1 (26 December 2026, before Android run 5)
+
+3.25.1 -> 3.26.1 (https://github.com/onejs/one/releases, v3.26.0 and v3.26.1). Relevant on Android: offscreen native
+views beyond the active viewport are culled (#1621); unchanged layout-only boxes are skipped when mounting (#1651);
+mount child lists reused per publish pass; scroll steps counted in a frame's own turn so overscroll edges ask for no
+extra frames (#1649, #1650); SVG decoding off the UI thread (#1570); border-only style changes no longer reallocate
+drawables (#1484). `native.androidModules` was replaced by import-scoped dependencies; this app uses neither. No new
+guidance that applies to this app; no app change. `one check`: 0 errors, 0 warnings.
+
 ### One 3.25.1 (26 December 2026, before Android run 4)
 
 3.24.0 -> 3.25.1 (https://github.com/onejs/one/releases). Relevant: VirtualList data/filter changes mount a full

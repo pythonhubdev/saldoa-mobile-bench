@@ -211,3 +211,23 @@ headline tables leave these flings out of the blank-row and late-frame metrics, 
 count of flings not acted on is reported as a finding, and the tables with them included are kept beside
 (`iqooz6pro-v3-run4-report.md`). Touch-down delay (touch event time to the app's `deliverInputEvent`) is reported as
 an observation, outside the ranking.
+
+## Amendment, 26 December 2026, 18:30 IST (Android run 5; written before any run-5 data)
+
+Run 5 is a **replicate of run 4** on the same phone (iQOO Z6 Pro), with the same settings (90 Hz fixed, Visual
+enhancement off, density 352, no accessibility service, airplane mode and Do Not Disturb on), the same input
+(touchplay, a virtual touchscreen driven over USB debugging, for all 11 apps), the same protocol (warm-up, 6 shuffled
+rounds, then the drag block), the same repeat rule and the same analysis as run 4 (cold start from Android's startup
+start to Welcome drawn on screen, from video; the rule for flings the app did not act on; the Displayed sensitivity).
+Only these change:
+
+- **Versions.** Each framework was checked for a newer release on 26 December, 18:15 IST. Changed: **One 3.25.1 →
+  3.26.1**, **NSH 0.11.0 → 0.11.1** (TS and Rust apps), **Loom `main` 0d81600 → 9dd4047**. Everything else had no newer
+  release (`results/v3/VERSIONS.md`). Only these four APKs were rebuilt; the other seven are run 4's builds.
+- **Order.** A new shuffle seed, 20261226 (run 4: 20261220).
+- **Test 2 (first working tap)** is measured in the main rounds, with the fix from run 4's re-measure built into the
+  harness from the start: before each first-working-tap launch the black keep-awake screen is in front, so the taps
+  sent before the launch land on it, not on the home screen. Every other run starts from the home screen, as in run 4.
+
+Run 5 is reported on its own (`RUN5.md`) and compared with run 4 by order and tie groups. A change in place is put down
+to a version update only for the four apps that changed; for the other seven any change is run-to-run spread.

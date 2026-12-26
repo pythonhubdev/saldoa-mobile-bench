@@ -2,6 +2,13 @@
 
 SPEC2.md in NSH (longbridge/nsh), written in TSX (`App.tsx`, `data.ts`).
 
+## Run 5 update (26 December 2026, evening)
+
+- NSH **0.11.0 → 0.11.1** (9b9260c), CLI in `~/.nsh-0.11.1` (0.11.0 kept); the build scripts use 0.11.1. Release
+  notes (github.com/longbridge/nsh releases, v0.11.1): fixes and performance only, no API change; crash fixes (SVG,
+  Markdown, lists whose data just changed), faster Android flings under a backdrop blur, faster macOS list switches.
+  No new guidance for this app.
+
 ## Weekend update (26 December 2026)
 
 - NSH **0.10.1 → 0.11.0** (02c8f4f), CLI in `~/.nsh-0.11.0` (0.10.1 kept in `~/.nsh-0.10.1`); the build scripts use
