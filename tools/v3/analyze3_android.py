@@ -445,7 +445,10 @@ def analyze_drag(log, tr, video):
             if cur and r["t"] - rows[cur[-1]]["t"] > 0.3: runs.append(cur); cur = []
             cur.append(i)
     if cur: runs.append(cur)
-    runs = [x for x in runs if rows[x[-1]]["t"] - rows[x[0]]["t"] > 0.5]
+    # Run 5: drop yellow seen in the first 3 s (the launch, before any gesture; drags start after ~10 s): during the
+    # window-open animation the home screen's yellow icons can sit in the drag column for over 0.5 s (DartNative,
+    # whose launch animation runs longest: 4 of 6 runs in run 5, 5 in run 4). Drag lag values are unchanged by this.
+    runs = [x for x in runs if rows[x[-1]]["t"] - rows[x[0]]["t"] > 0.5 and rows[x[0]]["t"] > 3.0]
     out = {"video_frames": len(rows), "drag_segments_found": len(runs)}
     if len(runs) != len(drags):
         out["error"] = f"found {len(runs)} pointer segments for {len(drags)} drags"

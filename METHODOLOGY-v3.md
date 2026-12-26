@@ -258,3 +258,18 @@ above, with two additions written before any data of the restarted run:
 Separately, and not part of run 5's results, DartNative's own Saldoa protocol (their `benchmarks/saldoa`: this
 repository's v2 app and `tools/bench2_android.py` at 9c296c3, 6 rounds, report with `--hz 90`) is run on the same
 phone with run 5's builds of all 11 apps, and reported in `results/v3/android/dn-protocol/`.
+
+**Analysis note, 27 December 2026 (Android run 5; written after the data, so none of it is pre-registered).**
+
+- **DartNative's own protocol was not run.** Before run 5 restarted, the person decided not to run it (26 December,
+  19:42 IST), so `results/v3/android/dn-protocol/` does not exist. The paragraph above stays as written, and this note
+  records that it was not carried out.
+- **Test 4's ranking.** The amendment above says "settled is ranked". As in runs 2–4, test 4's place is the average
+  of its four tables: eye first frame, eye settled, chip first frame and chip settled. That is the same ranking as
+  run 4. DartNative's readings both ways use all four tables.
+- **Lost log markers.** In 7 of 264 runs (3 timed, 4 first-working-tap), the app's marker lines did not reach the log.
+  The values that need markers are missing for those runs (n = 5 for that app), as for One in run 4's main run. The
+  runs were not repeated: the repeat rule covers missing gestures, and every gesture was present.
+- **Drag block.** In the drag videos, Pointer location's yellow is ignored during the first 3 s (the launch, before any
+  gesture). During DartNative's window-open animation the home screen's yellow icons sit in the drag column for over
+  0.5 s, which counted as an extra pointer segment (runs 4 and 5). No drag lag value changes.
