@@ -121,3 +121,49 @@ the last attempt. If the third attempt also fails, that run is reported as lost,
 **Cold start end point.** Cold start ends at the app's first presented frame after the startup begins (it was: the first
 frame at or after `welcome_ready`). Two apps log that marker after Welcome is already on screen; see
 `results/v3/android/README.md`, "Rechecks on 21 December 2026". The marker-based value is still reported.
+
+## Amendment, 26 December 2026, 11:00 IST (Android run 4, new phone; written before any run-4 data)
+
+Run 4 is a new baseline on a different phone. Its results are never mixed into the same tables as the Mi 11X Pro
+runs (1–3), which stay a separate, earlier set.
+
+**Device.** iQOO Z6 Pro (I2126): Snapdragon 778G, Android 14, Funtouch OS 14 (PD2193F_EX_A_14.2.12.0). Panel 1080 x 2404,
+90 Hz at most. Display density override **352**, the Mi's, so the layout is the same width in dp (490.9 dp) and the same
+tap points and stroke lengths apply; the extra 4 px of height is below the content. Screen refresh rate is set to the
+fixed 90 Hz mode in Settings (its default "Smart Switch" ran every bench app at 60 Hz) and locked from adb
+(`min_refresh_rate` = `peak_refresh_rate` = 90); Visual enhancement off; adaptive brightness off; stay awake while
+charging on; Do Not Disturb and airplane mode on (set by the runner, as before). All 11 apps were checked on this phone at
+rest on Welcome, Home and Activity, and at three scroll positions in Activity: **0 sentinel pixels** in every app.
+
+**Input.** No helper app is installed or used, and no accessibility service is on. Taps and swipes come from
+`tools/touchplay`: a virtual touchscreen (Linux uinput) driven over adb, which Android reads like any touchscreen. Taps
+are held 40 ms; swipes are straight lines at constant speed with a position every 4 ms; all timing runs on the phone.
+`adb shell input` was tried first and dropped: each call takes ~57 ms on this phone (so the first-working-tap test could
+not tap every 50 ms), and its swipes, which send their moves without pacing, did not start a fling in the Lynx app.
+With touchplay, first-working-tap taps are every 50 ms (a 40 ms tap + 10 ms) as specified. Runs start from the home
+screen (the phone keeps the screen on while charging); the keep-awake activity is not used.
+
+**Refresh, frame budget and ties.** One refresh is **11.1 ms** (90 Hz). It replaces 8.33 ms everywhere: late
+refreshes, hitch time (intervals over 1.5 refreshes), and the tie rule (medians under one refresh, 11.1 ms, apart for
+time metrics). `REFRESH_HZ=90` in the analysis and report.
+
+**Flings.** The strokes are unchanged in px and therefore in dp/s (same density): ~3,000, 8,000 and 15,000 dp/s.
+
+**Frame times come from FrameTimeline's display frames.** This phone's SurfaceFlinger registers the per-layer frame
+data source (`android.surfaceflinger.frame`) but writes nothing to it, so per-layer present fences are not available.
+Present times are taken from FrameTimeline's display frames instead (one per screen update, ending when it is
+presented). During a measured segment only the app moves (Pointer location is off in timed runs), so these are the
+app's presents, for every rendering path, including SurfaceView apps (Flutter, Rune) that have no FrameTimeline surface
+frames of their own. Checked before the run against screen recordings of two flings in each of the 11 apps: present
+intervals and video frame intervals agree (median 11.1 ms in every app that keeps up; Lynx and Whisker stutter by the
+same amount in both). Queue-to-present (buffer stuffing) needs per-layer data and is **not measured** in run 4.
+
+**Tool checks.** `screenrecord` keeps up at 90 Hz (video frame interval median 11.1 ms during flings). Pointer location
+draws the touchplay touches. Perfetto FrameTimeline, input and startup data are available. The thermal service reports
+its status (used by the thermal gate); per-sensor temperatures are not exposed, so battery temperature is logged, as
+before.
+
+**One.** One's list left a 1 px seam of list background below section headers and the summary at rest (52 dp and 62 dp
+are not whole pixels at 2.2 px/dp). The same seam is in the Mi run-3 videos. Our One port now paints that pixel (a 1 px
+hard shadow in the item's own colour); see `apps/one/README.md`. Everything else in the protocol, metrics and repeat
+rule is unchanged.

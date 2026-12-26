@@ -7,13 +7,13 @@ Writes results/v3/android/<out>-report.md, <out>-summary.json and charts/*.png. 
 per-round values; tail percentiles over every sample of every round. Tie rule (METHODOLOGY-v3.md): a gap under one
 refresh (8.3 ms) for time metrics, or overlapping per-round IQRs, is a tie; tied apps share a group letter.
 """
-import argparse, json, sys
+import os, argparse, json, sys
 from collections import defaultdict
 from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-P = 1000 / 120
+P = 1000 / float(os.environ.get("REFRESH_HZ", 120))  # tie threshold: one refresh
 NAMES = {"flutter": "Flutter", "dartnative": "DartNative", "reactnative": "React Native", "loom": "RN + Loom",
          "lynx": "Lynx", "nsh": "NSH (TS)", "nshrust": "NSH (Rust)", "nitroui": "NitroUI", "one": "One",
          "whisker": "Whisker", "rune": "Rune"}

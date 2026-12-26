@@ -429,7 +429,11 @@ const sx = {
   // the cards), so a fully drawn list shows no magenta.
   inset: style({ backgroundColor: bg, paddingLeft: 16, paddingRight: 16 }),
   summary: style({ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', height: 62, boxSizing: 'border-box', padding: '12px 16px', borderRadius: 16, backgroundColor: sunken }),
-  header: style({ display: 'flex', flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', height: 52, boxSizing: 'border-box', padding: '24px 20px 8px', backgroundColor: bg }),
+  // Header (52 dp) and summary (62 dp) are not whole pixels at 2.2 px/dp (114.4 / 136.4 px). One's VirtualList leaves a
+  // 1 px seam of list background below such an item on Android (seen on the Mi and the iQOO, One 3.19-3.25). A hard
+  // 1 px shadow in the item's own colour paints that pixel; the next item draws over it wherever there is no seam.
+  header: style({ display: 'flex', flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', height: 52, boxSizing: 'border-box', padding: '24px 20px 8px', backgroundColor: bg, boxShadow: `0 1px 0 0 ${bg}` }),
+  insetSeam: style({ backgroundColor: bg, paddingLeft: 16, paddingRight: 16, boxShadow: `0 1px 0 0 ${bg}` }),
   footer: style({ height: 32, backgroundColor: bg }),
   card: style({ overflow: 'hidden', backgroundColor: surface, borderLeft: `1px solid ${border}`, borderRight: `1px solid ${border}`, borderTop: `1px solid ${border}` }),
   review: style({ backgroundColor: reviewFill, borderLeftColor: reviewBorder, borderRightColor: reviewBorder, borderTopColor: reviewBorder, borderBottomColor: reviewBorder }),
@@ -471,7 +475,7 @@ function SummaryCell({ label, value, s }: { label: string; value: string; s: CSS
 const renderItem = (item: Item) => {
   if (item.kind === 'summary') {
     return (
-      <div {...sx.inset}>
+      <div {...sx.insetSeam}>
         <div {...sx.summary}>
           <SummaryCell label="December" value="142 payments" s={sv.num14w5} />
           <SummaryCell label="In" value="₹1,20,000" s={sv.num14w5Gain} />

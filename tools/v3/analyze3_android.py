@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-P = 1000 / 120  # refresh period, ms
+P = 1000 / float(os.environ.get("REFRESH_HZ", 120))  # refresh period, ms (Mi 120 Hz; iQOO run: REFRESH_HZ=90)
 DP = 2.2
 ROW_PX = 65 * DP  # 143 px
 # Video analysis at half resolution (540 x 1200).
@@ -38,6 +38,15 @@ def read_trace(path, pkg):
               where f.name='Queue' and {lay.replace('layer_name', 'f.layer_name')} group by 1, 2""")
     pp = {(r.l, r.n): r.t for r in q(f"select layer_name l, frame_number n, min(to_monotonic(ts)) t from frame_slice where name='PresentFenceSignaled' and {lay} group by 1, 2")}
     queue_present = sorted((int(r.q), (pp[(r.l, r.n)] - r.q) / 1e6) for r in qp if (r.l, r.n) in pp)
+    present_source = "layer"
+    if not presents:
+        # The iQOO's SurfaceFlinger writes no per-layer frame data (android.surfaceflinger.frame is registered but
+        # empty). Fall back to FrameTimeline's display frames: one per screen update, ending when it is presented.
+        # Only the app moves during a measured segment (Pointer location is off in timed runs), so these are the
+        # app's presents. Queue-to-present (buffer stuffing) is then not measured.
+        presents = sorted({int(r.t) for r in q("select to_monotonic(ts) + dur t from actual_frame_timeline_slice "
+                                               "where layer_name is null and dur > 0")})
+        present_source = "display_frames"
     events = [(r.name, int(r.t)) for r in q(
         "select s.name, to_monotonic(s.ts) t from slice s join thread_track tt on s.track_id = tt.id "
         f"join thread using(utid) join process p using(upid) where p.name = '{pkg}' and s.name like 'deliverInputEvent%' order by s.ts")]
@@ -60,7 +69,7 @@ def read_trace(path, pkg):
         if i == len(evs) or evs[i][0] - evs[i - 1][0] > 150e6:
             g = evs[start:i]; gestures.append({"down": g[0][0], "down_rx": g[0][1], "up": g[-1][0], "up_rx": g[-1][1], "n": len(g)})
             start = i
-    return {"presents": presents, "queue_present": queue_present, "gestures": gestures, "startup": st, "jank": jank}
+    return {"presents": presents, "present_source": present_source, "queue_present": queue_present, "gestures": gestures, "startup": st, "jank": jank}
 
 
 def first_at(presents, t):

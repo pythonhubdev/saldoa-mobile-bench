@@ -39,3 +39,18 @@ Bench build rule: the VirtualList's style has `backgroundColor: #FF00FF`; each i
 (cards inset 16 inside that), the footer is a 32 tall bg block. One lays rows out at fractional pixels
 (52 dp = 114.4 px at density 2.2) and anti-aliases each row's clip edge, so a 1 px blended seam (about
 rgb(245,182,237), not #FF00FF) shows at some row boundaries. Rows clip their content, so it cannot be covered.
+
+### Resting seam fix (26 December 2026)
+
+On Android, One's VirtualList left a 1 px line of list background (the magenta sentinel) below the section headers
+(52 dp) and the summary (62 dp), which are not whole pixels at 2.2 px/dp. It was visible at rest on the iQOO and in the
+Mi run-3 videos, with One 3.19 through 3.25.1, with and without `itemType`. Both items now carry a hard 1 px shadow in
+their own background colour (`boxShadow: 0 1px 0 0 <bg>`), which paints that pixel; the next item draws over it
+wherever there is no seam. Checked: 0 sentinel pixels at rest on Activity at four scroll positions.
+
+### One 3.25.1 (26 December 2026, before Android run 4)
+
+3.24.0 -> 3.25.1 (https://github.com/onejs/one/releases). Relevant: VirtualList data/filter changes mount a full
+visible window around the new anchor and drop far-offscreen rows so recycling reuses slots on the first frame;
+Android events batched through the shared JavaScriptCore dispatcher; headless Android startup skips an unused colour
+table; refcounted id/class/selector atoms (memory). No app change needed.

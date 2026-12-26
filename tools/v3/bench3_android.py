@@ -17,6 +17,9 @@ ROOT = Path(__file__).resolve().parents[2]
 SERIAL = os.environ.get("SERIAL", "a1a0b6a7")
 ADB = [os.path.expanduser("~/Library/Android/sdk/platform-tools/adb"), "-s", SERIAL]
 LOCK = "/tmp/saldoa-devlock"
+INPUT = os.environ.get("INPUT", "helper")  # "touch" from the iQOO run (METHODOLOGY-v3, amendment of 26 Dec 2026)
+TOUCHPLAY = "/data/local/tmp/touchplay"  # built from tools/touchplay (see its README)
+SCREEN_H = int(os.environ.get("SCREEN_H", 2400))  # iQOO: 2404
 APPS = ["flutter", "dartnative", "reactnative", "loom", "lynx", "nsh", "nshrust", "nitroui", "one", "whisker", "rune"]
 PACKAGES = {"whisker": "com.saldoa.bench.whisker"}
 def package(app): return PACKAGES.get(app, f"in.saldoa.bench.{app}")
@@ -48,23 +51,46 @@ def mono_ns():
 
 
 class Gesture:
-    """Taps and swipes through the bench's gesture helper (tools/gesture)."""
+    """Taps and swipes.
+    INPUT=touch (iQOO run 4 on): tools/touchplay, a virtual touchscreen (Linux uinput) driven from adb shell. Android
+    reads it like any touchscreen; taps are held 40 ms, swipes report a position every 4 ms; all timing is on the phone.
+    One touchplay process serves the whole session (one script per line, answered "done <id>").
+    INPUT=helper: the bench's gesture helper (tools/gesture), used for the Mi runs."""
+    proc = None
+
+    def _touch(self):
+        if self.proc is None or self.proc.poll() is not None:
+            import queue, threading
+            self.proc = subprocess.Popen(ADB + ["shell", f"{TOUCHPLAY} 1080 {SCREEN_H}"], stdin=subprocess.PIPE,
+                                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+            self.q = queue.Queue(); self.seen = set()
+            threading.Thread(target=lambda: [self.q.put(l.strip()) for l in self.proc.stdout], daemon=True).start()
+            if self.q.get(timeout=20) != "ready": raise RuntimeError("touchplay did not start")
+        return self.proc
+
     def start(self, steps):
         self.id = str(time.monotonic_ns())
-        script = ";".join(" ".join(map(str, s)) for s in steps)
-        sh(f"am broadcast -a in.saldoa.bench.gesture.RUN -p in.saldoa.bench.gesture --es id {self.id} --es script '{script}'")
         self.budget = sum(s[1] / 1000 if s[0] == "sleep" else (s[5] if s[0] == "swipe" else 40) / 1000 + 0.15 for s in steps) + 30
         self.t0 = time.time()
+        if INPUT == "touch":
+            p = self._touch(); p.stdin.write(self.id + ";" + ";".join(" ".join(map(str, s)) for s in steps) + "\n"); p.stdin.flush()
+            return
+        script = ";".join(" ".join(map(str, s)) for s in steps)
+        sh(f"am broadcast -a in.saldoa.bench.gesture.RUN -p in.saldoa.bench.gesture --es id {self.id} --es script '{script}'")
 
     def done(self):
+        if INPUT == "touch":
+            while not self.q.empty(): self.seen.add(self.q.get())
+            return f"done {self.id}" in self.seen
         out = subprocess.run(ADB + ["logcat", "-d", "-s", "SaldoaGesture:I"], capture_output=True, text=True).stdout
         return f"GESTURE_DONE {self.id}" in out
 
     def wait(self):
         while time.time() - self.t0 < self.budget:
-            time.sleep(0.25)
+            time.sleep(0.05 if INPUT == "touch" else 0.25)
             if self.done(): return
-        raise RuntimeError("gesture script timed out (is the gesture helper on?)")
+        if INPUT == "touch" and self.proc: self.proc.kill(); self.proc = None
+        raise RuntimeError("gesture script timed out")
 
     def run(self, steps): self.start(steps); self.wait()
 
@@ -73,7 +99,9 @@ G = Gesture()
 
 
 def keepawake():
-    sh("am start -n in.saldoa.bench.keepawake/.Main")
+    """Mi runs: a black keep-awake activity (adb could not keep that screen on). INPUT=touch (iQOO): the phone's own
+    "stay awake while charging" keeps the screen on, and runs start from the home screen."""
+    sh("input keyevent KEYCODE_HOME" if INPUT == "touch" else "am start -n in.saldoa.bench.keepawake/.Main")
 
 
 def perfetto_start(pkg, path):
@@ -115,7 +143,7 @@ def thermal_ok(log):
         if st <= 0 or waited >= 900:
             log["thermal_status"] = st; log["thermal_wait_s"] = waited; return
         keepawake(); time.sleep(30); waited += 30
-        G.run([("tap", *INERT)])
+        if INPUT != "touch": G.run([("tap", *INERT)])
 
 
 def battery():
@@ -274,7 +302,7 @@ def main():
     try:
         subprocess.run(ADB + ["logcat", "-G", "16M"], capture_output=True)
         sh("cmd display set-brightness 0.4; cmd notification set_dnd on; cmd connectivity airplane-mode enable")
-        env = {"device": sh("getprop ro.product.model").strip(), "android": sh("getprop ro.build.version.release").strip(),
+        env = {"device": sh("getprop ro.product.model").strip(), "input": INPUT, "android": sh("getprop ro.build.version.release").strip(),
                "refresh": re.search(r"mActiveRenderFrameRate=([\d.]+)", sh("dumpsys display")).group(1),
                "seed": a.seed, "phase": a.phase}
         def write(log, r):

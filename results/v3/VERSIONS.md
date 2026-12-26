@@ -12,14 +12,14 @@ sources are in each app's README ("Weekend update").
 | bun | 1.5.0 | 1.5.0 (latest) |
 | Flutter | 3.50.4 (Dart 3.14.4) | 3.50.4 (Dart 3.14.4), latest stable; `pub upgrade --major-versions` changed nothing |
 | DartNative | 1.16.0 (framework 5239da69b2a), release | **1.17.0** (framework abec7afb1aa, Dart 3.14.4), release |
-| One | 3.19.0 | **3.24.0** |
+| One | 3.19.0 | **3.25.1** (3.24.0 on 26 Dec 03:00; 3.25.1 on 26 Dec 10:00, before run 4) |
 | NSH (TS and Rust) | 0.10.1 (b799cb0) | **0.11.0** (02c8f4f); Rust app: nsh-core 0.11.0, taffy 0.17.0 |
 | Whisker | 0.19.7 (crate; CLI 0.19.4) | 0.19.7 crate and CLI (`~/.whisker-0.19.7`, the CLI the builds call; latest release, 20 Dec) |
 | React Native (RN, RN + Loom) | 0.89.1, Hermes | 0.89.1, Hermes (latest stable) |
 | Legend List | 3.10.0 | 3.10.0 (latest; 4.0.0 only as `next`) |
 | react-native-loom | main 417e09f5 (0.89.0-rc.4) | **main 0d81600433c6** (25 Dec; 0.89.0-rc.4) |
 | Rune | dev f0dd562007ad | **dev fe9b5cfd5409** (23 Dec) |
-| Lynx | SDK 4.3.0, @lynx-js/react 0.130.1, rspeedy 0.19.5 | unchanged (all latest) |
+| Lynx | SDK 4.3.0, @lynx-js/react 0.130.1, rspeedy 0.19.5 | SDK 4.3.0 (latest), **@lynx-js/react 0.130.2, rspeedy 0.19.6, react-rsbuild-plugin 0.22.10** (26 Dec, before run 4) |
 | NitroUI | 0.7.0, React 19.3.0 pin | **0.8.0**, React 19.3.0 pin kept (0.8.0's packages depend on exactly 19.3.0) |
 | tsrs | 7.1.0 | 7.1.0 |
 
@@ -66,9 +66,9 @@ from the Xcode project instead of having them copied into the built app.
 | loom | react-native-safe-area-context | 5.11.1 | 5.11.1 |
 | loom | tsrs | 7.1.0 | 7.1.0 |
 | loom | @babel/core used by Metro (nested) | 7.x | 7.29.21 |
-| lynx | @lynx-js/react | 0.130.1 | 0.130.1 |
-| lynx | @lynx-js/react-rsbuild-plugin | 0.22.9 | 0.22.9 |
-| lynx | @lynx-js/rspeedy | 0.19.5 | 0.19.5 |
+| lynx | @lynx-js/react | 0.130.1 | 0.130.2 (changed) |
+| lynx | @lynx-js/react-rsbuild-plugin | 0.22.9 | 0.22.10 (changed) |
+| lynx | @lynx-js/rspeedy | 0.19.5 | 0.19.6 (changed) |
 | lynx | @lynx-js/types | 4.5.0 | 4.5.0 |
 | lynx | tsrs | 7.1.0 | 7.1.0 |
 | nitroui | @types/react | 19.3.4 | 19.3.4 |

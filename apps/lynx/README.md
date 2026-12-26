@@ -159,3 +159,9 @@ Differences from Android:
 - The `.app` is not stripped beyond Xcode's Release defaults and is unsigned (`CODE_SIGNING_ALLOWED=NO`); signing
   happens in `tools/build/sign.sh`.
 
+
+### 26 December 2026 (before Android run 4)
+
+@lynx-js/react 0.130.1 -> 0.130.2 (first-screen sync no longer aborted by a secondary error; per-root background
+hydration), rspeedy 0.19.5 -> 0.19.6 and react-rsbuild-plugin 0.22.9 -> 0.22.10 (dependency updates only). Source:
+lynx-stack CHANGELOGs. No app change needed; tsrs type check passes.

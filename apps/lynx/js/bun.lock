@@ -5,11 +5,11 @@
     "": {
       "name": "saldoa-bench-lynx",
       "dependencies": {
-        "@lynx-js/react": "0.130.1",
+        "@lynx-js/react": "0.130.2",
       },
       "devDependencies": {
-        "@lynx-js/react-rsbuild-plugin": "0.22.9",
-        "@lynx-js/rspeedy": "0.19.5",
+        "@lynx-js/react-rsbuild-plugin": "0.22.10",
+        "@lynx-js/rspeedy": "0.19.6",
         "@lynx-js/types": "4.5.0",
         "tsrs": "^7.1.0",
       },
@@ -53,25 +53,25 @@
 
     "@lynx-js/debug-metadata": ["@lynx-js/debug-metadata@0.1.0", "", { "bin": { "debug-metadata": "dist/cli.js" } }, "sha512-3N+Wgc/kIc4/aG5KpdPWKsC9MsNngygeyg9JS6IOayS8AQJ37xjVEzlz1U3aYzT9al0RJKL7w4poa0tGaXBv1g=="],
 
-    "@lynx-js/debug-metadata-rsbuild-plugin": ["@lynx-js/debug-metadata-rsbuild-plugin@0.2.5", "", { "dependencies": { "@lynx-js/debug-metadata": "^0.1.0" }, "peerDependencies": { "@rsbuild/core": "^2.0.0" }, "optionalPeers": ["@rsbuild/core"] }, "sha512-HJcT0I0UbsC2rDhrEwTCTuleACLmdcwAuqvJX7gOfEWrK2Sjps2DnCmKyPzwEnSwhZbOanwBYO1J7W7AXb4Ajw=="],
+    "@lynx-js/debug-metadata-rsbuild-plugin": ["@lynx-js/debug-metadata-rsbuild-plugin@0.2.6", "", { "dependencies": { "@lynx-js/debug-metadata": "^0.1.0" }, "peerDependencies": { "@rsbuild/core": "^2.0.0" }, "optionalPeers": ["@rsbuild/core"] }, "sha512-f+lA4nHf4petbzDAay0b5Jz8OUviBaSIUMtBSiR/P4C2nBfJMNwtkDUKm9AX25G/aZFeWJ93i42P9QAOfsNljA=="],
 
-    "@lynx-js/lynx-runtime": ["@lynx-js/lynx-runtime@0.0.4", "", {}, "sha512-BKhOn3bdvcJiFmn+fk/ps9ATnzpm0a8ye7dSNo95qattTaIrzC1WR5Pg+SIQg2AdUYm1paNJSTOQ/LSij1Og8g=="],
+    "@lynx-js/lynx-runtime": ["@lynx-js/lynx-runtime@0.0.5", "", {}, "sha512-qbtYQhiEzSG9UECFCEAXL9mSsD4H9PZGndvJstz3qbsOQqcSNx0ydPtPYT9QZJ6an0GGxT0gskPpUjuJkD10jg=="],
 
-    "@lynx-js/lynx-xml": ["@lynx-js/lynx-xml@0.4.0", "", { "dependencies": { "entities": "^8.1.0", "htmlparser2": "^12.0.0" }, "bin": { "lynxml": "bin/lynxml.mjs" } }, "sha512-fbU6oV0qw+B/t29RC2NFdNds72H8mzIsy0T18PK2fKTUo5fVnogtx8qKVXdQDZ2F97cMeSOtdTw5h7Zszk1RRw=="],
+    "@lynx-js/lynx-xml": ["@lynx-js/lynx-xml@0.5.0", "", { "dependencies": { "entities": "^8.1.0", "htmlparser2": "^12.0.0" }, "bin": { "lynxml": "./bin/lynxml.mjs" } }, "sha512-1yM9aUPOWHibV7gqFIMfl+udzojYlqcRWb3TtKL3QWV592RMFh2nRftejqV70NR4TbcM24CewukqfjkdjGMAsw=="],
 
-    "@lynx-js/react": ["@lynx-js/react@0.130.1", "", { "dependencies": { "@lynx-js/lynx-runtime": "0.0.4", "preact": "npm:@lynx-js/internal-preact@11.0.0-rc.1-20261204064228-0223bd3" }, "peerDependencies": { "@lynx-js/types": "*", "@types/react": "^18 || ^19.0.0" }, "optionalPeers": ["@lynx-js/types"] }, "sha512-t8UCyRFWdWlNQazkzHSlq3xJIDK8rz9UjDSfFM/alINmcYVD0k36gi5ay+Ny72NzltPkHffcJ9UhivwyL+9plg=="],
+    "@lynx-js/react": ["@lynx-js/react@0.130.2", "", { "dependencies": { "@lynx-js/lynx-runtime": "0.0.5", "preact": "npm:@lynx-js/internal-preact@11.0.0-rc.1-20261204064228-0223bd3" }, "peerDependencies": { "@lynx-js/types": "*", "@types/react": "^18 || ^19.0.0" }, "optionalPeers": ["@lynx-js/types"] }, "sha512-ky9iMxrtEC6B8UUN/4UEcqWhNJ7jcUEhcfx9pSeErkqnQErmn7p5JZDP3ZPfFHwwQodYhHmGGPvAOGvYVwsXgg=="],
 
-    "@lynx-js/react-alias-rsbuild-plugin": ["@lynx-js/react-alias-rsbuild-plugin@0.22.9", "", { "peerDependencies": { "@lynx-js/react": "^0.128.0 || ^0.129.0 || ^0.130.0", "@lynx-js/rspeedy": "^0.16.0 || ^0.17.0 || ^0.18.0 || ^0.19.0", "@rsbuild/core": "^2.0.0" }, "optionalPeers": ["@lynx-js/react", "@lynx-js/rspeedy", "@rsbuild/core"] }, "sha512-QuvSJaDUFURcT6d3NZrtlmwr7wV8vBeW27VAociEJVzYoSZSUEE6gQVuxE4mjOQdfYhJMDKRauTsX/kHpexVxw=="],
+    "@lynx-js/react-alias-rsbuild-plugin": ["@lynx-js/react-alias-rsbuild-plugin@0.22.10", "", { "peerDependencies": { "@lynx-js/react": "^0.128.0 || ^0.129.0 || ^0.130.0", "@lynx-js/rspeedy": "^0.16.0 || ^0.17.0 || ^0.18.0 || ^0.19.0", "@rsbuild/core": "^2.0.0" }, "optionalPeers": ["@lynx-js/react", "@lynx-js/rspeedy", "@rsbuild/core"] }, "sha512-2W2ykR0LMmtnGnmdQz7tMpkZJvw8gr0F2z1CqY94sOGf/fEtLD/tuUJHO7BN2Jh8j1GXjs+WXtDJ3cftJ6Cxhg=="],
 
     "@lynx-js/react-refresh-webpack-plugin": ["@lynx-js/react-refresh-webpack-plugin@0.4.7", "", { "peerDependencies": { "@lynx-js/react-webpack-plugin": "^0.3.0 || ^0.4.0 || ^0.5.0 || ^0.6.0 || ^0.7.0 || ^0.8.0 || ^0.9.0 || ^0.10.0 || ^0.11.0 || ^0.12.0 || ^0.13.0 || ^0.14.0 || ^0.15.0" } }, "sha512-HaRs46PfVzT/Q07VCfP5hBKOVUg/fUi2aNwtC4FLx7DjuFIz9TpBJpkpXDnJurhlJtp9yt5XGAKwKUPRNbDrjA=="],
 
-    "@lynx-js/react-rsbuild-plugin": ["@lynx-js/react-rsbuild-plugin@0.22.9", "", { "dependencies": { "@lynx-js/css-extract-webpack-plugin": "0.11.3", "@lynx-js/react-alias-rsbuild-plugin": "0.22.9", "@lynx-js/react-refresh-webpack-plugin": "0.4.7", "@lynx-js/react-webpack-plugin": "0.15.6", "@lynx-js/rsbuild-plugin": "0.3.3", "@lynx-js/runtime-config-webpack-plugin": "0.0.4", "@lynx-js/runtime-wrapper-webpack-plugin": "0.2.7", "@lynx-js/template-webpack-plugin": "0.17.0", "@lynx-js/use-sync-external-store": "1.5.0", "background-only": "^0.0.1", "tiny-invariant": "^1.3.3" }, "peerDependencies": { "@lynx-js/react": "^0.128.0 || ^0.129.0 || ^0.130.0", "@lynx-js/rspeedy": "^0.17.0 || ^0.18.0 || ^0.19.0", "@rsbuild/core": "^2.0.0" }, "optionalPeers": ["@lynx-js/react", "@lynx-js/rspeedy", "@rsbuild/core"] }, "sha512-NI8OGeSFX9dSDY+94V8RBAuC+2ltT9X9fQnl/m6Ms2hAEx/c5iVQTBoIBt++aC2azp6E6wSio1NxDGX5rH+XDA=="],
+    "@lynx-js/react-rsbuild-plugin": ["@lynx-js/react-rsbuild-plugin@0.22.10", "", { "dependencies": { "@lynx-js/css-extract-webpack-plugin": "0.11.3", "@lynx-js/react-alias-rsbuild-plugin": "0.22.10", "@lynx-js/react-refresh-webpack-plugin": "0.4.7", "@lynx-js/react-webpack-plugin": "0.15.6", "@lynx-js/rsbuild-plugin": "0.4.0", "@lynx-js/runtime-config-webpack-plugin": "0.0.4", "@lynx-js/runtime-wrapper-webpack-plugin": "0.2.7", "@lynx-js/template-webpack-plugin": "0.17.1", "@lynx-js/use-sync-external-store": "1.5.0", "background-only": "^0.0.1", "tiny-invariant": "^1.3.3" }, "peerDependencies": { "@lynx-js/react": "^0.128.0 || ^0.129.0 || ^0.130.0", "@lynx-js/rspeedy": "^0.17.0 || ^0.18.0 || ^0.19.0", "@rsbuild/core": "^2.0.0" }, "optionalPeers": ["@lynx-js/react", "@lynx-js/rspeedy", "@rsbuild/core"] }, "sha512-5ysfNB5QbwoevNfiWDYQ1f90/6Wom+LXDgop1OdSt5MHUCogBmWgVwLf6bEg/tGSGsDo8Cs+Ex4IwrgiiyQ48w=="],
 
     "@lynx-js/react-webpack-plugin": ["@lynx-js/react-webpack-plugin@0.15.6", "", { "dependencies": { "@lynx-js/debug-metadata": "^0.1.0", "@lynx-js/webpack-runtime-globals": "0.0.10", "tiny-invariant": "^1.3.3" }, "peerDependencies": { "@lynx-js/react": "^0.128.0 || ^0.129.0 || ^0.130.0", "@lynx-js/template-webpack-plugin": "^0.13.0 || ^0.14.0 || ^0.15.0 || ^0.16.0 || ^0.17.0" }, "optionalPeers": ["@lynx-js/react"] }, "sha512-G68zQhw9BhOUQPX4rabvqavUpGmY6eJcuxMh4I2mzT9vFPgTh4IzG8ZKZewsIX1l20fg/jtGSzF7mUerIPKHiQ=="],
 
-    "@lynx-js/rsbuild-plugin": ["@lynx-js/rsbuild-plugin@0.3.3", "", { "dependencies": { "@lynx-js/cache-events-webpack-plugin": "^0.2.7", "@lynx-js/chunk-loading-webpack-plugin": "^0.4.4", "@lynx-js/debug-metadata-rsbuild-plugin": "^0.2.5", "@lynx-js/lynx-xml": "0.4.0", "@lynx-js/runtime-wrapper-webpack-plugin": "^0.2.7", "@lynx-js/template-webpack-plugin": "^0.17.0", "@lynx-js/web-rsbuild-server-middleware": "0.31.0", "@lynx-js/webpack-dev-transport": "^0.4.1", "@lynx-js/websocket": "^0.0.4", "@rsbuild/plugin-css-minimizer": "2.0.1" }, "peerDependencies": { "@rsbuild/core": "^2.0.0" }, "optionalPeers": ["@rsbuild/core"] }, "sha512-dQyVbbt3ZXG6ifGNU2f0ci0OiE02fP9wZoB/a8K1j7Kky35NdWexF1GV9mNk82UGGPU1gggjH4rKQXnrtnBSvQ=="],
+    "@lynx-js/rsbuild-plugin": ["@lynx-js/rsbuild-plugin@0.4.0", "", { "dependencies": { "@lynx-js/cache-events-webpack-plugin": "^0.2.7", "@lynx-js/chunk-loading-webpack-plugin": "^0.4.4", "@lynx-js/debug-metadata-rsbuild-plugin": "^0.2.6", "@lynx-js/lynx-xml": "0.5.0", "@lynx-js/runtime-wrapper-webpack-plugin": "^0.2.7", "@lynx-js/template-webpack-plugin": "^0.17.1", "@lynx-js/web-rsbuild-server-middleware": "0.32.0", "@lynx-js/webpack-dev-transport": "^0.4.1", "@lynx-js/websocket": "^0.0.4", "@rsbuild/plugin-css-minimizer": "2.0.1" }, "peerDependencies": { "@rsbuild/core": "^2.0.0" }, "optionalPeers": ["@rsbuild/core"] }, "sha512-hSbjgmCVjvpng5HHW97zDnAeDBcS8xQ677xlIflwZnlkHv419GNCH4BfMeB2RqIW1qujvcyWRm49YDMfn6QI3g=="],
 
-    "@lynx-js/rspeedy": ["@lynx-js/rspeedy@0.19.5", "", { "dependencies": { "@lynx-js/rsbuild-plugin": "0.3.3", "@rsbuild/core": "2.3.3", "@rsdoctor/core": "2.0.0" }, "peerDependencies": { "typescript": "5.1.6 - 6.0.x" }, "optionalPeers": ["typescript"], "bin": { "rspeedy": "bin/rspeedy.js" } }, "sha512-38UNitwRSVMNUNh7B8q4Ltpfd0Ul/xq6SZ3XMWE7pqWiaixbJ49kfINTQONWG99xB62jwuce7XkNmgCnRXoU9w=="],
+    "@lynx-js/rspeedy": ["@lynx-js/rspeedy@0.19.6", "", { "dependencies": { "@lynx-js/rsbuild-plugin": "0.4.0", "@rsbuild/core": "2.3.3", "@rsdoctor/core": "2.0.0" }, "peerDependencies": { "typescript": "5.1.6 - 6.0.x" }, "optionalPeers": ["typescript"], "bin": { "rspeedy": "./bin/rspeedy.js" } }, "sha512-WNyKtpe002ctPpKVj+PEmBo9oSJrwYEKXOlAH6hGvKk12dMk5tT084j5FrJ5LDPXbM1dPXjnx29bkJuytiS40w=="],
 
     "@lynx-js/runtime-config-webpack-plugin": ["@lynx-js/runtime-config-webpack-plugin@0.0.4", "", { "dependencies": { "@lynx-js/webpack-runtime-globals": "^0.0.10" } }, "sha512-u25swvtp21JnwedV/I+Zs2YlyQJUE6eKeT4evlNb65chsIcWNMZKpDLXrPguORDhfDHZauYJqVLdanans90MHQ=="],
 
@@ -79,19 +79,19 @@
 
     "@lynx-js/tasm": ["@lynx-js/tasm@0.0.58", "", { "bin": { "lynx-tasm": "cli.js" } }, "sha512-RxpVpUG33GOIwq4rjhHofPGkXv7/jSCSFPFuLyGJUXEER1skKsV136+fyNQgkYlHnEbwprz9RIbmuCx0JRk3uQ=="],
 
-    "@lynx-js/template-webpack-plugin": ["@lynx-js/template-webpack-plugin@0.17.0", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.31", "@lynx-js/css-serializer": "0.1.10", "@lynx-js/tasm": "0.0.58", "@lynx-js/web-core": "0.31.0", "@lynx-js/webpack-runtime-globals": "^0.0.10", "@rspack/lite-tapable": "1.3.0", "css-tree": "^3.2.1", "object.groupby": "^1.0.3" } }, "sha512-sJzrAsiCw/LMz7cAS/XMCBGNLvH8U84kqajlNJ9prQGv/AxjYSWgSkDq4Hhq71JpRDYwrhTGZEnsli7z7sK+YA=="],
+    "@lynx-js/template-webpack-plugin": ["@lynx-js/template-webpack-plugin@0.17.1", "", { "dependencies": { "@jridgewell/trace-mapping": "^0.3.31", "@lynx-js/css-serializer": "0.1.10", "@lynx-js/tasm": "0.0.58", "@lynx-js/web-core": "0.32.0", "@lynx-js/webpack-runtime-globals": "^0.0.10", "@rspack/lite-tapable": "1.3.0", "css-tree": "^3.2.1", "object.groupby": "^1.0.3" } }, "sha512-TWrNa302VYA4/gwNP3TlEiGdLW4Nu1QMh4n9O6cqbqX1JqhgOiLwGtqoTQG9rC5dK+Mx0QEPibeGc6HNokv4QA=="],
 
     "@lynx-js/types": ["@lynx-js/types@4.5.0", "", { "dependencies": { "csstype": "3.1.3" } }, "sha512-0S++qO3c4/nuRSMXO4yKvALyosljqEdPa+jzcaJP/Fh4U4iTXKdWq2Gy0ORxkzF5pCgWA8vnpkxd4fGCJ9WZ7w=="],
 
     "@lynx-js/use-sync-external-store": ["@lynx-js/use-sync-external-store@1.5.0", "", { "peerDependencies": { "@lynx-js/react": "*" } }, "sha512-iXwLiGUBgfWLozCIh3ICe07x534p9CVlFS3/iGEiFOce58MLX6/PbAvWcE8qEhYaOKiQNe9hqUnS2RbyCqoqGg=="],
 
-    "@lynx-js/web-core": ["@lynx-js/web-core@0.31.0", "", { "dependencies": { "@lynx-js/css-serializer": "0.1.10", "@lynx-js/lynx-xml": "0.4.0", "@lynx-js/web-elements": "0.12.22", "@lynx-js/web-worker-rpc": "0.31.0", "wasm-feature-detect": "^1.8.0" }, "peerDependencies": { "@lynx-js/animax": "0.1.0-alpha.0", "@lynx-js/lynx-core": "0.1.4", "tslib": "^2.5.0" }, "optionalPeers": ["@lynx-js/animax", "@lynx-js/lynx-core", "tslib"] }, "sha512-RKA8pF8mhhw00TLaxavj8xinCdHu6rK9EHA6xlS9egsW6KOg6wexJ8KTb6Nnc/2uiRNMLLEQED+3M8KgfXgZ+w=="],
+    "@lynx-js/web-core": ["@lynx-js/web-core@0.32.0", "", { "dependencies": { "@lynx-js/css-serializer": "0.1.10", "@lynx-js/lynx-xml": "0.5.0", "@lynx-js/web-elements": "0.12.23", "@lynx-js/web-worker-rpc": "0.32.0", "wasm-feature-detect": "^1.8.0" }, "peerDependencies": { "@lynx-js/animax": "0.1.0-alpha.0", "@lynx-js/lynx-core": "0.1.4", "tslib": "^2.5.0" }, "optionalPeers": ["@lynx-js/animax", "@lynx-js/lynx-core", "tslib"] }, "sha512-Ax7baPdL3+wBb7Cr2+Qvg98ejsSBJzWVtoGUU5yN1IGGP1HAg+8YBpzvfgfD6pzpMhDMEzmjADtFTWiedFYTeA=="],
 
-    "@lynx-js/web-elements": ["@lynx-js/web-elements@0.12.22", "", { "dependencies": { "dompurify": "^3.5.1", "markdown-it": "^15.0.3" }, "peerDependencies": { "tslib": "^2.5.0" } }, "sha512-y24tHxkRyP6CcSPJXwGE+u82qZoUmR9Oylq1hkVMF4Eu7aT/Ez75U+CezKXP0jzeXY5R3IDxJAEq5fhm6lhvUQ=="],
+    "@lynx-js/web-elements": ["@lynx-js/web-elements@0.12.23", "", { "dependencies": { "dompurify": "^3.5.2", "markdown-it": "^15.2.0" }, "peerDependencies": { "tslib": "^2.5.0" } }, "sha512-hrQvG4GU2cpcne0c2nMcnlEaifl1k22AjMN5+IVjFSXY4oa6xL1E+3AG2rLb2948ldBxAzVCA/6+sAGQpSAWDw=="],
 
-    "@lynx-js/web-rsbuild-server-middleware": ["@lynx-js/web-rsbuild-server-middleware@0.31.0", "", {}, "sha512-isj71VR77WPdNEqGz4jJjE3n+xT9cz2KSu2pgptNajf7FL18uGAi3ajB10dwG12LbvA4lhB8pdjcnHgOy/Aixw=="],
+    "@lynx-js/web-rsbuild-server-middleware": ["@lynx-js/web-rsbuild-server-middleware@0.32.0", "", {}, "sha512-CpyEChJSxoJkRFw0diVQBMeNBG7ee1YI2buJP7DhEPujMS4N1DOQzmFzNHsgeqcN0/yCXtkbvCKZwr6pTSzFRA=="],
 
-    "@lynx-js/web-worker-rpc": ["@lynx-js/web-worker-rpc@0.31.0", "", {}, "sha512-DHHO/hc5UXcBiii53Clg1AVQpjx7I9gsHgOagTsQUzplbDrXDm/ccRTSz+xLt6z0KnoffBuLawsf17PK0KDglQ=="],
+    "@lynx-js/web-worker-rpc": ["@lynx-js/web-worker-rpc@0.32.0", "", {}, "sha512-iQLQDMGK95iSAyaD0jS4UC74jOByrEj1GH1iiv+KcM5OJSfGpYQGe6iDg0cU+8xN+lrKiiQl9VHLmhoHPz0mtg=="],
 
     "@lynx-js/webpack-dev-transport": ["@lynx-js/webpack-dev-transport@0.4.1", "", {}, "sha512-uur7+ZwmBfH9LcHdw8lnPYG8E1pa9Ux/Mon6gp+LBthd3sBjEkjkR+i0nOMISiPVx+fiWU5Ilksmx0H5wikEwQ=="],
 
