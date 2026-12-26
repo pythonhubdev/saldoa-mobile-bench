@@ -179,3 +179,10 @@ app moves.
 **Restart, 26 December 2026.** Run 4 was stopped during the warm-up at 10:51 IST (no measured round had started) while
 the input method was decided; touchplay for all 11 apps was confirmed, and the run was restarted unchanged with a fresh
 warm-up. The stopped warm-up is kept apart as `iqooz6pro-v3-run4-stopped-1051` and is not used.
+
+**Analysis note, 26 December 2026, 11:20 IST (before any run-4 analysis).** Gestures are found in the trace as input
+events grouped by gaps of over 150 ms. In run 4's first Lynx timed run, Lynx's UI thread took no input for about 160 ms
+during one fling, so that stroke showed up as two groups and every later gesture in the run would be matched to the
+wrong step. Run 4's analysis matches each scripted step to the trace's input events by time and duration (the schedule
+is fixed), so a stroke whose delivery is interrupted is still one gesture; the stall itself stays in the frame metrics.
+The repeat rule is unchanged (it only repeats runs with gestures missing).
