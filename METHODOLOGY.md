@@ -78,6 +78,10 @@ Known unfairness that remains:
   service and keeps timeline hooks, so its cold launch (262 ms) overstates release; its taps and frames should be
   close. On the Simulator DartNative can only build debug, which stops drawing after the first frame, so it is
   not reported there.
+  *Correction, 26 December 2026 (the text above is kept as written on 16 December):* the v2 DartNative builds were
+  profile builds because our release build failed its launch check with the key we had then. DartNative's team says
+  the free Community licence allows release builds. All v3 DartNative builds (Android runs 1 to 5 and the iPhone)
+  are release builds with a licensed key; see `apps/dartnative/README.md`.
 - **Loom runs React Native 0.89.0**, because its latest code supports only that; plain React Native runs 0.89.1.
 - **NitroUI runs React 19.3.0**: its runtime pins that version, and 19.3.1 crashed at start with two copies of React.
 
@@ -124,3 +128,5 @@ Known unfairness that remains:
   with Exact's unused id. DartNative's profile build asks for local-network access on launch; in the first run that
   prompt swallowed the taps, so its rows are excluded and the tests now accept it. Screenshots stay out of git: they
   can catch notifications.
+  *Correction, 26 December 2026:* "DartNative's profile build" here is the v2 build described under the emulator
+  results above; v3 uses DartNative release builds on the iPhone as on Android.
