@@ -74,6 +74,39 @@ a real unrendered band, not the old seam).
 - **Gesture matching:** each scripted step is matched to the trace's input by time and duration, so a stroke whose
   delivery stalls is still one gesture (Lynx, below).
 
+## Why run 4's cold start reads about 3x the Mi's
+
+The Mi's cold start (run 3: 188–291 ms) is measured in the timed runs from Android's startup start to the app's first
+frame. Run 4's (790–1,050 ms) is measured on the recorded runs' video from the launch command to Welcome drawn on
+screen. Per app, medians of the 6 recorded runs (ms):
+
+| App | Launch command → Android startup start | Android startup → "Displayed" | Displayed → Welcome drawn (video) | Video total |
+| --- | --- | --- | --- | --- |
+| NSH (Rust) | 278 | 392 | 117 | 790 |
+| NSH (TS) | 281 | 377 | 164 | 820 |
+| Rune | 284 | 433 | 116 | 828 |
+| React Native | 284 | 417 | 198 | 900 |
+| One | 287 | 427 | 203 | 914 |
+| RN + Loom | 288 | 441 | 198 | 928 |
+| NitroUI | 283 | 462 | 215 | 953 |
+| Whisker | 278 | 418 | 327 | 1,006 |
+| Flutter | 288 | 521 | 204 | 1,008 |
+| Lynx | 281 | 568 | 178 | 1,024 |
+| DartNative | 285 | 477 | 291 | 1,050 |
+
+- **About 280 ms** (the same for every app) is adb starting the launch (`monkey`) before Android's startup begins. It
+  does not change the order.
+- **Android's startup is slower while the screen is being recorded:** 377–568 ms here against 289–416 ms in the timed
+  runs, which record nothing (report, "Displayed" table).
+- **The window-open animation is inside the video number:** the window grows from the icon and shows a blank
+  starting window before the app's first frame replaces it. "Displayed" ends at the app's first frame; Welcome then
+  appears on screen 116–327 ms later.
+- **Order:** the video order follows Android's startup time, except Whisker and DartNative. Their "Displayed" is
+  early (Whisker's is first in the timed runs), but their content reaches the screen 290–330 ms later, against
+  120–215 ms for the others.
+
+So run 4's cold-start milliseconds are not comparable with the Mi's; the order within run 4 is.
+
 ## Findings outside the ranking
 
 ### Flings the app did not act on
