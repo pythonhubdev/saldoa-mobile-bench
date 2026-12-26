@@ -1,6 +1,6 @@
 # Android run 5 (26–27 December 2026): iQOO Z6 Pro, touchplay input
 
-**A replicate of run 4 on the same phone, with a new seed (20261226) and three updated apps.** Phone, settings and
+**A replicate of run 4 on the same phone, with a new seed (20261226) and four rebuilt apps (One, NSH (TS), NSH (Rust), RN + Loom; the other seven are run 4's builds).** Phone, settings and
 input as in run 4: iQOO Z6 Pro (I2126), Android 14, 90 Hz fixed, density 352; input through `touchplay`, a small tool
 run over USB debugging that adds a virtual touchscreen (taps held 40 ms, swipes report a position every 4 ms); the same
 input reaches all 11 apps. One refresh, and so the tie threshold, is 11.1 ms. Method: METHODOLOGY-v3.md, amendments of
