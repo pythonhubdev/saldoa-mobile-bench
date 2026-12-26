@@ -228,6 +228,11 @@ Only these change:
 - **Test 2 (first working tap)** is measured in the main rounds, with the fix from run 4's re-measure built into the
   harness from the start: before each first-working-tap launch the black keep-awake screen is in front, so the taps
   sent before the launch land on it, not on the home screen. Every other run starts from the home screen, as in run 4.
+- **One's app includes the One team's PR #2** (natew; merged 26 December, 18:45 IST, before any run-5 data): whole-number
+  item keys, `itemType` by row kind, precomputed row styles, a flatter Activity row, Home page dots through
+  `one/values`, and two data shortcuts the other apps do not use (a per-transaction filter bitmask; header text made
+  when the header is drawn). One's seam fix is kept. Details in `apps/one/README.md`. One's change from run 4 to run 5
+  is therefore the version update and PR #2 together.
 
 Run 5 is reported on its own (`RUN5.md`) and compared with run 4 by order and tie groups. A change in place is put down
-to a version update only for the four apps that changed; for the other seven any change is run-to-run spread.
+to a version update only for the four apps that changed (for One: the version and PR #2); for the other seven any change is run-to-run spread.
