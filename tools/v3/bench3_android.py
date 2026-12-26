@@ -101,7 +101,10 @@ G = Gesture()
 def keepawake():
     """Mi runs: a black keep-awake activity (adb could not keep that screen on). INPUT=touch (iQOO): the phone's own
     "stay awake while charging" keeps the screen on, and runs start from the home screen."""
-    sh("input keyevent KEYCODE_HOME" if INPUT == "touch" else "am start -n in.saldoa.bench.keepawake/.Main")
+    # FRONT=keepawake (iQOO first-working-tap re-measure, 26 Dec): touches sent before the launch must land on the
+    # black activity, not on the home screen (where Log in's position is the camera icon).
+    front_home = INPUT == "touch" and os.environ.get("FRONT") != "keepawake"
+    sh("input keyevent KEYCODE_HOME" if front_home else "am start -n in.saldoa.bench.keepawake/.Main")
 
 
 def perfetto_start(pkg, path):

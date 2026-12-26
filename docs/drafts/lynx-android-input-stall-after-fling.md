@@ -1,4 +1,4 @@
-# Draft issue (not filed): Android main thread takes no input for about 230 ms shortly after a `<list>` fling, so the next swipe barely moves the list and does not fling
+# Draft issue (not filed): Android `<list>` ignores a swipe made about 1.2 s after a fling settles (no drag, no fling); on one phone the main thread also takes that touch about 230 ms late
 
 Draft for the Lynx team (github.com/lynx-family/lynx). Written 26 December 2026 from the Saldoa mobile benchmark
 (run 4, Android). **Not filed**; it is for review first.
@@ -6,9 +6,13 @@ Draft for the Lynx team (github.com/lynx-family/lynx). Written 26 December 2026 
 ## Summary
 
 On a Lynx 4.3.0 `<list>`, a swipe that starts about 2.6 s after an earlier fling (about 1.2 s after that fling has
-come to rest) reaches the app's main thread about 230 ms late. The list then moves only part of the finger's travel
-and does not fling. It happens on every run at the same point of our script, and only in Lynx: 10 other frameworks
-running the same app, script and input take every swipe within 18 ms.
+come to rest) moves the list for one frame at most, then nothing: no drag and no fling. It happens on every run at
+the same point of our script, on two phones, and only in Lynx: 10 other frameworks running the same app, script and
+input act on every swipe.
+
+On the iQOO Z6 Pro the app's main thread also receives that swipe's touch-down about 230 ms late (5 of 6 runs). On the
+Mi 11X Pro the touch-down arrives on time (2–6 ms) and the swipe is still ignored, and in one iQOO run it arrived in
+2 ms and was ignored too. So the late delivery comes with the problem on one phone but does not cause it by itself.
 
 The input tool does not matter. We first saw this with `adb shell input swipe`, but the same strokes from a virtual
 touchscreen (Linux uinput, a position every 4 ms, as from a finger) fail at the same moments. So this is not an adb
@@ -18,7 +22,9 @@ quirk.
 
 - Lynx Android SDK 4.3.0 (`org.lynxsdk.lynx:lynx`, `lynx-jssdk`, `primjs`), `@lynx-js/react` 0.130.2, `@lynx-js/rspeedy` 0.19.6,
   `@lynx-js/react-rsbuild-plugin` 0.22.10. Release build.
-- Phone: iQOO Z6 Pro (I2126), Snapdragon 778G, Android 14 (Funtouch OS 14), 90 Hz fixed, display density set to 352.
+- Phones: iQOO Z6 Pro (I2126), Snapdragon 778G, Android 14 (Funtouch OS 14), 90 Hz fixed, display density set to 352;
+  Xiaomi Mi 11X Pro (M2012K11I), Snapdragon 870, Android 14 (HyperOS), 120 Hz (our run of 22 December, same app and script,
+  Lynx 4.3.0 with @lynx-js/react 0.130.1).
 - The screen: a vertical `<list>` of about 11,700 `<list-item>`s (transaction rows with date headers), with `reuse-identifier` and
   `estimated-main-axis-size-px` on each item. No touch or scroll handlers on the list, and no gesture or new-gesture
   options. Source: `apps/lynx/js/src/App.tsx` in this repository.
@@ -40,13 +46,21 @@ other 10 frameworks).
 
 The second swipe moves the list for about 11 ms (one frame) and it stops: no drag and no fling.
 
-Perfetto (6 runs, same script): the app's main thread gets the swipe's ACTION_DOWN 226 ms after the touch began
-(median; range up to 257 ms). The DOWN, a batched MOVE and the UP then arrive together, about 80 ms after the finger
+Perfetto, iQOO (6 runs, same script): in 5 of 6 runs the app's main thread gets the swipe's ACTION_DOWN 226 ms after the touch began
+(median; up to 257 ms; in the sixth run 2 ms, and the swipe was ignored all the same). The DOWN, a batched MOVE and the UP then arrive together, about 80 ms after the finger
 has already lifted. In the 400 ms before the late DOWN, the trace shows no app slice on the main thread (no
 `Choreographer#doFrame`, no input) and no other app thread busy apart from a 33 ms concurrent GC. Our trace did not
 record scheduler states, so we cannot say whether the main thread was running untraced work or was blocked.
 
 ## Evidence
+
+Second 3,000 dp/s swipe, list motion in each run (trace; the other three swipes at that speed move 1.1–1.4 s):
+
+| Phone, input | Runs | Second swipe |
+| --- | --- | --- |
+| iQOO, virtual touchscreen | 6 timed + 6 recorded | 11–77 ms of motion; 10–240 dp moved (a normal one moves about 1,730 dp) |
+| Mi 11X Pro, our earlier input path | 6 timed + 6 recorded (+ warm-up) | no motion in the timed runs; 0–216 dp in the recorded runs |
+
 
 Delay from the touch's event time to the app's `deliverInputEvent` for that DOWN, per swipe of the script (median of
 6 runs, ms):

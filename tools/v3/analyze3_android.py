@@ -256,8 +256,52 @@ def scan_video(path, pointer=False):
             r["shift"] = s * 2; r["shift_cost"] = round(float(c), 2); guess = s
         else:
             r["shift"] = 0; guess = 0
+        if t < THUMB_UNTIL: r["thumb"] = f[::4, ::4].mean(axis=2).astype(np.uint8)  # run 4's cold start from video
         rows.append(r); prev = f.astype(np.int16); psig = sig
     return rows
+
+
+THUMB_UNTIL = 15.0
+NAV = 60 // 4  # gesture bar at the bottom (thumb rows), excluded with the status bar
+
+
+def welcome_ref(app):
+    """The app's Welcome reference screenshot (taken at rest before the run), as a thumb like scan_video's."""
+    from PIL import Image
+    p = ROOT / "results/v3/android/data/iqoo-ref" / f"{app}-1welcome.png"
+    if not p.exists(): return None
+    im = np.asarray(Image.open(p).convert("RGB").resize((W, H), Image.BILINEAR))
+    return im[::4, ::4].mean(axis=2).astype(np.uint8)
+
+
+def welcome_from_video(rows, t_lc, t_login, app):
+    """Run 4 cold start (METHODOLOGY-v3 addendum of 26 Dec 10:55 and analysis note of 16:30): from the launch command
+    to the first video frame that shows the Welcome screen. Welcome's "ink" is every pixel of its reference screenshot
+    that differs from the screen's background colour by over 30 grey levels (logo, text, buttons). A frame shows
+    Welcome when the screen is Welcome's background apart from its ink (share of non-background pixels within 5 points
+    of the settled Welcome frame's) and the ink is drawn (median ink pixel at least 10 % of the way from background to
+    its reference value). Welcome fades in (about 100-450 ms, by app), so a second time is kept: the first frame from
+    which at least 98 % of the ink stays within 30 levels of the reference until Log in ("Welcome complete")."""
+    ref = welcome_ref(app)
+    th = [r for r in rows if "thumb" in r and t_lc < r["t"] < t_login - 0.03]
+    if ref is None or len(th) < 3: return {}
+    ref = ref.astype(np.float32)
+    m = np.ones(ref.shape, bool); m[:STATUS // 2 + 1] = False; m[-NAV:] = False
+    bg = float(np.bincount(ref[m].astype(int).ravel()).argmax())
+    ink = m & (np.abs(ref - bg) > 30)
+    if ink.sum() < 50: return {}
+    nonbg, opac, near = [], [], []
+    for r in th:
+        x = r["thumb"].astype(np.float32)
+        nonbg.append(float((np.abs(x - bg)[m] > 30).mean()))
+        opac.append(float(np.median(np.clip((x[ink] - bg) / (ref[ink] - bg), 0, 1.2))))
+        near.append(float((np.abs(x - ref)[ink] <= 30).mean()))
+    out = {"welcome_ink_px": int(ink.sum()), "welcome_settled_ink_share": near[-1]}
+    first = next((i for i in range(len(th)) if nonbg[i] <= nonbg[-1] + 0.05 and opac[i] >= 0.1), None)
+    if first is not None: out["cold_start_video_ms"] = (th[first]["t"] - t_lc) * 1000
+    last_bad = max((i for i, x in enumerate(near) if x < 0.98), default=-1)
+    if last_bad + 1 < len(th): out["welcome_complete_video_ms"] = (th[last_bad + 1]["t"] - t_lc) * 1000
+    return out
 
 
 def sync(rows, tr, log):
@@ -356,6 +400,9 @@ def analyze_recorded(log, tr, video):
             near = [min(abs(vt[min(k, len(vt) - 1)] - p), abs(vt[max(k - 1, 0)] - p)) for k, p in zip(idx, inw)]
             per[s["kind"]][-1] = (per[s["kind"]][-1] or {}) | {"presents_missing_in_video": int(sum(n > 4e6 for n in near)), "presents": len(inw)}
     out["scenarios"] = per
+    if tr.get("present_source") == "display_frames" and log.get("launch_cmd_ns"):  # run 4: cold start from video
+        out |= welcome_from_video(rows, (log["launch_cmd_ns"] - off) / 1e9, (gs[0]["down"] - off) / 1e9, log["app"])
+        out["cold_start_displayed_ms"] = tr["startup_dur_ms"][0] if tr.get("startup_dur_ms") else None
     # Cold-start cross-check: first app frame in the trace vs the first large change in the video (synced).
     lc = (log.get("markers") or {}).get("launch_cmd")
     t_lc = (lc - off) / 1e9 if lc else 0

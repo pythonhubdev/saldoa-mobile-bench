@@ -186,3 +186,28 @@ during one fling, so that stroke showed up as two groups and every later gesture
 wrong step. Run 4's analysis matches each scripted step to the trace's input events by time and duration (the schedule
 is fixed), so a stroke whose delivery is interrupted is still one gesture; the stall itself stays in the frame metrics.
 The repeat rule is unchanged (it only repeats runs with gestures missing).
+
+**Analysis note, 26 December 2026, 16:30 IST (cold start from video; written after the run, during analysis).** The
+addendum of 10:55 asks for the first video frame that shows Welcome "as on its reference screenshot". Welcome fades in
+over about 100–450 ms (by app), so matching the settled screenshot would time the fade, not the start. Run 4's cold
+start is therefore the first frame where Welcome is drawn: the screen is Welcome's background apart from Welcome's
+ink (the reference screenshot's pixels that differ from the background by over 30 grey levels), and the median ink
+pixel is at least 10 % of the way from background to its reference value. The time to Welcome complete (98 % of the
+ink in place and staying), Android's "Displayed" time and the marker-based value are reported beside it and not ranked.
+
+**Re-measure of test 2 (first working tap), 26 December 2026, 16:15 IST.** In run 4 the Log in taps of the
+first-working-tap runs, which start before the launch, landed on the home screen, where Log in's position is the
+camera icon: the camera opened in 65 of 66 runs, and in 9 the app never came to the front. (On the Mi these taps
+landed on a black screen.) The 66 runs are left out and test 2 was measured again as a separate block of 6 shuffled
+rounds after the main run and the drag block (`iqooz6pro-v3-run4-ftredo`, same phone, settings and input), with a
+black screen in front before each launch: `in.saldoa.bench.keepawake`, a minimal app with one black activity that
+keeps the screen on (no service, no accessibility service, no permissions; the same screen as on the Mi). Every other
+test is unaffected: their taps come after the app is open.
+
+**Flings the app did not act on (analysis, 26 December 2026).** In every run 4 Lynx timed and recorded run, the
+second 3,000 dp/s fling barely moved the list (under 100 ms of motion, under 400 dp; the stroke is 455 dp), and the
+same happens on the Mi in run 3. Such a fling yields almost no frames, so it would make a list look smoother. Run 4's
+headline tables leave these flings out of the blank-row and late-frame metrics, under one rule for all apps; the
+count of flings not acted on is reported as a finding, and the tables with them included are kept beside
+(`iqooz6pro-v3-run4-report.md`). Touch-down delay (touch event time to the app's `deliverInputEvent`) is reported as
+an observation, outside the ranking.
