@@ -106,9 +106,27 @@ def pct(xs, p):
     s = sorted(xs); return s[min(len(s) - 1, max(0, int(np.ceil(p / 100 * len(s))) - 1))]
 
 
+def merge_split(gs, durations):
+    """Run 4 (METHODOLOGY-v3, analysis note of 26 Dec 2026): match the scripted steps (their stroke durations, in
+    order) to the trace's gesture groups. A group shorter than its step whose next group starts within the step's
+    duration + 200 ms is the same stroke, split because the app took no input for over 150 ms: merge them. Scripted
+    strokes are at least 243 ms apart (the burst), so separate strokes are never merged."""
+    out, i = [], 0
+    for d in durations:
+        if i >= len(gs): break
+        g = dict(gs[i]); i += 1
+        while i < len(gs) and (g["up"] - g["down"]) / 1e6 < d - 20 and (gs[i]["down"] - g["down"]) / 1e6 < d + 200:
+            n = gs[i]; g.update(up=n["up"], up_rx=n["up_rx"], n=g["n"] + n["n"]); g["merged"] = g.get("merged", 0) + 1; i += 1
+        out.append(g)
+    return out + list(gs[i:])
+
+
 def analyze_timed(log, tr):
     out = {}
     pres, gs, mk = tr["presents"], tr["gestures"], log.get("markers", {})
+    if tr.get("present_source") == "display_frames":  # run 4
+        g = log["gestures"]
+        gs = merge_split(gs, [40] * (2 * g["taps"] + 2) + [f["ms"] for f in g["flings"]] + [d["ms"] for d in g["drags"]])
     origin = tr["startup"][0] if tr["startup"] else None
     out["startup_origin"] = "perfetto" if origin else "launch_cmd"
     origin = origin or log.get("launch_cmd_ns")
@@ -314,6 +332,8 @@ def analyze_recorded(log, tr, video):
     # Video completeness: app presents in the flings with no video frame within 2 ms.
     vt = np.array([r["t"] * 1e9 + off for r in rows])
     gs = tr["gestures"]; taps, nchips = log["gestures"]["taps"], log["gestures"]["chips"]
+    if tr.get("present_source") == "display_frames":  # run 4
+        gs = merge_split(gs, [40] * (taps + nchips + 2) + [f["ms"] for f in log["gestures"]["flings"]])
     nf = len(log["gestures"]["flings"])
     expected = 1 + taps + 1 + nchips + nf
     if len(gs) < expected:
