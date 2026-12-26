@@ -246,8 +246,10 @@ above, with two additions written before any data of the restarted run:
 - **Cold start is two tests.** "Cold start to first frame": Android's own "Displayed" time (Perfetto
   android_startups), from the timed runs, which have no screen recording. "Cold start to content": the first frame
   where Welcome is drawn over its background, from the recorded runs' video, as in run 4. Both are reported and shown
-  on the cards for every app. How each counts in the ranking is decided by the person and recorded here before the
-  analysis.
+  on the cards for every app. Ranking (the person's decision, 26 December 2026, 19:36 IST): only "cold start to
+  content" is ranked, as in run 4; "cold start to first frame" is shown on every card and in `RUN5.md` but not
+  ranked. The ranking stays the same 8 tests with equal weights, so runs 4 and 5 compare directly. The filter chip
+  test is unchanged: first frame and settled are both reported, and settled is ranked.
 - **Filter chip, complete content.** Each chip tap also reports whether it ended on complete content (no list line
   showing the magenta sentinel on the last frame before the next gesture). DartNative's list leaves rows undrawn on
   each return to "All" (a DartNative bug in licensed builds; draft issue in `docs/drafts/`); its chip values carry
