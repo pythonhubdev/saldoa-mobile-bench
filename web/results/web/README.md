@@ -67,6 +67,49 @@ Versions for round 2 (bun; Vite/Rolldown as before): One CLI 3.26.1, NSH 0.11.1,
 TanStack Router 1.172.1, Octane 0.45.0 (`@octanejs/tanstack-start` 0.2.44, `-router` 0.3.31, `-virtual` 0.1.94),
 Vite 8.4.6; max builds on vite-plus 1.12.0 (core 8.4.5000). React 19.3.1 and the rest unchanged.
 
+## Round 2 results: run 7 (27 December, 02:53–05:01 IST)
+
+All 7 builds, 5 rounds, seed 2112: 35/35 rows, 42/42 taps, 0 errors. Data: `results/mac-run7.jsonl`. Screenshots:
+`results/shots/*-r7-*.png`. Two tests changed since round 1: **test 6 (blank rows, magenta method)** and **test 5
+(tap first frame and settled averaged)**. Everything else is measured as in round 1 and every other median is within
+run-to-run noise of run 6.
+
+| | TanStack Start | TanStack max | Octane .tsrx | Octane max | One | One max | NSH (TS) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| First paint (FCP), shown | 364 ms | 372 ms | 352 ms | 364 ms | 440 ms | 440 ms | 10,464 ms |
+| Welcome ready, ranked | 2,120 ms | **1,487 ms** | 2,371 ms | 1,719 ms | 1,904 ms | 1,535 ms | 10,451 ms |
+| Initial JS, gzip (files), shown | 127 KB (2) | 128 KB (2) | 187 KB (2) | 189 KB (2) | 137 KB (9) | 137 KB (9) | 150 KB (12) + 1.53 MB wasm |
+| Chip tap: first / settled p50 | 23.7 / 23.7 | 23.1 / 23.1 | 22.4 / 22.4 | 22.4 / 22.4 | 27.0 / 40.1 | 28.1 / 39.9 | 43.0 / 58.3 |
+| Blank fling frames (of ~1,780) | 12 | 15 | 16 | 13 | **559** | **551** | 7 |
+| Largest blank area in a frame | 16% | 21% | 16% | 17% | 51% | 58% | 12% |
+| Blank drag frames | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Chrome missing-content flag (round 1's test 6), shown | 16 | 10 | 10 | 20 | 7 | 8 | 17 |
+
+**What the new blank-row test found.** One's Activity list leaves rows undrawn in about 31% of fling frames (up to
+58% of the screen magenta), on both builds. Chrome's missing-content flag, round 1's test 6, does not see this (One
+scored best there, 7–8). Every other build shows blank in under 1% of fling frames, and none on slow drags.
+
+**Ranking** (`rank_web.py --method=2`, 8 tests, equal weight):
+
+| App | Average place | Place range (drop one test) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TanStack Start max | 1.06 | 1–1 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.5 | 1.0 | 1.0 |
+| One max | 1.44 | 2–3 | 2.0 | 1.0 | 1.0 | 1.0 | 1.0 | 3.5 | 1.0 | 1.0 |
+| Octane .tsrx max | 1.81 | 2–4 | 3.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.5 | 1.0 | 5.0 |
+| One | 1.94 | 3–6 | 4.0 | 1.0 | 1.0 | 1.0 | 1.0 | 3.5 | 1.0 | 3.0 |
+| TanStack Start | 1.94 | 3–5 | 5.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.5 | 1.0 | 4.0 |
+| Octane .tsrx | 2.31 | 5–6 | 6.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.5 | 1.0 | 6.0 |
+| NSH (TS) | 4.94 | 7–7 | 7.0 | 7.0 | 7.0 | 7.0 | 2.5 | 1.0 | 1.0 | 7.0 |
+
+- As built: One 1.19, TanStack Start 1.31, Octane 1.75, NSH (TS) 2.97.
+- Max builds: TanStack Start max 1.06, One max 1.38, Octane max 1.56, NSH (TS) 2.97.
+- Same order as round 1 at the top: TanStack Start max first in every test or tied. The new test 6 costs One a
+  place there, and test 5's averaging moves One's chip tap into the tie group (its first frame is on time; it settles
+  one frame later).
+
+The pick is unchanged: **TanStack Start (React)**, with One close behind. One's blank rows during fast flings are the
+one visible quality gap the round-1 method missed.
+
 ## Setup
 
 | | |
