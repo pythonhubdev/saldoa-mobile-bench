@@ -8,7 +8,7 @@ builds and the same harness:
 - **Run 3**, 22 December, every framework on its latest version: [RUN3.md](RUN3.md) (summary, ranking, run 2 against
   run 3) and [mi11xpro-v3-run3-report.md](mi11xpro-v3-run3-report.md); charts in [charts/run3/](charts/run3/).
 
-**The cards in [cards/](cards/) are run 3** (run 2's are in [cards/run2/](cards/run2/)). **The numbers below and the charts in charts/ are run 2.** Run 1 is the check: the section "Run 1 against run 2"
+**The cards in [cards/](cards/) are run 4** (iQOO Z6 Pro; see [RUN4.md](RUN4.md)); run 3's are in [cards/run3/](cards/run3/), run 2's in [cards/run2/](cards/run2/). **The numbers below and the charts in charts/ are run 2.** Run 1 is the check: the section "Run 1 against run 2"
 says where the two agree and where they do not. The phone ran faster in the morning (run 1 started on a battery
 charging from 8 %), so the comparison is about order and tie groups, not raw milliseconds.
 
