@@ -1,6 +1,6 @@
 # Draft issue for DartNative (not filed)
 
-**FastList on Android: after the item count shrinks and grows back, some rows are never drawn (licensed builds only)**
+**FastList on Android: after the item count shrinks and grows back, some rows are never drawn (licensed build only)**
 
 DartNative 1.17.0 (framework abec7afb1aa, engine 9f9bc09a1df5), release APK, arm64-v8a. iQOO Z6 Pro, Android 14
 (Funtouch OS 14), 90 Hz. Found while checking the Saldoa mobile benchmark (`apps/dartnative` in this repository),
@@ -31,17 +31,17 @@ Each variant was built and run with the same 8-tap sequence, twice (16 taps):
 | As shipped (licensed build, `recycleItems: true`) | 4 of 4 |
 | Licensed build, `recycleItems: false` | 4 of 4 |
 | Licensed build, `FastList` given `key: ValueKey(items)` (remounted on each data change) | 0 of 4 |
-| **Same source, built without the licence key** (`recycleItems: true`) | **0 of 4** |
+| **Same source, unlicensed build** (`recycleItems: true`) | **0 of 4** |
 
-The only difference between the last build and the shipped one is the licence: the app code is identical (the
-APKs differ only in `libapp.so`, whose strings differ in the licence-check code). Our rows are stateless widgets with
-no keys and no cell-local state, built from immutable data; the item count, heights and data are the same in both
-builds. So this looks like DartNative's list, in the code path a licensed build takes, not the app.
+The only difference between the last build and the shipped one is licensed build vs unlicensed build; the app code
+is identical. Our rows are stateless widgets with no keys and no cell-local state, built from immutable data; the item
+count, heights and data are the same in both builds. So this looks like DartNative's list in a licensed build, not
+the app.
 
 ## Minimal repro (from the benchmark app)
 
     git clone https://github.com/pythonhubdev/saldoa-mobile-bench && cd saldoa-mobile-bench/apps/dartnative
-    dn build apk --release --target-platform android-arm64 --dart-define=DN_LICENSE_KEY=<your key>
+    # a licensed release build: dn build apk --release --target-platform android-arm64
     # install, Log in, Activity tab, tap Money out, Money in, To review, then All
 
 A standalone app with only a `FastList` was not built yet.

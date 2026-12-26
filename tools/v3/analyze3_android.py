@@ -388,6 +388,11 @@ def analyze_recorded(log, tr, video):
         a, b = zip(*[tap_from_video(rows, off, e["up"]) for e in evs]) if evs else ((), ())
         out[f"{name}_video_first_ms"] = [x for x in a if x is not None]
         out[f"{name}_settled_ms"] = [x for x in b if x is not None]
+    # Run 5 on: did each chip tap end on complete content? Blank list lines (sentinel) on the last video frame before
+    # the next gesture (DartNative's list draws some rows only after scrolling on a return to "All"; see docs/drafts).
+    nxt = [e["down"] for e in chips[1:]] + [moves[0]["down"] if moves else chips[-1]["up"] + 9e8]
+    out["chip_end_blank_lines"] = [next((r["blank_lines"] for r in reversed(rows) if r["t"] < (t - off) / 1e9), None)
+                                   for t in nxt] if chips else []
     pres = np.array(tr["presents"])
     per = {}
     for i, (g, s) in enumerate(zip(moves, log["gestures"]["flings"])):
