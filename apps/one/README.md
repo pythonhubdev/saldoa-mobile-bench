@@ -2,6 +2,34 @@
 
 SPEC2.md in One (HTML and CSS rendered natively). Source in `components/` and `routes/`.
 
+## Activity list and Home dots tuned by the One team (natew, PR #2; merged 26 December 2026, before Android run 5)
+
+Nate (One team) opened https://github.com/pythonhubdev/saldoa-mobile-bench/pull/2 with three commits. All of it is
+merged, with his authorship kept. In his words, the app keeps the same screens and the same list for every filter and
+search; what changed:
+
+- **Item keys are whole numbers** (a row's key is its transaction number, a day group's follows the rows, the first
+  four items' follow the groups). One keeps a list on its fast path only while every key is a whole number from 0 to
+  65,535 (his comment in `data.ts`).
+- **`VirtualList` `itemType` by row kind** (day header vs transaction row). This replaces our own split from the
+  weekend update (`row` / `rowLast` / ...): where the PR and our update overlapped, the PR was taken.
+- **Precomputed styles:** card border radii (`cardStyles`, one per first/last/review combination), gain text
+  (`amountGain`), compiled `style()` classes for day header labels, and a hoisted list style and footer.
+- **A flatter Activity row:** one box with its own border instead of a card around a row, and the initials are one text
+  element instead of a box holding a text.
+- **Home page dots** read the scroll position through `one/values` (`Values.value`, `useDerive`, `motion`), so a swipe
+  between the insight cards renders nothing in React.
+- `TxRow` lost its `hide` prop: it is only used for Home's Recent rows now, which always go through `Amount` (the eye
+  toggle still hides them).
+- **Data shortcuts that the other 10 apps do not use:** each transaction stores a bitmask of the filters it passes
+  (`filters`), so a filter tap tests one bit instead of comparing fields, and a day header keeps its group number and
+  total as numbers, turned into text (`dayLabel`, `signed`) only when the header is drawn, so rebuilding the list makes
+  no strings. The other apps build their list items with the filter check and header text as specified in SPEC2.md.
+
+Kept from our side, on top of the PR: One 3.26.1 (the PR was written on 3.25.1) and the seam fix (the 1 px hard
+shadow below day headers and the summary, so the list shows 0 sentinel pixels at rest). The merge conflicts were only
+in this README and in `App.tsx` where the PR and our seam fix / `itemType` touched the same lines.
+
 ## Weekend update (26 December 2026)
 
 - One **3.19.0 → 3.24.0** (`one upgrade --to 3.24.0`; `one upgrade --check` still named 3.23.0 as latest). The

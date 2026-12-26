@@ -1,9 +1,10 @@
 // Saldoa benchmark app (SPEC2.md) in One: HTML and CSS rendered natively.
 import { style, type VirtualListHandle } from 'one'
 import * as UI from 'one/ui'
+import { Values, useDerive, type RGBA } from 'one/values'
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import './app.css'
-import { buildItems, FILTERS, type Item } from './data'
+import { buildItems, dayLabel, FILTERS, REVIEW, signed, type Item } from './data'
 import { mark } from './mark'
 
 // Tokens
@@ -205,11 +206,11 @@ function Home() {
           <div style={{ marginTop: -8 }}><Insights /></div>
           <SectionHeader title="Recent" action="See all" />
           <div style={{ marginTop: -8, borderRadius: 16, overflow: 'hidden', backgroundColor: surface, border: `1px solid ${border}` }}>
-            <TxRow initials="SW" title="Swiggy" meta="Food and dining · 8:42 pm" amount="−₹486" income={false} hide />
+            <TxRow initials="SW" title="Swiggy" meta="Food and dining · 8:42 pm" amount="−₹486" income={false} />
             {rule}
-            <TxRow initials="AC" title="Salary" meta="Acme Labs · 1 Dec" amount="+₹1,20,000" income hide />
+            <TxRow initials="AC" title="Salary" meta="Acme Labs · 1 Dec" amount="+₹1,20,000" income />
             {rule}
-            <TxRow initials="BB" title="BigBasket" meta="Groceries · 7 Dec" amount="−₹2,318" income={false} hide />
+            <TxRow initials="BB" title="BigBasket" meta="Groceries · 7 Dec" amount="−₹2,318" income={false} />
           </div>
           <CompanionEntry />
         </div>
@@ -360,16 +361,22 @@ const INSIGHTS = [
   [faint, 'BILLS', '₹6,420 due this week', 'HDFC card, BESCOM and Airtel are due before Sunday.', "See what's due"],
 ]
 
+const page = Values.value(0)
+const textFill: RGBA = [14 / 255, 13 / 255, 11 / 255, 1], borderFill: RGBA = [214 / 255, 210 / 255, 198 / 255, 1]
+function Dot({ i }: { i: number }) {
+  const width = useDerive(() => (page.get() === i ? 18 : 6), [i])
+  const backgroundColor = useDerive(() => (page.get() === i ? textFill : borderFill), [i])
+  return <div style={{ height: 6, borderRadius: 3 }} motion={{ width, backgroundColor }} />
+}
+
 function Insights() {
-  const [page, setPage] = useState(0)
   return (
     <div>
       <UI.Scroll
         axis="x"
         snapOffsets={[0, 308, 616]}
         onScroll={(e) => {
-          const p = Math.min(2, Math.max(0, Math.round(e.offset.x / 308)))
-          setPage((prev) => (prev === p ? prev : p))
+          page.set(Math.min(2, Math.max(0, Math.round(e.offset.x / 308))))
         }}
         style={{ marginLeft: -16, marginRight: -16 }}>
         <div style={{ display: 'flex', flexDirection: 'row', gap: 12, paddingLeft: 16, paddingRight: 16 }}>
@@ -390,7 +397,7 @@ function Insights() {
         </div>
       </UI.Scroll>
       <div style={{ ...row, justifyContent: 'center', gap: 6, marginTop: 4 }}>
-        {[0, 1, 2].map((i) => <div key={i} style={{ width: i === page ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: i === page ? text : border }} />)}
+        {[0, 1, 2].map((i) => <Dot key={i} i={i} />)}
       </div>
     </div>
   )
@@ -424,6 +431,13 @@ function CompanionEntry() {
 const sx = {
   txRow: style({ display: 'flex', flexDirection: 'row', alignItems: 'center', height: 64, boxSizing: 'border-box', padding: '8px 16px' }),
   avatar: style({ width: 40, height: 40, borderRadius: 12, backgroundColor: sunken, display: 'flex', alignItems: 'center', justifyContent: 'center' }),
+  // an Activity row is its own card: 48 of content, 8 padding and the 1 rule make the 65 of the spec
+  cardRow: style({ display: 'flex', flexDirection: 'row', alignItems: 'center', height: 48, boxSizing: 'content-box', padding: '8px 16px', backgroundColor: surface, borderLeft: `1px solid ${border}`, borderRight: `1px solid ${border}`, borderTop: `1px solid ${border}` }),
+  initials: style({ width: 40, height: 40, borderRadius: 12, backgroundColor: sunken, textAlign: 'center', fontFamily: 'GeistSemiBold', fontSize: 14, lineHeight: '40px', color: muted, margin: 0, whiteSpace: 'nowrap' }),
+  title: style({ fontFamily: 'GeistMedium', fontSize: 16, lineHeight: '24px', color: text, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }),
+  meta: style({ fontFamily: 'Geist', fontSize: 14, lineHeight: '20px', color: muted, margin: 0, whiteSpace: 'nowrap' }),
+  amount: style({ fontFamily: 'GeistMonoMedium', fontSize: 16, lineHeight: '24px', color: text, margin: 0, whiteSpace: 'nowrap' }),
+  gain: style({ color: gainText }),
   txText: style({ flex: 1, minWidth: 0, marginLeft: 12, marginRight: 12 }),
   // Bench build rule: the list paints #FF00FF behind its items; every item paints its full width opaque (bg around
   // the cards), so a fully drawn list shows no magenta.
@@ -433,16 +447,29 @@ const sx = {
   // 1 px seam of list background below such an item on Android (seen on the Mi and the iQOO, One 3.19-3.25). A hard
   // 1 px shadow in the item's own colour paints that pixel; the next item draws over it wherever there is no seam.
   header: style({ display: 'flex', flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', height: 52, boxSizing: 'border-box', padding: '24px 20px 8px', backgroundColor: bg, boxShadow: `0 1px 0 0 ${bg}` }),
+  headerTitle: style({ fontFamily: 'GeistSemiBold', fontSize: 14, lineHeight: '20px', color: text, margin: 0, whiteSpace: 'nowrap' }),
+  headerTitleWarn: style({ fontFamily: 'GeistSemiBold', fontSize: 14, lineHeight: '20px', color: warnText, margin: 0, whiteSpace: 'nowrap' }),
+  headerTotal: style({ fontFamily: 'GeistMono', fontSize: 12, lineHeight: '16px', color: faint, margin: 0, whiteSpace: 'nowrap' }),
   insetSeam: style({ backgroundColor: bg, paddingLeft: 16, paddingRight: 16, boxShadow: `0 1px 0 0 ${bg}` }),
   footer: style({ height: 32, backgroundColor: bg }),
-  card: style({ overflow: 'hidden', backgroundColor: surface, borderLeft: `1px solid ${border}`, borderRight: `1px solid ${border}`, borderTop: `1px solid ${border}` }),
   review: style({ backgroundColor: reviewFill, borderLeftColor: reviewBorder, borderRightColor: reviewBorder, borderTopColor: reviewBorder, borderBottomColor: reviewBorder }),
   first: style({ borderTopLeftRadius: 16, borderTopRightRadius: 16 }),
   last: style({ borderBottom: `1px solid ${border}`, borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }),
 }
+const cardStyles = Array.from({ length: 8 }, (_, mask) =>
+  style(
+    sx.cardRow,
+    mask & 1 ? sx.last : undefined,
+    mask & 2 ? sx.first : undefined,
+    mask & 4 ? sx.review : undefined,
+  ),
+)
+const amountGain = style(sx.amount, sx.gain)
+const listFooter = <div {...sx.footer} />
+const listStyle: CSS = { flex: 1, backgroundColor: '#FF00FF' }
 const ellipsis: CSS = { ...t.body16w5, overflow: 'hidden', textOverflow: 'ellipsis' }
 
-const TxRow = memo(function TxRow(p: { initials: string; title: string; meta: string; amount: string; income: boolean; hide?: boolean }) {
+const TxRow = memo(function TxRow(p: { initials: string; title: string; meta: string; amount: string; income: boolean }) {
   const s = p.income ? t.num16w5Gain : t.num16w5
   return (
     <div {...sx.txRow}>
@@ -453,7 +480,7 @@ const TxRow = memo(function TxRow(p: { initials: string; title: string; meta: st
         <p style={ellipsis}>{p.title}</p>
         <p style={t.body14Muted}>{p.meta}</p>
       </div>
-      {p.hide ? <Amount value={p.amount} s={s} /> : <p style={s}>{p.amount}</p>}
+      <Amount value={p.amount} s={s} />
     </div>
   )
 })
@@ -485,25 +512,30 @@ const renderItem = (item: Item) => {
     )
   }
   if (item.kind === 'header') {
+    const review = item.group === REVIEW
     return (
       <div {...sx.header}>
-        <p style={item.review ? t.body14w6Warn : t.body14w6}>{item.title}</p>
-        <p style={t.num12Faint}>{item.total}</p>
+        <p {...(review ? sx.headerTitleWarn : sx.headerTitle)}>{review ? 'To review' : dayLabel(item.group)}</p>
+        <p {...sx.headerTotal}>{review ? item.total : signed(item.total)}</p>
       </div>
     )
   }
+  const card = cardStyles[(item.last ? 1 : 0) | (item.first ? 2 : 0) | (item.review ? 4 : 0)]
   return (
     <div {...sx.inset}>
-      <div {...style(sx.card, item.last ? sx.last : undefined, item.first ? sx.first : undefined, item.review ? sx.review : undefined)}>
-        <TxRow initials={item.tx.initials} title={item.tx.merchant} meta={item.tx.meta} amount={item.tx.amount} income={item.tx.income} />
+      <div {...card}>
+        <p {...sx.initials}>{item.tx.initials}</p>
+        <div {...sx.txText}>
+          <p {...sx.title}>{item.tx.merchant}</p>
+          <p {...sx.meta}>{item.tx.meta}</p>
+        </div>
+        <p {...(item.tx.income ? amountGain : sx.amount)}>{item.tx.amount}</p>
       </div>
     </div>
   )
 }
 const keyOf = (it: Item) => it.key
-// One 3.21+: opt-in row recycling by type (ui-virtual-list.md, `itemType`); same split as RN's Legend List getItemType.
-// Rows hold no local state, so nothing resets on recycle.
-const typeOf = (it: Item) => (it.kind === 'row' ? (it.last ? 'rowLast' : 'row') : it.kind)
+const kindOf = (it: Item) => it.kind
 
 function Chip({ i, on, onTap }: { i: number; on: boolean; onTap: (i: number) => void }) {
   return (
@@ -548,7 +580,7 @@ const Activity = memo(function Activity() {
       <div style={{ ...row, padding: '12px 16px 16px', gap: 8 }}>
         {[0, 1, 2, 3].map((i) => <Chip key={i} i={i} on={filter === i} onTap={(n) => update(n, query)} />)}
       </div>
-      <UI.VirtualList ref={list} items={items} itemKey={keyOf} itemType={typeOf} renderItem={renderItem} estimatedRowHeight={65} footer={<div {...sx.footer} />} style={{ flex: 1, backgroundColor: '#FF00FF' }} />
+      <UI.VirtualList ref={list} items={items} itemKey={keyOf} itemType={kindOf} renderItem={renderItem} estimatedRowHeight={65} footer={listFooter} style={listStyle} />
     </div>
   )
 })
