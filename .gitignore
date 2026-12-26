@@ -26,3 +26,4 @@ tools/keepawake/out/
 *.idsig
 results/v3/ios/data/
 results/v3/ios/shots/
+tools/v3/iphone_screenrec

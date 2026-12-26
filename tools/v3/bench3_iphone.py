@@ -29,6 +29,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import bench2_iphone as m2          # noqa: E402
 import bench2_iphone_trace as t2    # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import iphone_video as iv           # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = dict(m2.POINTS)
@@ -37,6 +39,7 @@ SHOTS = DATA / "shots"   # git-ignored: screenshots can show notifications
 REF = DATA / "ref"
 TOL = float(os.environ.get("SHOT_TOL", "14"))
 THERMAL_MAX = int(os.environ.get("THERMAL_MAX", "0"))   # 0 = nominal; only the smoke test allows more   # mean abs difference, 0-255, on the checked region
+CAPTURE = os.environ.get("CAPTURE", "1") == "1"   # cable screen capture during the frame pass (amendment of 26 Dec)
 END_MAX = int(os.environ.get("END_MAX", "1"))   # highest thermal state accepted at the end of a pass (1 = fair)
 
 
@@ -172,6 +175,18 @@ def trace_pass(device, bundle, exe, app, dest):
     # Fresh launch from the host, then Instruments attached to the app's process (Hitches, Display). Recording every
     # process instead made the phone stream about 18 GB per pass to the Mac, during and after the journey.
     pl = work / "launch.json"
+    # Amendment of 26 Dec: the screen is recorded over the cable for the whole pass (blank rows, launch to Welcome).
+    cap = cap_proc = None
+    if CAPTURE:
+        dev = iv.capture_device()
+        if dev:
+            dest.mkdir(parents=True, exist_ok=True); cap = dest / "capture.mov"
+            cap_proc = subprocess.Popen([str(iv.capture_tool()), dev, str(cap), "400"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            t0 = time.time()
+            while time.time() - t0 < 15 and not (cap.with_name("capture.mov").exists()): time.sleep(0.2)
+            time.sleep(2.0)   # the capture is running and the screen is still (the home screen or the previous app)
+    wall_minus_mono = time.time() - time.monotonic()
+    launch_host = time.monotonic()
     m2.run("xcrun", "devicectl", "device", "process", "launch", "--terminate-existing", "--device", device, "--json-output", str(pl), bundle, timeout=120)
     pid = json.loads(pl.read_text())["result"]["process"]["processIdentifier"]
     rec = subprocess.Popen(["xcrun", "xctrace", "record", "--device", device, "--instrument", "Hitches", "--instrument", "Display", "--attach", str(pid),
@@ -194,6 +209,17 @@ def trace_pass(device, bundle, exe, app, dest):
         except Exception as e: ok = False; row["errors"] = [f"analyse: {e}"[:300]]
     else:
         row["errors"] = row.get("errors", []) + [l for l in (t.stdout + t.stderr).splitlines() if "error" in l.lower()][:3] or [f"{len(phases)} phases"]
+    if cap_proc:
+        cap_proc.send_signal(signal.SIGINT)
+        try: cap_out, cap_err = cap_proc.communicate(timeout=120)
+        except subprocess.TimeoutExpired: cap_proc.kill(); cap_out, cap_err = "", "timeout"
+        row["capture_exit"] = cap_proc.returncode
+        try:
+            row["video"] = iv.analyse(cap, app, launch_host, phases, wall_minus_mono)
+            row["video"]["capture_summary"] = (cap_out or "").strip()[-200:]
+        except Exception as e: row["video_error"] = f"{type(e).__name__}: {e}"[:300]
+    elif CAPTURE: row["video_error"] = "no screen-capture device (is the iPhone on the cable?)"
+    row["launch_host_s"] = launch_host; row["wall_minus_mono_s"] = wall_minus_mono
     if result.exists(): export_shots(result, dest)
     sok, diffs, bad = check_shots(app, dest, ["welcome", "home", "activity"])
     row["shots"] = diffs

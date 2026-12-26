@@ -3,7 +3,7 @@
 //
 //   swiftc -O tools/v3/iphone_screenrec.swift -o tools/v3/iphone_screenrec
 //   tools/v3/iphone_screenrec list
-//   tools/v3/iphone_screenrec <device name or unique id> <out.mov> <seconds>
+//   tools/v3/iphone_screenrec <device name or unique id> <out.mov> <seconds>   (SIGINT/SIGTERM stops it early)
 //
 // Writes <out.mov> (H.264, the device's own frames, not re-timed) and <out.mov>.frames.csv: one line per frame
 // delivered, `pts_s,host_s,dropped` (presentation time from the capture clock, the Mac's host time when the frame
@@ -84,8 +84,13 @@ session.addOutput(out)
 session.commitConfiguration()
 session.startRunning()
 let t0 = Date()
-FileHandle.standardError.write("recording \(dev.localizedName) for \(secs) s\n".data(using: .utf8)!)
-while Date().timeIntervalSince(t0) < secs { RunLoop.current.run(until: Date().addingTimeInterval(0.1)) }
+// SIGINT or SIGTERM ends the recording early and still writes a complete file (the harness stops it after a pass).
+var stop = false
+signal(SIGINT, SIG_IGN); signal(SIGTERM, SIG_IGN)
+let sigs = [SIGINT, SIGTERM].map { DispatchSource.makeSignalSource(signal: $0, queue: .main) }
+for s in sigs { s.setEventHandler { stop = true }; s.resume() }
+FileHandle.standardError.write("recording \(dev.localizedName) for up to \(secs) s\n".data(using: .utf8)!)
+while !stop && Date().timeIntervalSince(t0) < secs { RunLoop.current.run(until: Date().addingTimeInterval(0.05)) }
 session.stopRunning()
 q.sync {}
 let done = DispatchSemaphore(value: 0)
