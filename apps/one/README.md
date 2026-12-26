@@ -2,20 +2,22 @@
 
 SPEC2.md in One (HTML and CSS rendered natively). Source in `components/` and `routes/`.
 
-## One 3.25.0 (25 December 2026)
+## One 3.25.1 (25 December 2026)
 
-Build with One CLI v3.25.0 (`one upgrade --to 3.25.0`). The commands below are unchanged.
+Build with One CLI v3.25.1 (`one upgrade --to 3.25.1`). The commands below are unchanged.
 
 What changed in the app, with the same screens and the same list for every filter and search:
 - A filter tap still rebuilds the whole list. Each transaction stores which filters it passes, item keys are whole
   numbers, and a day's name and total become text when its header is shown, so a rebuild makes no strings.
+- `VirtualList` sets `itemType` by row kind (day header vs transaction row), card border radii and gain text use
+  precomputed styles, day header labels use compiled `style()` classes, and the list style and footer are hoisted.
 - An Activity row is one box with its own border instead of a card around a row, and its initials are one text element.
 - The page dots on Home read the scroll position through `one/values`, so a swipe between the cards renders nothing in
   React.
 
-Runtime changes in One 3.25.0 since the v3 run 3 build (3.19.0) include batched Android layout and frame-aligned fling
-stepping, deferred list row teardown, iOS cached border images and dynamic selector refcounting, and Windows x64 Android
-builds.
+Runtime changes in One 3.25.1 since the v3 run 3 build (3.19.0) include batched Android events and layout, frame-aligned
+fling stepping, deferred list row teardown, full-window `VirtualList` filter anchoring with offscreen row recycling,
+iOS cached border images and dynamic selector refcounting, and Windows x64 Android builds.
 
 ## v3 (20 December 2026)
 

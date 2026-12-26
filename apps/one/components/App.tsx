@@ -444,11 +444,25 @@ const sx = {
   inset: style({ backgroundColor: bg, paddingLeft: 16, paddingRight: 16 }),
   summary: style({ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', height: 62, boxSizing: 'border-box', padding: '12px 16px', borderRadius: 16, backgroundColor: sunken }),
   header: style({ display: 'flex', flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', height: 52, boxSizing: 'border-box', padding: '24px 20px 8px', backgroundColor: bg }),
+  headerTitle: style({ fontFamily: 'GeistSemiBold', fontSize: 14, lineHeight: '20px', color: text, margin: 0, whiteSpace: 'nowrap' }),
+  headerTitleWarn: style({ fontFamily: 'GeistSemiBold', fontSize: 14, lineHeight: '20px', color: warnText, margin: 0, whiteSpace: 'nowrap' }),
+  headerTotal: style({ fontFamily: 'GeistMono', fontSize: 12, lineHeight: '16px', color: faint, margin: 0, whiteSpace: 'nowrap' }),
   footer: style({ height: 32, backgroundColor: bg }),
   review: style({ backgroundColor: reviewFill, borderLeftColor: reviewBorder, borderRightColor: reviewBorder, borderTopColor: reviewBorder, borderBottomColor: reviewBorder }),
   first: style({ borderTopLeftRadius: 16, borderTopRightRadius: 16 }),
   last: style({ borderBottom: `1px solid ${border}`, borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }),
 }
+const cardStyles = Array.from({ length: 8 }, (_, mask) =>
+  style(
+    sx.cardRow,
+    mask & 1 ? sx.last : undefined,
+    mask & 2 ? sx.first : undefined,
+    mask & 4 ? sx.review : undefined,
+  ),
+)
+const amountGain = style(sx.amount, sx.gain)
+const listFooter = <div {...sx.footer} />
+const listStyle: CSS = { flex: 1, backgroundColor: '#FF00FF' }
 const ellipsis: CSS = { ...t.body16w5, overflow: 'hidden', textOverflow: 'ellipsis' }
 
 const TxRow = memo(function TxRow(p: { initials: string; title: string; meta: string; amount: string; income: boolean }) {
@@ -497,25 +511,27 @@ const renderItem = (item: Item) => {
     const review = item.group === REVIEW
     return (
       <div {...sx.header}>
-        <p style={review ? t.body14w6Warn : t.body14w6}>{review ? 'To review' : dayLabel(item.group)}</p>
-        <p style={t.num12Faint}>{review ? item.total : signed(item.total)}</p>
+        <p {...(review ? sx.headerTitleWarn : sx.headerTitle)}>{review ? 'To review' : dayLabel(item.group)}</p>
+        <p {...sx.headerTotal}>{review ? item.total : signed(item.total)}</p>
       </div>
     )
   }
+  const card = cardStyles[(item.last ? 1 : 0) | (item.first ? 2 : 0) | (item.review ? 4 : 0)]
   return (
     <div {...sx.inset}>
-      <div {...style(sx.cardRow, item.last ? sx.last : undefined, item.first ? sx.first : undefined, item.review ? sx.review : undefined)}>
+      <div {...card}>
         <p {...sx.initials}>{item.tx.initials}</p>
         <div {...sx.txText}>
           <p {...sx.title}>{item.tx.merchant}</p>
           <p {...sx.meta}>{item.tx.meta}</p>
         </div>
-        <p {...style(sx.amount, item.tx.income ? sx.gain : undefined)}>{item.tx.amount}</p>
+        <p {...(item.tx.income ? amountGain : sx.amount)}>{item.tx.amount}</p>
       </div>
     </div>
   )
 }
 const keyOf = (it: Item) => it.key
+const kindOf = (it: Item) => it.kind
 
 function Chip({ i, on, onTap }: { i: number; on: boolean; onTap: (i: number) => void }) {
   return (
@@ -560,7 +576,7 @@ const Activity = memo(function Activity() {
       <div style={{ ...row, padding: '12px 16px 16px', gap: 8 }}>
         {[0, 1, 2, 3].map((i) => <Chip key={i} i={i} on={filter === i} onTap={(n) => update(n, query)} />)}
       </div>
-      <UI.VirtualList ref={list} items={items} itemKey={keyOf} renderItem={renderItem} estimatedRowHeight={65} footer={<div {...sx.footer} />} style={{ flex: 1, backgroundColor: '#FF00FF' }} />
+      <UI.VirtualList ref={list} items={items} itemKey={keyOf} itemType={kindOf} renderItem={renderItem} estimatedRowHeight={65} footer={listFooter} style={listStyle} />
     </div>
   )
 })
