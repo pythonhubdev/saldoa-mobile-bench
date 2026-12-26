@@ -175,3 +175,7 @@ command (synced to the trace) to the first video frame that shows the Welcome sc
 Android's own startup end (Perfetto `android_startups`, the "Displayed" time) is reported beside it. The marker-based
 value is reported as before. All other trace metrics are measured inside motion segments after Welcome, where only the
 app moves.
+
+**Restart, 26 December 2026.** Run 4 was stopped during the warm-up at 10:51 IST (no measured round had started) while
+the input method was decided; touchplay for all 11 apps was confirmed, and the run was restarted unchanged with a fresh
+warm-up. The stopped warm-up is kept apart as `iqooz6pro-v3-run4-stopped-1051` and is not used.
