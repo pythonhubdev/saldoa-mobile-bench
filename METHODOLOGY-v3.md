@@ -167,3 +167,11 @@ before.
 are not whole pixels at 2.2 px/dp). The same seam is in the Mi run-3 videos. Our One port now paints that pixel (a 1 px
 hard shadow in the item's own colour); see `apps/one/README.md`. Everything else in the protocol, metrics and repeat
 rule is unchanged.
+
+**Addendum, 26 December 2026, 10:55 IST (analysis only; written during the warm-up, before any measured round and
+before any run-4 analysis).** Display frames also include the launcher's launch animation, so in run 4 "the app's first
+presented frame" cannot be read from the trace. Run 4's **cold start** is read from the recorded runs' video: launch
+command (synced to the trace) to the first video frame that shows the Welcome screen as on its reference screenshot.
+Android's own startup end (Perfetto `android_startups`, the "Displayed" time) is reported beside it. The marker-based
+value is reported as before. All other trace metrics are measured inside motion segments after Welcome, where only the
+app moves.

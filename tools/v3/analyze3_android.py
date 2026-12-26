@@ -52,9 +52,10 @@ def read_trace(path, pkg):
         f"join thread using(utid) join process p using(upid) where p.name = '{pkg}' and s.name like 'deliverInputEvent%' order by s.ts")]
     try:
         q("INCLUDE PERFETTO MODULE android.startup.startups")
-        st = [int(r.t) for r in q(f"select to_monotonic(ts) t from android_startups where package = '{pkg}' order by ts")]
+        st_rows = q(f"select to_monotonic(ts) t, dur from android_startups where package = '{pkg}' order by ts")
+        st = [int(r.t) for r in st_rows]; st_dur = [r.dur / 1e6 for r in st_rows]
     except Exception:
-        st = []
+        st = []; st_dur = []
     try:
         jank = q(f"""select a.jank_type j, count(*) n from actual_frame_timeline_slice a join process p using(upid)
                      where p.name = '{pkg}' group by 1""")
@@ -69,7 +70,7 @@ def read_trace(path, pkg):
         if i == len(evs) or evs[i][0] - evs[i - 1][0] > 150e6:
             g = evs[start:i]; gestures.append({"down": g[0][0], "down_rx": g[0][1], "up": g[-1][0], "up_rx": g[-1][1], "n": len(g)})
             start = i
-    return {"presents": presents, "present_source": present_source, "queue_present": queue_present, "gestures": gestures, "startup": st, "jank": jank}
+    return {"presents": presents, "present_source": present_source, "startup_dur_ms": st_dur, "queue_present": queue_present, "gestures": gestures, "startup": st, "jank": jank}
 
 
 def first_at(presents, t):
@@ -120,6 +121,12 @@ def analyze_timed(log, tr):
         out["cold_start_marker_ms"] = (w - origin) / 1e6 if w else None
         f = first_at(pres, origin)
         out["cold_start_ms"] = (f - origin) / 1e6 if f else None
+        if tr.get("present_source") == "display_frames":
+            # Run 4 (iQOO): display frames include the launcher's launch animation, so "the app's first presented
+            # frame" cannot be told apart. Cold start is Android's own startup end (android_startups: the first frame
+            # of the app's window, the "Displayed" time). METHODOLOGY-v3, amendment of 26 Dec 2026.
+            out["cold_start_first_display_frame_ms"] = out["cold_start_ms"]
+            out["cold_start_ms"] = tr["startup_dur_ms"][0] if tr.get("startup_dur_ms") else None
         out["frames_before_welcome_marker"] = sum(1 for p in pres if origin <= p < mk["welcome_ready"])
     taps = log["gestures"]["taps"]
     nf = len(log["gestures"]["flings"]); nd = len(log["gestures"]["drags"])
