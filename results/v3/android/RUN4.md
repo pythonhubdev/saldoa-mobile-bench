@@ -28,7 +28,7 @@ Full tables: [iqooz6pro-v3-run4-report-droplost.md](iqooz6pro-v3-run4-report-dro
 | One | 4.89 | 6–8 | 4.0 | 8.0 | 2.5 | 3.2 | 8.0 | 1.4 | 3.0 | 9.0 |
 | React Native | 5.78 | 9–10 | 4.0 | 4.0 | 8.5 | 8.8 | 7.0 | 1.0 | 3.0 | 10.0 |
 | Whisker | 6.62 | 9–10 | 8.0 | 1.0 | 10.5 | 8.0 | 5.5 | 10.0 | 3.0 | 7.0 |
-| Lynx | 7.84 | 11–11 | 8.0 | 4.0 | 6.5 | 10.2 | 1.0 | 11.0 | 11.0 | 11.0 |
+| Lynx | 8.09 | 11–11 | 10.0 | 4.0 | 6.5 | 10.2 | 1.0 | 11.0 | 11.0 | 11.0 |
 
 Groups (overlapping place ranges chain): **1.** NSH (Rust). **2.** NSH (TS). **3.** Rune, Flutter. **4.** NitroUI,
 RN + Loom, DartNative, One. **5.** React Native, Whisker. **6.** Lynx.
@@ -51,10 +51,10 @@ refreshes late at 3,000 dp/s) and has no blank rows either way.
 | One | 4.89 (8th) | 6.22 (9th) |
 | React Native | 5.78 (9th) | 6.75 (10th) |
 | Whisker | 6.62 (10th) | 5.83 (8th) |
-| Lynx | 7.84 (11th) | 7.56 (11th) |
+| Lynx | 8.09 (11th) | 7.56 (11th) |
 
 The same four lead and Lynx is last on both phones. On the iQOO, Flutter is 8th on cold start (the video shows
-Welcome about 1,000 ms after the launch command, against 790–830 ms for the NSH apps and Rune) and 8th on first tap;
+Welcome 720 ms after Android's startup start, against 503–548 ms for the NSH apps and Rune) and 8th on first tap;
 Whisker is 10th or 11th on screen change and late frames. One rises from 9th to 8th even though its burst of
 5 flings now shows blank rows at the bottom of the list for 56 % of the burst (0 % on the Mi; checked on the video:
 a real unrendered band, not the old seam).
@@ -77,8 +77,8 @@ a real unrendered band, not the old seam).
 ## Why run 4's cold start reads about 3x the Mi's
 
 The Mi's cold start (run 3: 188–291 ms) is measured in the timed runs from Android's startup start to the app's first
-frame. Run 4's (790–1,050 ms) is measured on the recorded runs' video from the launch command to Welcome drawn on
-screen. Per app, medians of the 6 recorded runs (ms):
+frame. Run 4's is measured on the recorded runs' video, to Welcome drawn on screen: 790–1,050 ms from the launch
+command, or 503–764 ms (the ranked value) once adb's launch time is taken off. Per app, medians of the 6 recorded runs (ms):
 
 | App | Launch command → Android startup start | Android startup → "Displayed" | Displayed → Welcome drawn (video) | Video total |
 | --- | --- | --- | --- | --- |
@@ -106,6 +106,15 @@ screen. Per app, medians of the 6 recorded runs (ms):
   120–215 ms for the others.
 
 So run 4's cold-start milliseconds are not comparable with the Mi's; the order within run 4 is.
+
+The ranked cold start counts from Android's startup start (adb's launch time, measured per run, is subtracted) to
+Welcome on screen, because that is what a person sees and what the pre-registered "cold start to content" asks for;
+Android's "Displayed" ends at the app's first frame, before the window-open hand-off puts it on screen.
+
+**Sensitivity: cold start from "Displayed" in the timed (unrecorded) runs instead.** The top two become tied (NSH (Rust)
+and NSH (TS), 2.34 each), Flutter moves ahead of Rune (3rd and 4th), DartNative moves from 7th to 6th and Whisker
+from 10th to 9th (Whisker is 1st on "Displayed", DartNative 7th). The groups widen: Flutter through React Native
+(3rd–10th) form one group, the NSH apps the first, Lynx is last either way.
 
 ## Findings outside the ranking
 

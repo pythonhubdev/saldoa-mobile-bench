@@ -133,9 +133,14 @@ def main():
 
     md.append("## 1. Cold start to content\n")
     if run4:
-        st = per_round("recorded", "cold_start_video_ms"); S["cold_start"] = st
+        offp = base / f"raw/{a.out}-launchoffset.json"; off = json.load(open(offp)) if offp.exists() else {}
+        for r in rows:
+            if r.get("cold_start_video_ms") is not None and off.get(r["run"]) is not None:
+                r["cold_start_video_from_startup_ms"] = r["cold_start_video_ms"] - off[r["run"]]
+        st = per_round("recorded", "cold_start_video_from_startup_ms" if off else "cold_start_video_ms"); S["cold_start"] = st
         chart(charts / "cold-start.png", "Cold start to Welcome (video)", "ms", st)
-        md.append(table("Cold start to the first frame showing Welcome (video)", "Welcome", "ms from the launch command", st))
+        md.append(table("Cold start to the first frame showing Welcome (video)", "Welcome",
+                        "ms from Android's startup start (Perfetto), screen-recorded runs" if off else "ms from the launch command", st))
         md.append("Run 4 reads cold start from the recorded runs' video (METHODOLOGY-v3, addendum of 26 Dec 10:55 and analysis "
                   "note of 16:30): launch command to the first frame where Welcome is drawn over its background. The other "
                   "readings below are shown for reference and are not ranked.\n")
