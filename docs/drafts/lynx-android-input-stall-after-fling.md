@@ -14,9 +14,10 @@ On the iQOO Z6 Pro the app's main thread also receives that swipe's touch-down a
 Mi 11X Pro the touch-down arrives on time (2–6 ms) and the swipe is still ignored, and in one iQOO run it arrived in
 2 ms and was ignored too. So the late delivery comes with the problem on one phone but does not cause it by itself.
 
-The input tool does not matter. We first saw this with `adb shell input swipe`, but the same strokes from a virtual
-touchscreen (Linux uinput, a position every 4 ms, as from a finger) fail at the same moments. So this is not an adb
-quirk.
+The input tool does not matter. On the Mi 11X Pro the strokes were scripted through the bench's gesture helper
+(`tools/gesture`); on the iQOO they came from a virtual touchscreen (Linux uinput, a position every 4 ms, as from a
+finger), and in a side check on the iQOO, `adb shell input swipe` fails at the same moments as the virtual touchscreen.
+So this is not a quirk of one input path.
 
 ## Environment
 
@@ -59,7 +60,7 @@ Second 3,000 dp/s swipe, list motion in each run (trace; the other three swipes 
 | Phone, input | Runs | Second swipe |
 | --- | --- | --- |
 | iQOO, virtual touchscreen | 6 timed + 6 recorded | 11–77 ms of motion; 10–240 dp moved (a normal one moves about 1,730 dp) |
-| Mi 11X Pro, our earlier input path | 6 timed + 6 recorded (+ warm-up) | no motion in the timed runs; 0–216 dp in the recorded runs |
+| Mi 11X Pro, the bench's gesture helper (`tools/gesture`) | 6 timed + 6 recorded (+ warm-up) | no motion in the timed runs; 0–216 dp in the recorded runs |
 
 
 Delay from the touch's event time to the app's `deliverInputEvent` for that DOWN, per swipe of the script (median of
@@ -72,7 +73,7 @@ Delay from the touch's event time to the app's `deliverInputEvent` for that DOWN
 
 Lynx's later swipes also show smaller delays (median 7–28 ms on 8 of the 17) that the other apps do not.
 
-The same check with two input tools, 20 swipes (1000 px in 57 ms), alternating adb and the virtual touchscreen, 4 s
+On the iQOO, the same check with two input tools, 20 swipes (1000 px in 57 ms), alternating adb and the virtual touchscreen, 4 s
 apart, after a 12 s wait on the screen:
 
 | Tool | List moved (dp) |

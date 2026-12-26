@@ -130,8 +130,9 @@ stroke itself is 455 dp.
 | Every other app | all flings | 0 | 0 |
 
 Every Lynx run ignores the second 3,000 dp/s swipe, which comes about 1.2 s after the first fling settles. Mi run 3
-shows the same: in all 6 timed runs (and the warm-up) that swipe produced no motion. The same happens with plain
-`adb shell input swipe`: in a side check of 20 alternating swipes, Lynx missed 3 from each tool, at the same moments.
+shows the same: in all 6 timed runs (and the warm-up) that swipe produced no motion; there the strokes were scripted
+through the bench's gesture helper (`tools/gesture`). On the iQOO the same happens with plain `adb shell input swipe`:
+in a side check of 20 swipes alternating adb and the virtual touchscreen, Lynx missed 3 from each, at the same moments.
 So this is a Lynx issue, not an input-tool quirk. Draft issue (not filed):
 `../../../docs/drafts/lynx-android-input-stall-after-fling.md`.
 
