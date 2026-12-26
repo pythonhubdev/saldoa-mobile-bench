@@ -236,3 +236,23 @@ Only these change:
 
 Run 5 is reported on its own (`RUN5.md`) and compared with run 4 by order and tie groups. A change in place is put down
 to a version update only for the four apps that changed (for One: the version and PR #2); for the other seven any change is run-to-run spread.
+
+## Amendment, 26 December 2026, 19:45 IST (Android run 5 restarted; the first attempt was stopped and discarded)
+
+The first run 5 attempt (started 19:14 IST) was stopped at 19:31 IST during round 0, at the person's request, and all
+its data was deleted unread. Run 5 restarts from the start with the same builds, seed and protocol as the amendment
+above, with two additions written before any data of the restarted run:
+
+- **Cold start is two tests.** "Cold start to first frame": Android's own "Displayed" time (Perfetto
+  android_startups), from the timed runs, which have no screen recording. "Cold start to content": the first frame
+  where Welcome is drawn over its background, from the recorded runs' video, as in run 4. Both are reported and shown
+  on the cards for every app. How each counts in the ranking is decided by the person and recorded here before the
+  analysis.
+- **Filter chip, complete content.** Each chip tap also reports whether it ended on complete content (no list line
+  showing the magenta sentinel on the last frame before the next gesture). DartNative's list leaves rows undrawn on
+  each return to "All" (a DartNative bug in licensed builds; draft issue in `docs/drafts/`); its chip values carry
+  that note, and the ranking is shown both with its measured value and with DartNative placed last on that test.
+
+Separately, and not part of run 5's results, DartNative's own Saldoa protocol (their `benchmarks/saldoa`: this
+repository's v2 app and `tools/bench2_android.py` at 9c296c3, 6 rounds, report with `--hz 90`) is run on the same
+phone with run 5's builds of all 11 apps, and reported in `results/v3/android/dn-protocol/`.
