@@ -71,8 +71,8 @@ Vite 8.4.6; max builds on vite-plus 1.12.0 (core 8.4.5000). React 19.3.1 and the
 
 All 7 builds, 5 rounds, seed 2112: 35/35 rows, 42/42 taps, 0 errors. Data: `results/mac-run7.jsonl`. Screenshots:
 `results/shots/*-r7-*.png`. Two tests changed since round 1: **test 6 (blank rows, magenta method)** and **test 5
-(tap first frame and settled averaged)**. Everything else is measured as in round 1 and every other median is within
-run-to-run noise of run 6.
+(tap first frame and settled averaged)**. Everything else is measured as in round 1; the top of the order is the same as
+in run 6.
 
 | | TanStack Start | TanStack max | Octane .tsrx | Octane max | One | One max | NSH (TS) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -104,8 +104,8 @@ scored best there, 7–8). Every other build shows blank in under 1% of fling fr
 - As built: One 1.19, TanStack Start 1.31, Octane 1.75, NSH (TS) 2.97.
 - Max builds: TanStack Start max 1.06, One max 1.38, Octane max 1.56, NSH (TS) 2.97.
 - Same order as round 1 at the top: TanStack Start max first in every test or tied. The new test 6 costs One a
-  place there, and test 5's averaging moves One's chip tap into the tie group (its first frame is on time; it settles
-  one frame later).
+  place there, and test 5's averaging moves One's chip tap into the tie group (its first frame is close to the rest; it
+  settles one frame, about 13 ms, later).
 
 The pick is unchanged: **TanStack Start (React)**, with One close behind. One's blank rows during fast flings are the
 one visible quality gap the round-1 method missed.
