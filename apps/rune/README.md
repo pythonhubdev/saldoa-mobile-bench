@@ -12,6 +12,11 @@ host (`dev.rune.RuneActivity` / `RuneView`, a `SurfaceView` + `Choreographer`) d
 - Sparkline: Rune's own vector drawing (`El::shape_with` + `Shape::fill_gradient` with a vertical
   linear gradient, then a 2-wide stroke). `assets/sparkline@3x.png` is not used.
 
+## Rune 61abf8e (31 December 2026, before Android run 6)
+
+Rune `dev` **fe9b5cf → 61abf8ebde4b0dd5e09f07f67cc17e115baeadc3** (31 December, head of `dev`; 1,043 commits), CLI built
+from the same commit into this clone's `.toolchains/rune`.
+
 ## Weekend update (26 December 2026)
 
 - Rune `dev` **f0dd562 → fe9b5cfd5409a32d66958d3ecad4645197ae2c75** (2026-12-23, head of `dev`; 322 commits). The

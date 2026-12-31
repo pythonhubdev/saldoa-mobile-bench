@@ -2,6 +2,12 @@
 
 SPEC2.md in One (HTML and CSS rendered natively). Source in `components/` and `routes/`.
 
+## One 3.30.2 (31 December 2026, before Android run 6)
+
+3.26.1 → 3.30.2 (github.com/onejs/one/releases). `one check`: see the build log. Notes that touch this app: from 3.28.0
+pages start light until their CSS asks for dark, and `VirtualList` changed how it anchors its scroll position; from 3.29.0
+virtual lists run insert and remove `animate` effects natively. No app code changed.
+
 ## Activity list and Home dots tuned by the One team (natew, PR #2; merged 26 December 2026, before Android run 5)
 
 Nate (One team) opened https://github.com/pythonhubdev/saldoa-mobile-bench/pull/2 with three commits. All of it is

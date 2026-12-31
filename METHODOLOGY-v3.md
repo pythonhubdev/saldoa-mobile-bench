@@ -273,3 +273,25 @@ phone with run 5's builds of all 11 apps, and reported in `results/v3/android/dn
 - **Drag block.** In the drag videos, Pointer location's yellow is ignored during the first 3 s (the launch, before any
   gesture). During DartNative's window-open animation the home screen's yellow icons sit in the drag column for over
   0.5 s, which counted as an extra pointer segment (runs 4 and 5). No drag lag value changes.
+
+## Amendment, 31 December 2026, 21:50 IST (Android run 6; written before any run-6 data)
+
+Run 6 uses run 5's protocol on the same phone (iQOO Z6 Pro) with the same settings: 90 Hz fixed, Visual enhancement
+off, density 352, no accessibility service, airplane mode and Do Not Disturb on, touchplay input for all 11 apps,
+warm-up, 6 shuffled rounds, then the drag block. The repeat rule, the analysis, the 8 equally weighted tests, the tie
+rule, and DartNative's chip results shown both ways are also run 5's. Script: `tools/v3/run6_android.sh`; data:
+`iqooz6pro-v3-run6*`. Only these change:
+
+- **Versions.** Every framework was checked for a newer release on 31 December. Changed: **One 3.26.1 → 3.30.2**,
+  **NSH 0.11.1 → 0.12.0** (TS and Rust apps), **Rune dev fe9b5cf → 61abf8e**, **Loom `main` 9dd4047 → f335db2**.
+  Details: `results/v3/VERSIONS.md`.
+- **All 11 APKs are built again.** Run 5's APKs no longer exist in the original folder. For the seven frameworks with no
+  new version (Flutter, DartNative, React Native, Lynx, NitroUI, Whisker and their app code) the sources and versions
+  are run 5's, but the files are new builds. Their transitive packages can differ where a lock file moved
+  (React Native and NitroUI; see VERSIONS.md).
+- **Order.** A new shuffle seed, 20261231 (run 5: 20261226).
+
+A change in place from run 5 is put down to a version update only for the five apps that changed (One, NSH TS, NSH Rust,
+Rune, RN + Loom), and only when it is larger than the spread seen in the other apps. The harness, the app code and the
+measures are unchanged. Analysis notes for run 5 (lost log markers, test 4's four tables, pointer yellow in the drag
+videos) apply to run 6 from the start.

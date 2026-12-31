@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """v3 iPhone report from tools/v3/bench3_iphone.py output: only rows marked valid (every check passed).
 
-    .toolchains/venv/bin/python tools/v3/report3_iphone.py iphone-v3
+    .toolchains/venv/bin/python tools/v3/report3_iphone.py <run name>
 
 Writes results/v3/ios/<out>-report.md and <out>-summary.json. Same statistics and tie rule as Android
 (METHODOLOGY-v3.md): medians over every measured value of every round, IQR of the per-round medians; two apps tie
-when their medians are under one 120 Hz refresh (8.3 ms) apart for display-time metrics (launch, hitch time), or when
+when their medians are under one 120 Hz refresh (8.3 ms) apart for display-time metrics (launch to content, hitch time), or when
 their per-round IQRs overlap. Tied apps share a group letter; no order is claimed inside a group.
 Section headings and rows use the Android report's format, so rank3_android.py ranks this report too.
 """
@@ -64,7 +64,9 @@ def table(title, note, unit, per_app, time_metric, d=0):
 
 
 def main():
-    out = sys.argv[1] if len(sys.argv) > 1 else "iphone-v3"
+    if len(sys.argv) < 2: sys.exit("usage: report3_iphone.py <run name>")
+    out = sys.argv[1]
+    if out == "iphone-v3": sys.exit("iphone-v3 (22-23 December) used the earlier measures; its report is kept as written (script: git show 19af1e7:tools/v3/report3_iphone.py)")
     mrows, mval = load(out, "metrics"); frows, fval = load(out, "frames")
     apps = sorted({a for _, a in mval} | {a for _, a in fval}, key=lambda a: list(NAMES).index(a))
 
@@ -90,31 +92,45 @@ def main():
             per[a] = stat(pr)
         return per
 
-    S = {
-        "launch": metric("testLaunch", "Duration", 1000),
-        "eye_cpu": metric("testHome", "CPU Time", 1000 / 8), "chip_cpu": metric("testChips", "CPU Time", 1000 / 8),
-        "fling_cpu": metric("testFling", "CPU Time", 1000 / 4),
-        "eye_hitch": frames("eye", "hitch_rate"), "chip_hitch": frames("chips", "hitch_rate"),
-        "fling_hitch": frames("fling", "hitch_rate"),
-        "peak_mb": metric("testFling", "Memory Peak Physical", 1 / 1024),
-        "activity_mb": metric("testFling", "Absolute Memory Physical", 1 / 1024),
-        "home_mb": metric("testHome", "Absolute Memory Physical", 1 / 1024),
-    }
-    md = [f"# v3 iPhone: iPhone 15 Pro Max, {len({r for r, _ in mval})} rounds", "",
+    def video(fn):
+        """One value per round from the frame pass's cable recording; None (not measured) is left out."""
+        per = {}
+        for a in apps:
+            pr = defaultdict(list)
+            for (r, app), row in fval.items():
+                if app != a: continue
+                v = fn(row, row.get("video") or {})
+                if v is not None: pr[r].append(v)
+            per[a] = stat(pr)
+        return per
+
+    def per_moving_s(row, v):
+        return row["phases"]["fling"]["hitch_ms"] / v["fling_moving_s"] if v.get("fling_moving_s") else None
+
+    def scaled(key, k=1.0): return video(lambda row, v: None if v.get(key) is None else v[key] * k)
+
+    # METHODOLOGY-v3-ios.md, amendments of 26 and 31 December: CPU and XCTest's launch metric are gone; launch to content,
+    # blank rows, hitch time per second of motion and memory after returning Home are in.
+    sec = [
+        ("1. Launch to content", [("Launch to Welcome drawn", "Launch command to the first recorded frame where Welcome is drawn.", "ms", scaled("launch_to_welcome_ms"), True, 0)]),
+        ("2. Eye toggle smoothness", [("Hitch time, eye taps", "Instruments hitches of the app, ms of hitch per s.", "ms/s", frames("eye", "hitch_rate"), True, 1)]),
+        ("3. Filter chip smoothness", [("Hitch time, chip taps", "Instruments hitches of the app, ms of hitch per s.", "ms/s", frames("chips", "hitch_rate"), True, 1)]),
+        ("4. Fling smoothness", [("Hitch time per second of motion, flings", "Instruments hitches of the app, divided by the time the list was moving.", "ms/s", video(per_moving_s), True, 1)]),
+        ("5. Blank rows", [("Frames with a blank row, flings", "Share of recorded fling frames showing the magenta sentinel.", "%", scaled("fling_blank_frame_share", 100), False, 1)]),
+        ("6. Memory", [("Peak memory, Activity flings", "Physical footprint peak.", "MB", metric("testFling", "Memory Peak Physical", 1 / 1024), False, 0),
+                       ("Memory after Activity flings", "Physical footprint.", "MB", metric("testFling", "Absolute Memory Physical", 1 / 1024), False, 0),
+                       ("Memory after returning Home", "Physical footprint 10 s after going back to Home.", "MB", metric("testHomeAfterActivity", "Absolute Memory Physical", 1 / 1024), False, 0)]),
+        # No number in the heading: shown, and left out of rank3_android.py's ranking.
+        ("Shown, not ranked", [("First screen change to Welcome drawn", "From the first frame of the launch animation; leaves out the time the launch command takes to reach the phone.", "ms", scaled("screen_change_to_welcome_ms"), True, 0),
+                               ("Largest blank area in a fling frame", "Blank pixel rows of the recording at a third of full size (the list is about 850 tall).", "px rows", scaled("fling_blank_lines_max"), False, 0),
+                               ("Recording interval while the list moves", "Median time between recorded frames; 8.3 ms is every refresh.", "ms", video(lambda row, v: (v.get("fling_capture_interval_moving_ms") or {}).get("median")), False, 1),
+                               ("Recording gaps while the list moves", "Intervals over twice the median.", "gaps", scaled("fling_capture_gaps"), False, 0)]),
+    ]
+    seeds = sorted({str(r.get("seed")) for r in mrows + frows})
+    md = [f"# v3 iPhone: iPhone 15 Pro Max, {len({r for r, _ in fval})} rounds", "",
           "Generated by `tools/v3/report3_iphone.py` from `results/v3/ios/raw/" + out + "-*.jsonl`; only passes that met every",
           "check (METHODOLOGY-v3-ios.md) are used. Groups: apps whose medians are under 8.3 ms apart (display-time",
-          "metrics) or whose per-round IQRs overlap share a letter.", ""]
-    sec = [
-        ("1. Launch", [("Cold launch to first frame", "XCTest launch metric, Welcome.", "ms", S["launch"], True, 0)]),
-        ("2. Eye toggle work", [("CPU per eye tap", "App CPU time per hide/show tap on Home; work, not latency.", "ms", S["eye_cpu"], False, 1)]),
-        ("3. Filter chip work", [("CPU per chip tap", "App CPU time per filter-chip tap on Activity (rebuilds 10,000 rows).", "ms", S["chip_cpu"], False, 1)]),
-        ("4. Fling work", [("CPU per fling", "App CPU time per fling on Activity.", "ms", S["fling_cpu"], False, 0)]),
-        ("5. Eye toggle smoothness", [("Hitch time, eye taps", "Instruments hitches of the app, ms of hitch per s.", "ms/s", S["eye_hitch"], True, 1)]),
-        ("6. Filter chip smoothness", [("Hitch time, chip taps", "Instruments hitches of the app, ms of hitch per s.", "ms/s", S["chip_hitch"], True, 1)]),
-        ("7. Fling smoothness", [("Hitch time, flings", "Instruments hitches of the app, ms of hitch per s.", "ms/s", S["fling_hitch"], True, 1)]),
-        ("8. Memory", [("Peak memory, Activity flings", "Physical footprint peak.", "MB", S["peak_mb"], False, 0),
-                       ("Memory after Activity flings", "Physical footprint.", "MB", S["activity_mb"], False, 0)]),
-    ]
+          f"metrics) or whose per-round IQRs overlap share a letter. App order shuffled per round, seed {', '.join(seeds)}.", ""]
     for h, tabs in sec:
         md.append(f"## {h}\n")
         for t in tabs: md.append(table(*t))
@@ -134,25 +150,13 @@ def main():
     for a in apps:
         ends = lambda val: " ".join(str(val[k].get("state_after", {}).get("thermal", "?")) for k in sorted(val) if k[1] == a)
         md.append(f"| {NAMES[a]} | {ends(mval)} | {ends(fval)} |")
-    # Lynx: accepted timing passes against those discarded for ending warm (the 05:42 amendment)
-    lx = [r for r in mrows if r["app"] == "lynx" and r.get("metrics") and not r.get("discarded")]
-    if lx:
-        md.append("\nLynx timing passes, accepted and discarded (medians):\n")
-        md.append("| Time | Accepted | End state | Launch (ms) | CPU per chip tap (ms) | CPU per fling (ms) | Peak memory (MB) |")
-        md.append("| --- | --- | --- | --- | --- | --- | --- |")
-        for r in lx:
-            g = {(m["test"], m["metric"].split(" (")[0]): float(np.median(m["values"])) for m in r["metrics"] if m["values"]}
-            f = lambda k, sc, d: fmt(g[k] * sc, d) if k in g else "–"
-            md.append(f"| {r['time'][11:19]} | {'yes' if r.get('valid') else 'no'} | {r.get('state_after', {}).get('thermal')} | "
-                      f"{f(('testLaunch', 'Duration'), 1000, 0)} | {f(('testChips', 'CPU Time'), 1000 / 8, 0)} | "
-                      f"{f(('testFling', 'CPU Time'), 1000 / 4, 0)} | {f(('testFling', 'Memory Peak Physical'), 1 / 1024, 0)} |")
     md.append("\nEvery repeat and its reason:\n")
     for kind, r in sorted([("timing", r) for r in mrows] + [("frame", r) for r in frows], key=lambda kr: kr[1]["time"]):
         if not r.get("valid"):
             md.append(f"- {r['time'][11:19]}, round {r['round']}, {NAMES[r['app']]}, {kind} pass, attempt {r['attempt']}"
                       f"{' (make-up)' if r.get('makeup') else ''}: {r.get('discarded') or '; '.join(r.get('errors') or ['failed'])[:240]}")
     (ROOT / f"results/v3/ios/{out}-report.md").write_text("\n".join(md) + "\n")
-    (ROOT / f"results/v3/ios/{out}-summary.json").write_text(json.dumps(S, indent=1))
+    (ROOT / f"results/v3/ios/{out}-summary.json").write_text(json.dumps({t[0]: t[3] for _, tabs in sec for t in tabs}, indent=1))
     print("\n".join(md))
 
 

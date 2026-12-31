@@ -23,6 +23,6 @@
   },
   "devDependencies": {
     "@types/react": "19.3.4",
-    "tsrs": "^7.1.0"
+    "tsrs": "^7.1.1"
   }
 }

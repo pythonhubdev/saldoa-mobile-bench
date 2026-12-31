@@ -15,7 +15,7 @@
     "@legendapp/list": "3.10.0",
     "react": "19.3.1",
     "react-native": "0.89.1",
-    "react-native-loom": "file:vendor/react-native-loom-9dd40472.tgz",
+    "react-native-loom": "file:vendor/react-native-loom-f335db27.tgz",
     "react-native-safe-area-context": "5.11.1"
   },
   "devDependencies": {
@@ -30,7 +30,7 @@
     "@types/react": "^19.3.4",
     "babel-plugin-react-compiler": "^1.0.0",
     "babel-plugin-transform-remove-console": "6.9.4",
-    "tsrs": "^7.1.0"
+    "tsrs": "^7.1.1"
   },
   "engines": {
     "node": ">= 22.11.0"

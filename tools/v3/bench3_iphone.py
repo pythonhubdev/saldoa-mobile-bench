@@ -23,7 +23,7 @@ Checks (METHODOLOGY-v3-ios.md, amendment of 22 December, 23:59):
   so no round is left out without trying again.
 - --resume skips passes that already have a valid row in the output files, so a restarted run continues.
 """
-import argparse, json, os, plistlib, re, shutil, signal, subprocess, sys, tempfile, time
+import argparse, json, os, plistlib, random, re, shutil, signal, subprocess, sys, tempfile, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -212,6 +212,11 @@ def trace_pass(device, bundle, exe, app, dest):
             row["video"]["capture_summary"] = (cap_out or "").strip()[-200:]
         except Exception as e: row["video_error"] = f"{type(e).__name__}: {e}"[:300]
     elif CAPTURE: row["video_error"] = "no screen-capture device (is the iPhone on the cable?)"
+    # Amendment of 31 Dec: launch to content, blank rows and moving time exist only in the recording, so a pass without them
+    # is repeated like any other failed pass.
+    if CAPTURE:
+        need = [k for k in ("launch_to_welcome_ms", "fling_blank_frame_share", "fling_moving_s") if (row.get("video") or {}).get(k) is None]
+        if need: ok = False; row["errors"] = row.get("errors", []) + ["recording: " + (row.get("video_error") or "no " + ", ".join(need))]
     row["launch_host_s"] = launch_host; row["wall_minus_mono_s"] = wall_minus_mono
     if result.exists(): export_shots(result, dest)
     sok, diffs, bad = check_shots(app, dest, ["welcome", "home", "activity"])
@@ -292,7 +297,7 @@ def measure_app(a, app, r, kinds, out, attempts=3, makeup=False):
             if st.get("alerts", 0): problems.append(f"{st['alerts']} system alert(s) on screen before the pass")
             if st.get("lowpower"): problems.append("Low Power Mode on")
             if problems: ok = False; row["errors"] = row.get("errors", []) + problems
-            row = {"app": app, "bundle": bundle, "round": r, "attempt": attempt, "makeup": makeup, "valid": ok, "state": st, **row,
+            row = {"app": app, "bundle": bundle, "round": r, "seed": a.seed, "attempt": attempt, "makeup": makeup, "valid": ok, "state": st, **row,
                    "time": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
             if not ok and attempt < attempts - 1: row["repeated_because"] = "; ".join(row.get("errors") or ["failed"])[:300]
             out[kind].write(json.dumps(row) + "\n"); out[kind].flush()
@@ -311,14 +316,15 @@ def main():
     a.add_argument("--apps", required=True); a.add_argument("--rounds", type=int, default=6); a.add_argument("--first-round", type=int, default=0)
     a.add_argument("--iterations", type=int, default=5); a.add_argument("--shots", action="store_true", help="(always on)")
     a.add_argument("--out", default="iphone-v3"); a.add_argument("--resume", action="store_true")
-    a.add_argument("--kinds", default="metrics,frames")
+    a.add_argument("--kinds", default="metrics,frames"); a.add_argument("--seed", type=int, required=True)
     a = a.parse_args(); apps = a.apps.split(","); kinds = a.kinds.split(",")
     raw = ROOT / "results/v3/ios/raw"; raw.mkdir(parents=True, exist_ok=True)
     out = {k: open(raw / f"{a.out}-{k}.jsonl", "a") for k in ("metrics", "frames")}
     for r in range(a.first_round, a.rounds):
-        order = apps[r % len(apps):] + apps[:r % len(apps)]
-        if r % 2: order.reverse()
-        log(f"round {r}:", ",".join(order))
+        # Amendment of 31 Dec: shuffled per round from a recorded seed (as on Android), not rotated. The order depends only
+        # on the seed, the round and the set of apps, so --resume continues in the same order.
+        order = sorted(apps); random.Random(a.seed * 100 + r).shuffle(order)
+        log(f"round {r} (seed {a.seed}):", ",".join(order))
         for app in order:
             todo = [k for k in kinds if not (a.resume and (r, app, k) in done_set(raw, a.out))]
             if todo: measure_app(a, app, r, todo, out)

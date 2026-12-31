@@ -182,3 +182,29 @@ Added:
 
 Test before the run: React Native and one other app, when the iPhone is connected. The results of these tests stay
 out of the results files.
+
+## Amendment, 31 December 2026, 21:50 IST (iPhone run 2; written before any run-2 data)
+
+The weekend run of the 26 December amendment never took place, so no data exists under it. This run is the first to use
+its measures. That amendment stands, including its checks on the phone before a measure is used, except as changed here.
+
+- **Versions**: the same as Android run 6 (`results/v3/VERSIONS.md`). All 11 apps are new builds, signed again: the old
+  builds no longer exist in the original folder and their free-signing profiles expired on 28 December.
+- **Order.** The app order was rotated and reversed from round to round. It is now shuffled for every round from a
+  recorded seed, as on Android (`run_iphone.sh` needs `SEED`; every row stores it). Seed for this run: 20261231.
+- **A missing recording fails the frame pass.** Launch to content, blank rows and the moving time exist only in the
+  cable recording, so a frame pass without all three is repeated like any other failed pass, and listed.
+- **Recording gaps are reported, not repeated.** The 26 December text repeats a pass whose fling window has a gap longer
+  than two capture intervals. A gap can also be the app itself not drawing, so that rule would discard an app's worst
+  passes. The count is shown per app instead.
+- **Login to Home is not measured.** The analysis has no measure for it, and the recording's clock is tied to the
+  test log only through the login phase it would time.
+- **Memory after returning Home** is read 10 s after the Home tap (the test's code), not about 2 s as written.
+- **Tap to response is not measured.** Its check (touch timestamps proved against the recording) has not been done.
+- **Ranking.** Six tests, equal weights, ties as before (under 8.3 ms apart for times, or overlapping per-round IQRs):
+  1 launch to content; 2 eye toggle hitches; 3 filter chip hitches; 4 fling hitches per second of motion; 5 blank rows;
+  6 memory (its place is the average of peak in Activity, after flings, and after returning Home). Shown, not ranked:
+  first screen change to Welcome drawn, largest blank area, recording interval and gaps. A measure that fails its
+  phone check leaves the ranking, with the reason.
+
+`tools/v3/report3_iphone.py` now reports these measures. The 22-23 December report is kept as written.

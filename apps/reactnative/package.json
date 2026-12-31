@@ -29,7 +29,7 @@
     "@types/react": "^19.3.4",
     "babel-plugin-react-compiler": "^1.0.0",
     "babel-plugin-transform-remove-console": "6.9.4",
-    "tsrs": "^7.1.0"
+    "tsrs": "^7.1.1"
   },
   "engines": {
     "node": ">= 22.11.0"

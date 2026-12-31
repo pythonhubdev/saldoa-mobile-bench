@@ -1,5 +1,11 @@
 # Saldoa bench: React Native + Loom
 
+## Loom f335db2 (31 December 2026, before Android run 6)
+
+Loom `main` **9dd40472485a → f335db27e941** (4 commits; still 0.89.0-rc.4), packed as
+`vendor/react-native-loom-f335db27.tgz`. `loom materialize`, `loom setup` (every step already applied) and `loom doctor`:
+0 problems, 0 warnings. No app code changed.
+
 ## Run 5 update (26 December 2026, evening)
 
 - Loom `main` **0d81600433c6 → 9dd40472485a** (26 Dec; still 0.89.0-rc.4), packed with `bun pm pack` as

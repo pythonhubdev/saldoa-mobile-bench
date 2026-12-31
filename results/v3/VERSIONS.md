@@ -1,5 +1,21 @@
 # v3 versions
 
+## Android run 6, iPhone run 2 and web run 8 (checked 31 December 2026)
+
+Checked with `bun info`, `bun outdated`, GitHub releases and branch heads, crates.io and each framework's own tool.
+Changed in bold; the rest is as in run 5 below. New tools are in this clone's `.toolchains`, not in the home folder.
+
+| Piece | Run 5 | This run |
+| - | - | - |
+| One | 3.26.1 | **3.30.2** (3.26.1 kept as `.toolchains/one/bin/one-3.26.1`) |
+| NSH (TS and Rust) | 0.11.1 (9b9260c) | **0.12.0** (7b4d3a7), CLI in `.toolchains/nsh-0.12.0`; Rust app: nsh-core and nsh-macros 0.12.0 |
+| Rune | dev fe9b5cfd5409 | **dev 61abf8ebde4b** (31 Dec, head of `dev`; 1,043 commits), CLI from the same commit in `.toolchains/rune` |
+| react-native-loom | main 9dd40472485a | **main f335db27e941** (4 commits; still 0.89.0-rc.4), `vendor/react-native-loom-f335db27.tgz` |
+| tsrs (type checks only) | 7.1.0 | **7.1.1** |
+| Flutter, DartNative, Whisker, React Native, Legend List, Lynx SDK, NitroUI, bun | 3.50.4, 1.17.0, 0.19.7, 0.89.1, 3.10.0, 4.3.0, 0.8.0, 1.5.0 | unchanged (latest; NitroUI still pins React 19.3.0) |
+
+All 11 mobile apps are new builds, including the unchanged ones: run 5's files no longer exist.
+
 ## Android run 5 (checked 26 December 2026, 18:15 IST)
 
 Every framework was checked again for a newer release before run 5 (`bun info`, `bun outdated`, GitHub releases and

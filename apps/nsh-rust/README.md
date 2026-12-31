@@ -2,6 +2,13 @@
 
 SPEC2.md in NSH (longbridge/nsh), the whole app written in Rust (`src/lib.rs`, `src/data.rs`; `nsh.json` `"root"`).
 
+## NSH 0.12.0 (31 December 2026, before Android run 6)
+
+NSH **0.11.1 → 0.12.0** (7b4d3a7), CLI in this clone's `.toolchains/nsh-0.12.0`. `nsh-core = "0.12.0"` (lock: nsh-core, nsh-macros 0.12.0). It has a long list of behaviour
+changes (github.com/longbridge/nsh releases, v0.12.0). Those that could touch this app: percentages and `aspectRatio` in
+content-sized boxes, exact `lineHeight` on iOS for fonts with a line gap, the default spring ending at 701 ms instead of
+531 ms, and the borders of a `List` taking room. No app code changed.
+
 ## Run 5 update (26 December 2026, evening)
 
 - NSH **0.11.0 → 0.11.1**: `nsh-core = "0.11.1"` (lock: nsh-core, nsh-macros 0.11.1; read-fonts 0.47.0 and skrifa
