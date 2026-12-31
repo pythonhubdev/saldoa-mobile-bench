@@ -114,6 +114,17 @@ scored best there, 7–8). Every other build shows blank in under 1% of fling fr
 The pick is unchanged: **TanStack Start (React)**, with One close behind. One's blank rows during fast flings are the
 one visible quality gap the round-1 method missed.
 
+## Amendment for round 3 (31 December 2026, 21:50 IST, written before measuring)
+
+Round 3 is run 8: all 7 builds, 5 rounds, round 2's method and ranking (`--method=2`) with no change to the harness's
+measures, on the same Mac. Changes from run 7:
+
+- **Versions**: One 3.30.2, NSH 0.12.0, Octane 0.46.0 (`@octanejs/tanstack-start` 0.2.45, `-router` 0.3.32, `-virtual`
+  0.1.95), TanStack Virtual 3.15.7, tsrs 7.1.1. TanStack Start 1.170.3, Router 1.172.1, React 19.3.1, Vite 8.4.6 and
+  vite-plus 1.12.0 are unchanged. All 7 builds are new; run 7's are kept in `builds/run7`.
+- **Order**: a new shuffle seed, 20261231 (run 7: 2112).
+- **Browser**: unchanged, Chrome 159.0.8154.113 (as stored in run 7's rows), Playwright 1.66.1. Run script: `harness/run8.sh`.
+
 ## Setup
 
 | | |
