@@ -1,8 +1,8 @@
 #!/bin/zsh
 # Launch-metric probe: N runs of testLaunch (1 measured launch) per app; for each run the metric value (or EMPTY)
 # and XCTest's own launch-to-idle time of the measured launch.
-cd /Users/vetrichelvan/Documents/Projects/Startups/Saldoa/saldoa-mobile-bench
-D=00008130-000C18D63EA0001C; S=/private/tmp/claude-501/s/559225836981/scratchpad/lprobe; mkdir -p $S
+cd "${0:A:h}/../.."
+D=00008130-000C18D63EA0001C; S=${SCRATCH:-$PWD/../scratch}/lprobe; mkdir -p $S
 X=$(ls tools/ios-runner/build/dev/Build/Products/*.xctestrun)
 for app in ${=APPS}; do
   .toolchains/venv/bin/python -c "

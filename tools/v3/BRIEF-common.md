@@ -1,6 +1,6 @@
 # v3 build brief (shared by every framework)
 
-Repo: /Users/vetrichelvan/Documents/Projects/Startups/Saldoa/saldoa-mobile-bench, branch `v3` (already checked out).
+Repo: the clone this file is in (~/Documents/framework-benchmarks/mobile), branch `bench-2026-12-31` (already checked out).
 The app spec is SPEC2.md (three screens: Welcome with the plain logo, Home, Activity with 10,000 rows). Read it first.
 The v2 app for each existing framework is in apps/<name>; read its README and the "Known unfairness" notes in METHODOLOGY.md.
 
@@ -27,7 +27,7 @@ Rules
 Phone (shared; one user at a time)
 - A Mi 11X Pro is attached (serial a1a0b6a7). `adb shell input` is refused there. Use ONLY tools/v3/dev.sh, which takes a
   lock: `tools/v3/dev.sh install results/builds/v3/<app>.apk`, then
-  `tools/v3/dev.sh shot <package> /private/tmp/<app>-v3` (cold start, taps Log in, taps the Activity tab; writes
+  `tools/v3/dev.sh shot <package> ../scratch/<app>-v3` (cold start, taps Log in, taps the Activity tab; writes
   -welcome/-home/-activity PNGs and prints markers/crash lines). Look at the screenshots: every screen must match SPEC2
   (layout, fonts, icons, colours) and the Activity screenshot must show NO magenta. `tools/v3/dev.sh log <package>`
   shows recent log lines. Do not hold the phone for long and do not run benchmarks.
