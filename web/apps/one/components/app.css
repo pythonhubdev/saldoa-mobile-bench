@@ -1,0 +1,18 @@
+/* Saldoa benchmark app (SPEC2.md): fonts and the Welcome entrance. */
+@font-face { font-family: Geist; src: url('./fonts/Geist-Regular.woff2') format('woff2'); }
+@font-face { font-family: GeistMedium; src: url('./fonts/Geist-Medium.woff2') format('woff2'); }
+@font-face { font-family: GeistSemiBold; src: url('./fonts/Geist-SemiBold.woff2') format('woff2'); }
+@font-face { font-family: GeistMono; src: url('./fonts/GeistMono-Regular.woff2') format('woff2'); }
+@font-face { font-family: GeistMonoMedium; src: url('./fonts/GeistMono-Medium.woff2') format('woff2'); }
+@font-face { font-family: GeistMonoSemiBold; src: url('./fonts/GeistMono-SemiBold.woff2') format('woff2'); }
+@font-face { font-family: SourceSerif; src: url('./fonts/SourceSerif4Display-Regular.woff2') format('woff2'); }
+@font-face { font-family: SourceSerifItalic; src: url('./fonts/SourceSerif4Display-It.woff2') format('woff2'); }
+@font-face { font-family: SaldoaIcons; src: url('./fonts/SaldoaIcons.woff2') format('woff2'); }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Web only: drop the browser default 8px body margin, as the other web ports do. */
+html, body { margin: 0; padding: 0; }

@@ -1,0 +1,16 @@
+# Rebuildable outputs and caches stay on disk but out of git (builds/ alone is 100+ MB, mostly Rune's wasm).
+builds/
+node_modules/
+apps/rune/target*/
+apps/*/dist/
+apps/*/.output/
+apps/*/.tanstack/
+apps/*/.nsh/
+apps/one/.one/
+apps/nsh-rust/target/
+*.orig-2026-12-21
+.DS_Store
+.toolchains/
+apps/*/build/
+apps/*/.dart_tool/
+apps/*/*.iml

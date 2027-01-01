@@ -1,0 +1,39 @@
+name: saldoa_bench
+description: Saldoa benchmark app (SPEC2.md) in Flutter.
+publish_to: 'none'
+version: 2.0.0+1
+
+environment:
+  sdk: ^3.14.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+
+flutter:
+  fonts:
+    - family: Geist
+      fonts:
+        - asset: assets/fonts/Geist-Regular.ttf
+        - asset: assets/fonts/Geist-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Geist-SemiBold.ttf
+          weight: 600
+    - family: GeistMono
+      fonts:
+        - asset: assets/fonts/GeistMono-Regular.ttf
+        - asset: assets/fonts/GeistMono-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/GeistMono-SemiBold.ttf
+          weight: 600
+    - family: SourceSerif
+      fonts:
+        - asset: assets/fonts/SourceSerif4Display-Regular.ttf
+        - asset: assets/fonts/SourceSerif4Display-It.ttf
+          style: italic
+    - family: SaldoaIcons
+      fonts:
+        - asset: assets/fonts/SaldoaIcons.ttf

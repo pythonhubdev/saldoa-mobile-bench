@@ -1,0 +1,140 @@
+{
+ "name": "flutter",
+ "browser": "159.0.8154.113",
+ "errors": [],
+ "console": [],
+ "welcome_marker": true,
+ "page": {
+  "crossOriginIsolated": false,
+  "sab": false,
+  "reloads": "navigate",
+  "fcp": true
+ },
+ "initial_files": [
+  {
+   "url": "/flutter_bootstrap.js",
+   "mime": "text/javascript",
+   "status": 200,
+   "before_welcome": true
+  },
+  {
+   "url": "/canvaskit/chromium/canvaskit.js",
+   "mime": "text/javascript",
+   "status": 200,
+   "before_welcome": true
+  },
+  {
+   "url": "/canvaskit/chromium/canvaskit.wasm",
+   "mime": "application/wasm",
+   "status": 200,
+   "before_welcome": true
+  },
+  {
+   "url": "/main.dart.js",
+   "mime": "text/javascript",
+   "status": 200,
+   "before_welcome": true
+  },
+  {
+   "url": "/assets/assets/fonts/Geist-Regular.ttf",
+   "mime": "font/ttf",
+   "status": 200,
+   "before_welcome": true
+  },
+  {
+   "url": "/assets/assets/fonts/Geist-SemiBold.ttf",
+   "mime": "font/ttf",
+   "status": 200,
+   "before_welcome": true
+  },
+  {
+   "url": "/assets/assets/fonts/GeistMono-Regular.ttf",
+   "mime": "font/ttf",
+   "status": 200,
+   "before_welcome": true
+  },
+  {
+   "url": "/assets/assets/fonts/Geist-Medium.ttf",
+   "mime": "font/ttf",
+   "status": 200,
+   "before_welcome": true
+  },
+  {
+   "url": "/assets/assets/fonts/GeistMono-Medium.ttf",
+   "mime": "font/ttf",
+   "status": 200,
+   "before_welcome": true
+  },
+  {
+   "url": "/assets/assets/fonts/GeistMono-SemiBold.ttf",
+   "mime": "font/ttf",
+   "status": 200,
+   "before_welcome": true
+  },
+  {
+   "url": "/assets/assets/fonts/SourceSerif4Display-Regular.ttf",
+   "mime": "font/ttf",
+   "status": 200,
+   "before_welcome": true
+  },
+  {
+   "url": "/assets/assets/fonts/SaldoaIcons.ttf",
+   "mime": "font/ttf",
+   "status": 200,
+   "before_welcome": true
+  },
+  {
+   "url": "/assets/assets/fonts/SourceSerif4Display-It.ttf",
+   "mime": "font/ttf",
+   "status": 200,
+   "before_welcome": true
+  },
+  {
+   "url": "/assets/fonts/fallback/Roboto-Regular.ttf",
+   "mime": "font/ttf",
+   "status": 200,
+   "before_welcome": true
+  }
+ ],
+ "shots": {
+  "welcome": "check/flutter-welcome.png",
+  "home": "check/flutter-home.png",
+  "hidden": "check/flutter-home-hidden.png",
+  "activity": "check/flutter-activity.png",
+  "scrolled": "check/flutter-activity-scrolled.png"
+ },
+ "home_marker": true,
+ "eye_tap_changed_screen": true,
+ "activity_marker": true,
+ "magenta_at_rest_pct": 0,
+ "chips": [
+  true,
+  true,
+  true,
+  true
+ ],
+ "fling_scrolled": true,
+ "magenta_after_fling_pct": 0,
+ "drag_scrolled": true,
+ "blank": {
+  "control": {
+   "frames": 81,
+   "blank_frames": 81,
+   "max_blank_pct": 7.04
+  },
+  "drag": {
+   "frames": 188,
+   "blank_frames": 0,
+   "max_blank_pct": 0
+  },
+  "fling": {
+   "frames": 415,
+   "blank_frames": 0,
+   "max_blank_pct": 0
+  }
+ },
+ "memory": {
+  "renderer_rss_mb": 336,
+  "gpu_rss_mb": 89
+ }
+}

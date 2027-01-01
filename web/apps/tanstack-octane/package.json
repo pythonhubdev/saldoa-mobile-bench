@@ -1,0 +1,22 @@
+{
+  "name": "saldoa-tanstack-octane",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "tsrs --noEmit --fast && vite build",
+    "typecheck": "tsrs --noEmit --fast"
+  },
+  "dependencies": {
+    "@octanejs/tanstack-router": "^0.3.28",
+    "@octanejs/tanstack-start": "^0.2.41",
+    "@octanejs/tanstack-virtual": "^0.1.91",
+    "octane": "^0.42.0"
+  },
+  "devDependencies": {
+    "@tsrx/oxc": "^0.24.0",
+    "tsrs": "^7.1.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  }
+}
