@@ -498,6 +498,34 @@ const renderItem = (item: Item) => {
 }
 const keyOf = (it: Item) => it.key
 
+// Rows kept mounted around the viewport. One's web VirtualList keeps its `overscan` rows only behind the scroll, none
+// ahead (3.26.1 to 3.32.0), so a downward fling shows gaps. `pinnedIndices` keeps NEAR rows ready on both sides; it
+// follows onScrollOffsetChange because onRange reports in a low-priority update, too late on fast flings.
+const NEAR = 16, STEP = 4, IN_VIEW = 12
+const rowHeight = (it: Item) => (it.kind === 'summary' ? 62 : it.kind === 'header' ? 52 : 65 + (it.last ? 1 : 0))
+function useNearRows(items: Item[]) {
+  const tops = useMemo(() => {
+    const out = new Float64Array(items.length + 1)
+    for (let i = 0; i < items.length; i++) out[i + 1] = out[i] + rowHeight(items[i])
+    return out
+  }, [items])
+  const [first, setFirst] = useState(0)
+  const onOffset = useCallback((y: number) => {
+    let lo = 0, hi = tops.length - 1
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1
+      if (tops[mid] <= y) lo = mid
+      else hi = mid - 1
+    }
+    setFirst(Math.floor(lo / STEP) * STEP)
+  }, [tops])
+  const near = useMemo(() => {
+    const from = Math.max(0, first - NEAR), to = Math.min(items.length, first + IN_VIEW + NEAR)
+    return Array.from({ length: Math.max(0, to - from) }, (_, i) => from + i)
+  }, [first, items.length])
+  return { near, onOffset }
+}
+
 function Chip({ i, on, onTap }: { i: number; on: boolean; onTap: (i: number) => void }) {
   return (
     <button type="button" onClick={() => onTap(i)} style={{ ...plain, ...row, height: 32, boxSizing: 'border-box', paddingLeft: 12, paddingRight: 12, gap: 8, borderRadius: 999, backgroundColor: on ? text : surface, border: `1px solid ${on ? text : border}` }}>
@@ -513,6 +541,7 @@ const Activity = memo(function Activity() {
   const [query, setQuery] = useState('')
   const items = useMemo(() => buildItems(filter, query), [filter, query])
   const list = useRef<VirtualListHandle>(null)
+  const { near, onOffset } = useNearRows(items)
   const update = useCallback((nf: number, q: string) => {
     setFilter(nf)
     setQuery(q)
@@ -541,7 +570,7 @@ const Activity = memo(function Activity() {
       <div style={{ ...row, padding: '12px 16px 16px', gap: 8 }}>
         {[0, 1, 2, 3].map((i) => <Chip key={i} i={i} on={filter === i} onTap={(n) => update(n, query)} />)}
       </div>
-      <UI.VirtualList ref={list} items={items} itemKey={keyOf} renderItem={renderItem} estimatedRowHeight={65} footer={<div {...sx.footer} />} style={{ flex: 1, backgroundColor: '#FF00FF' }} />
+      <UI.VirtualList ref={list} items={items} itemKey={keyOf} renderItem={renderItem} estimatedRowHeight={65} pinnedIndices={near} onScrollOffsetChange={onOffset} footer={<div {...sx.footer} />} style={{ flex: 1, backgroundColor: '#FF00FF' }} />
     </div>
   )
 })

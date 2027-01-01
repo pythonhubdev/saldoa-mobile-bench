@@ -1,7 +1,7 @@
 import type { OneProjectOptions } from 'one'
 
 export default {
-  web: { defaultRenderMode: 'ssg' },
+  web: { defaultRenderMode: 'ssg', inlineLayoutCSS: true },
   app: { name: 'SaldoaOne', version: '1.0.0' },
   react: { compiler: true },
   native: {

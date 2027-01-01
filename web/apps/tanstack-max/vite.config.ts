@@ -15,7 +15,7 @@ export default defineConfig({
     reportCompressedSize: true,
   },
   plugins: [
-    tanstackStart({ prerender: { enabled: true, crawlLinks: false }, pages: [{ path: '/' }] }),
+    tanstackStart({ server: { build: { inlineCss: true } }, prerender: { enabled: true, crawlLinks: false }, pages: [{ path: '/' }] }),
     viteReact({ babel: { plugins: ['babel-plugin-react-compiler'] } }),
   ],
 })

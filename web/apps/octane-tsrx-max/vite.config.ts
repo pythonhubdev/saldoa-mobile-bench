@@ -10,5 +10,5 @@ export default defineConfig({
     cssMinify: 'lightningcss',
     modulePreload: { polyfill: false },
   },
-  plugins: [tanstackStart({ prerender: { enabled: true, crawlLinks: false }, pages: [{ path: '/' }] })],
+  plugins: [tanstackStart({ server: { build: { inlineCss: true } }, prerender: { enabled: true, crawlLinks: false }, pages: [{ path: '/' }] })],
 })

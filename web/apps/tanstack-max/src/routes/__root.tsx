@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import css from '../app/app.css?url'
+import '../app/app.css'
 
 export const Route = createRootRoute({
   head: () => ({
@@ -10,7 +10,6 @@ export const Route = createRootRoute({
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
       { title: 'Saldoa' },
     ],
-    links: [{ rel: 'stylesheet', href: css }],
   }),
   shellComponent: RootDocument,
 })

@@ -25,3 +25,9 @@ Bench build rule: the VirtualList's style has `backgroundColor: #FF00FF`; each i
 (cards inset 16 inside that), the footer is a 32 tall bg block. One lays rows out at fractional pixels
 (52 dp = 114.4 px at density 2.2) and anti-aliases each row's clip edge, so a 1 px blended seam (about
 rgb(245,182,237), not #FF00FF) shows at some row boundaries. Rows clip their content, so it cannot be covered.
+
+## Run 9 (2 January 2027)
+
+One 3.32.0. `web.inlineLayoutCSS: true`, and the Activity list keeps 16 rows mounted on each side with `pinnedIndices` and
+`onScrollOffsetChange` (`useNearRows` in `components/App.tsx`), because the web `VirtualList` mounts no `overscan` rows
+ahead of the scroll. See "Amendment for run 9" in `results/web/README.md`.

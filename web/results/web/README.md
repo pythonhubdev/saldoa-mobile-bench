@@ -203,6 +203,32 @@ or dropped. Same method and ranking as run 7. Data: `results/mac-run8.jsonl`. On
 
 The pick is unchanged and firmer: **TanStack Start (React)**, now ahead of One as built as well.
 
+## Amendment for run 9 (2 January 2027, 00:06 IST, written before measuring)
+
+Run 9 compares the three max builds only (TanStack Start max, One max, Octane max), after one round of optimising them.
+5 rounds, new seed 20270102, same harness, measures, Chrome and ranking (`--method=2`) as run 8, same framework versions.
+The as-built apps and NSH are not run again and not changed. Run 8's max builds are kept in `builds/run8`.
+
+Changes to the builds:
+
+- **All three: CSS inside the page** instead of a separate file (One `web.inlineLayoutCSS`; TanStack and Octane
+  `server.build.inlineCss`, which TanStack marks experimental). TanStack's page also imports its CSS normally instead of
+  linking it by hand, otherwise it was sent twice. Short check before this run (4 loads each, not results): One
+  1,717 → 1,655 ms, TanStack 1,485 → 1,474 ms, Octane 1,719 → 1,709 ms.
+- **One only: rows kept ready on both sides of the list.** One's web `VirtualList` keeps its `overscan` rows only behind
+  the scroll and none ahead, in 3.26.1 and 3.32.0: at rest there are 10 rows with 11 px ready below, whether `overscan`
+  is 2, 8 or 32. This is why One went blank in about 28% of fling frames. `apps/one-max` now uses two documented list
+  props, `pinnedIndices` and `onScrollOffsetChange`, to keep 16 rows mounted on each side, using the same fixed row
+  heights the TanStack and Octane apps give their lists (those keep 4 rows each side and were already under 1% blank).
+  8 and 16 rows were tried for one round each (14 and 6 blank frames of about 1,790); 16 was chosen. No other app's list
+  was tuned in this step.
+
+So in run 9 "max" no longer means "same app code" for One: its list has about 30 lines more. Places are among three
+apps, so they can't be compared with run 8's seven-app places; run 8 is ranked again with `--apps` for the same three.
+Tried and not used: One's `skewProtection: false`, `linkPrefetch: false` and `devtools: false` (no change to
+JavaScript size; the first also no change to load time), larger `overscan`, `itemType` and `measurement="exact"`
+(still 12-31% blank on slow or fast flings).
+
 ## Setup
 
 | | |
