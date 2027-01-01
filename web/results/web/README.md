@@ -351,6 +351,25 @@ is a method change and needs its own amendment before measuring.
 **Flutter** (code and both builds copied from the original web repo): both pass the function check here too, 0 errors.
 One cold load each: Flutter 13.4 s (2,530 KB), Flutter max 10.5 s (1,953 KB).
 
+## Amendment for run 10 (2 January 2027, 01:37 IST, written before measuring)
+
+Run 10 measures only the two new builds: **NSH max** (`apps/nsh-max`) and **Octane on its own app layer**
+(`apps/octane-app-max`). 5 rounds, seed 20270103; same harness, measures, CPU and network settings and ranking rules as run 9.
+
+- **The older builds are not run again.** NSH max is compared with NSH in run 8, Octane on its app layer with Octane max in
+  run 9, and both with TanStack Start max in run 9. These are comparisons between sessions, not within one. TanStack
+  Start max, the same framework version in runs 8 and 9, shows how far sessions drift: cold 1,480 and 1,484 ms,
+  first tap 174 and 164 ms, Home 54 and 60 ms, memory 345 and 348 MB. Differences of about that size are not counted
+  as improvements.
+- **Cold servers send normal caching headers** (`CACHE=1`) instead of `no-store`. Each cold load still starts in a fresh browser
+  with an empty cache. Without this, NSH's frame downloads its preloaded scripts a second time. One check load per build,
+  no-store then normal: NSH 10,854 and 10,624 ms, NSH max 8,738 and 7,730, Octane max 1,705 and 1,728, Octane app layer
+  1,295 and 1,319. So NSH max gains about 1 s from the header and its preloads together; the others stay within about
+  0.2 s.
+- **Octane on its app layer** is a different setup from Octane max: same app code and Octane version, but no TanStack Start. The
+  extra stylesheet request found in the prototype is fixed (one CSS file, inside the page), and its three scripts are
+  preloaded.
+
 ## Setup
 
 | | |

@@ -1,0 +1,18 @@
+{
+ "name": "saldoa-octane-app-max",
+ "private": true,
+ "type": "module",
+ "dependencies": {
+  "@octanejs/tanstack-virtual": "^0.1.95",
+  "octane": "^0.46.1"
+ },
+ "devDependencies": {
+  "@octanejs/vite-plugin": "^0.10.2",
+  "@tsrx/oxc": "0.24.0",
+  "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
+  "vite-plus": "1.12.0"
+ },
+ "overrides": {
+  "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000"
+ }
+}
