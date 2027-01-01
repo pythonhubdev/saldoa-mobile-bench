@@ -8,6 +8,8 @@ The final comparison is **TypeScript only**: TanStack Start (React), TanStack St
 NSH (TS). Rust-based options (NSH Rust, Rune) were measured earlier and are summarised in the appendix. They are out
 of scope because the web app should be written in TypeScript.
 
+**Latest results: [run 8, 1 January 2027](#round-3-results-run-8-1-january-2027-21192329-ist).** Older runs are kept below as they were written.
+
 ## Verdict (web): run 6, latest versions (22 December)
 
 Run 6 (22 December, 16:45–18:09 IST) used One 3.19.0, octane 0.43.1 and @vitejs/plugin-react 6.4.0; every other package was already at its latest version in run 5. All 7 builds ran in one session: 5 rounds, seed 2112, 35/35 rows, 42/42 taps, 0 errors. Data: `results/mac-run6.jsonl`. Run 5 (One 3.18.1, octane 0.43.0) is kept as `results/mac-run5.jsonl`. Every median in run 6 is within run-to-run noise of run 5, so the One and Octane updates made no measurable difference. TanStack and NSH rebuilt to identical file hashes.
@@ -132,6 +134,74 @@ Versions were checked again before the trial. Changed: **One 3.30.2 → 3.32.0**
 release. Six builds were made again (all except NSH) and all seven passed the screen check. One's notes list no change to
 web lists or start-up. The trial (`trial-web8`, one round) checks the harness and gives the run time. Its numbers are not
 used in the results.
+
+## Round 3 results: run 8 (1 January 2027, 21:19–23:29 IST)
+
+All 7 builds, 5 rounds, seed 20261231: 35/35 rows, 42/42 taps in every row, 0 errors, no missing values, no run repeated
+or dropped. Same method and ranking as run 7. Data: `results/mac-run8.jsonl`. One round was run first as a trial
+(`trial-web8`) and is not used here.
+
+| | TanStack Start | TanStack max | Octane .tsrx | Octane max | One | One max | NSH (TS) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| First paint (FCP), shown | 356 ms | 364 ms | 364 ms | 360 ms | 440 ms | 432 ms | 10,812 ms |
+| Welcome ready, ranked | 2,130 ms | **1,480 ms** | 2,370 ms | 1,722 ms | 2,380 ms | 1,720 ms | 10,811 ms |
+| Initial JS, gzip (files), shown | 128 KB (2) | 128 KB (2) | 189 KB (2) | 190 KB (2) | 157 KB (13) | 157 KB (13) | 172 KB (12) + 1.60 MB wasm |
+| Warm Welcome | 212 ms | 216 ms | 228 ms | 233 ms | 229 ms | 227 ms | 321 ms |
+| First working tap | 167 ms | 174 ms | 190 ms | 185 ms | 185 ms | 144 ms | 440 ms |
+| Chip tap: first / settled p50 | 23.0 / 23.0 | 23.2 / 23.2 | 23.0 / 23.0 | 23.3 / 23.3 | 26.1 / 42.3 | 25.7 / 41.7 | 42.8 / 54.9 |
+| Blank fling frames (of ~1,780) | 9 | 13 | 14 | 9 | **508** | **506** | 7 |
+| Largest blank area in a frame | 19% | 17% | 21% | 17% | 50% | 51% | 17% |
+| Blank drag frames | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Chrome missing-content flag (round 1's test 6), shown | 15 | 19 | 20 | 19 | 11 | 11 | 18 |
+| Renderer memory | 376 MB | 345 MB | 387 MB | 380 MB | 351 MB | 346 MB | 420 MB |
+
+**Ranking** (`rank_web.py --method=2`, 8 tests, equal weight):
+
+| App | Average place (run 7) | Place range (drop one test) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TanStack Start max | 1.06 (1.06) | 1–1 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.5 | 1.0 | 1.0 |
+| One max | 1.56 (1.44) | 2–5 | 2.0 | 1.0 | 1.0 | 1.0 | 2.0 | 3.5 | 1.0 | 1.0 |
+| Octane .tsrx max | 1.69 (1.81) | 2–4 | 2.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.5 | 1.0 | 5.0 |
+| TanStack Start | 1.81 (1.94) | 3–4 | 4.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.5 | 1.0 | 4.0 |
+| Octane .tsrx | 2.19 (2.31) | 4–6 | 5.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.5 | 1.0 | 6.0 |
+| One | 2.19 (1.94) | 5–6 | 5.0 | 1.0 | 1.0 | 1.0 | 2.0 | 3.5 | 1.0 | 3.0 |
+| NSH (TS) | 4.88 (4.94) | 7–7 | 7.0 | 7.0 | 7.0 | 7.0 | 2.0 | 1.0 | 1.0 | 7.0 |
+
+- As built: TanStack Start 1.19, One 1.50, Octane 1.56, NSH (TS) 2.94. In run 7 One led, 1.19 to 1.31.
+- Max builds: TanStack Start max 1.06, One max 1.38, Octane max 1.44, NSH (TS) 3.03.
+- Clear places: TanStack Start max is first and NSH last whichever test is dropped. Among the as-built apps, TanStack
+  Start is also first whichever test is dropped. The five apps between first and last overlap, so their order is not
+  firm. One and Octane as built tie at 2.19.
+
+**What changed since run 7**
+
+- **One's cold load is slower**: 1,904 → 2,380 ms (+25%) as built, 1,535 → 1,720 ms (+12%) in the max build. All five
+  rounds of each agree. Both builds were loaded again in one session afterwards (`harness/diag_one_cold.cjs`, 3 loads
+  each, `results/diag-one-cold-run8.txt`): the One 3.26.1 build still took 1,901–1,919 ms and the 3.32.0 build
+  2,367–2,382 ms, so the cause is the new build and not the Mac. Initial JS grew 15% and is split into 13 files, up from
+  9. This server speaks HTTP/1.1, where Chrome opens 6 connections per site, so the extra files queue behind the fonts:
+  the largest JS file is requested at about 1.4 s, up from 0.4 s. The max build's fonts are smaller, so it loses less.
+  A host with HTTP/2 or HTTP/3 may lose less too. That was not measured.
+- **One leaves the tap tie (test 5)** by a small margin. Its chip settled at 39.9–40.1 ms and now at 41.7–42.3 ms. That
+  moves its gap to the next app from just under the 16.7 ms tie limit to just over it. Read it as the same behaviour as in run 7.
+- **One still draws blank rows on fast flings**: about 28% of frames (run 7: 31%). Every other app is under 1%.
+- **NSH 0.12.0**: cold Welcome 10,451 → 10,811 ms (+3%), with 5% more wasm and 15% more JS. Its first working tap went
+  from 358 to 440 ms, but run 7's rounds ranged from 276 to 487 ms, so that is not a firm change.
+- **Octane 0.46.1 and TanStack**: every timed result is within noise of run 7.
+- **Renderer memory is 15–18 MB higher in all 7 apps**, including TanStack Start, whose framework version did not change.
+  That points to the Mac and not the frameworks; the cause was not found. Compare memory inside one run only. The order is unchanged.
+
+**Limits of this run**
+
+- One Mac, desktop Chrome with CPU x4 and a simulated slow network; not a phone.
+- Blank rows and dropped frames come from scripted flings. Small blank counts (7–14 frames) are not a ranking signal
+  by themselves.
+- First working tap swings between about 50 and 190 ms for One max and Octane max. Treat those apps as tied.
+- The Mac was on AC power with no heat warnings. Docker, ClickUp, Crest and Hermes were closed; a small Hermes helper,
+  JetBrains Toolbox, Spaceman and the Claude app stayed open.
+- Run 7 and run 8 differ in several packages at once. Only One's cold load was checked old against new in one session.
+
+The pick is unchanged and firmer: **TanStack Start (React)**, now ahead of One as built as well.
 
 ## Setup
 
