@@ -1,8 +1,8 @@
 #!/bin/bash
 # Unsigned iPhone (device) release builds of the v3 apps, each with its framework's own iOS command; then
-# tools/build/sign.sh signs each one for the phone. Logs: $LOGS (default $B/../logs/ios-build).
+# tools/build/sign.sh signs each one for the phone. Logs: $LOGS (default $B/logs/ios-build).
 # Usage: tools/build/ios_device_v3.sh [app ...]   (Lynx and Rune: see their READMEs)
-B=$(cd "$(dirname "$0")/../.." && pwd); T=$B/.toolchains; LOGS=${LOGS:-$B/../logs/ios-build}; mkdir -p "$LOGS"
+B=$(cd "$(dirname "$0")/../.." && pwd); T=$B/.toolchains; LOGS=${LOGS:-$B/logs/ios-build}; mkdir -p "$LOGS"
 export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 SDK=$(xcrun --sdk iphoneos --show-sdk-path)
 export BINDGEN_EXTRA_CLANG_ARGS_aarch64_apple_ios="-isysroot $SDK" XDG_CONFIG_HOME=$HOME/.config

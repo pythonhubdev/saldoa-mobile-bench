@@ -5,7 +5,7 @@
 set -u; cd "$(dirname "$0")"; W=$(cd ../.. && pwd)
 OUT=${OUT:-mac-run9}; ROUNDS=${ROUNDS:-5}; SEED=20270102
 [ -e ../results/$OUT.jsonl ] && { echo "$OUT already has data; pick a new name"; exit 1; }
-export PY=$W/mobile/.toolchains/venv/bin/python TMPDIR=$W/scratch/web-tmp; mkdir -p "$TMPDIR" "$W/logs/web-serve"
+export PY=$W/.toolchains/venv/bin/python TMPDIR=$W/scratch/web-tmp; mkdir -p "$TMPDIR" "$W/logs/web-serve"
 rm -f "$W"/logs/web-serve/*.log; pids=(); stop() { kill "${pids[@]}" 2>/dev/null; }; trap stop EXIT INT TERM
 for s in tanstack-max:4112 octane-tsrx-max:4113 one-max:4114; do
   a=${s%:*}; p=${s#*:}

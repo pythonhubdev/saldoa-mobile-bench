@@ -27,3 +27,14 @@ tools/keepawake/out/
 results/v3/ios/data/
 results/v3/ios/shots/
 tools/v3/iphone_screenrec
+
+# This workspace
+local.env
+logs/
+scratch/
+.claude/
+skills-lock.json
+tools/gesture/out/
+# Web run logs are part of the results
+!web/results/*.log
+!web/results/aborted/*.log

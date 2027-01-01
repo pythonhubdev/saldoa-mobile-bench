@@ -333,7 +333,7 @@ again (8.69 s instead of 7.72 s). Each cold load is a fresh browser with an empt
 cold. TanStack max is the same either way (1,482 ms). If NSH max joins a run, all cold servers should send normal headers; that
 is a method change and needs its own amendment before measuring.
 
-**Octane options** (prototypes in the workspace's `scratch/oct-exp`, not added as builds), from octanejs.dev/llms.txt and its docs:
+**Octane options** (prototypes, not added as builds), from octanejs.dev/llms.txt and its docs:
 
 | Octane 0.46.1, same app code | JS gzip | Cold Welcome |
 | --- | ---: | ---: |
@@ -348,7 +348,7 @@ is a method change and needs its own amendment before measuring.
   tie for first, and Welcome is all on the first screen.
 - The app-layer build requests its CSS again even though it is inlined, which adds about 0.15 s. Not fixed here.
 
-**Flutter** (commit d1fee48 and both builds copied from the original web repo): both pass the function check here too, 0 errors.
+**Flutter** (code and both builds copied from the original web repo): both pass the function check here too, 0 errors.
 One cold load each: Flutter 13.4 s (2,530 KB), Flutter max 10.5 s (1,953 KB).
 
 ## Setup

@@ -2,7 +2,8 @@
 # Launch-metric probe: N runs of testLaunch (1 measured launch) per app; for each run the metric value (or EMPTY)
 # and XCTest's own launch-to-idle time of the measured launch.
 cd "${0:A:h}/../.."
-D=00008130-000C18D63EA0001C; S=${SCRATCH:-$PWD/../scratch}/lprobe; mkdir -p $S
+[ -f local.env ] && . ./local.env
+D=${DEVICE:?set DEVICE, or put it in local.env}; S=${SCRATCH:-$PWD/scratch}/lprobe; mkdir -p $S
 X=$(ls tools/ios-runner/build/dev/Build/Products/*.xctestrun)
 for app in ${=APPS}; do
   .toolchains/venv/bin/python -c "

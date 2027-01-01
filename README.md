@@ -1,4 +1,19 @@
-# Saldoa mobile framework benchmark
+# Saldoa framework benchmarks
+
+The same app (SPEC2.md: Welcome, Home and an Activity list with 10,000 rows) built in many frameworks and measured on real
+phones and in Chrome. These are results for this app's screens, not a general ranking.
+
+| Where | What | Latest results and method |
+| --- | --- | --- |
+| Android | 11 frameworks on a real phone | [results/v3/android/RUN5.md](results/v3/android/RUN5.md), [METHODOLOGY-v3.md](METHODOLOGY-v3.md) |
+| iPhone | 11 frameworks on an iPhone 15 Pro Max | [METHODOLOGY-v3-ios.md](METHODOLOGY-v3-ios.md), raw data in [results/v3/ios/raw](results/v3/ios/raw) |
+| Web | TanStack Start, One, Octane and NSH in Chrome | [web/results/web/README.md](web/results/web/README.md) |
+
+The web benchmark (`web/`) was added on 2 January 2027 with its own commit history, minus build logs, old lockfiles and
+superseded screenshots. Phone serials and signing details go in `local.env`, which is not in git: `SERIAL`, `DEVICE`,
+`TEAM_ID`, `SIGN_ID`.
+
+# Mobile, earlier versions
 
 ## v2 (16 December 2026): the redesign's Welcome, Home and Activity screens
 

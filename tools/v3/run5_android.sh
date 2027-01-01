@@ -3,7 +3,8 @@
 # seed (20261226): warm-up + 6 shuffled rounds, then the drag
 # block. Start detached:  screen -dmS bench5 zsh tools/v3/run5_android.sh
 cd "${0:A:h}/../.."
-export SERIAL=10BD240ES70011Q INPUT=touch SCREEN_H=2404
+[ -f local.env ] && . ./local.env   # SERIAL=<adb serial of the phone>
+export SERIAL=${SERIAL:?set SERIAL (adb devices), or put it in local.env} INPUT=touch SCREEN_H=2404
 OUT=iqooz6pro-v3-run5; SEED=20261226; LOG=results/v3/android/raw/$OUT-console.log
 ADB=(~/Library/Android/sdk/platform-tools/adb -s $SERIAL)
 if pgrep -f "bench3_android.py" >/dev/null; then echo "another harness is running; not starting" | tee -a $LOG; exit 1; fi

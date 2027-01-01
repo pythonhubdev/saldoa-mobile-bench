@@ -1,4 +1,4 @@
-const H='~/Documents/framework-benchmarks/web/harness/',E='~/Documents/framework-benchmarks/'
+const E=require('path').join(__dirname,'../..')+'/',H=__dirname+'/'
 const {chromium}=require(H+'node_modules/playwright'),{spawn}=require('child_process');const names=process.argv[2].split(','),sleep=ms=>new Promise(r=>setTimeout(r,ms)),W=393,HH=852,COL=(W-40)/2.4,kids=[]
 ;(async()=>{try{names.forEach((n,i)=>kids.push(spawn('node',[H+'serve.mjs',n.startsWith('builds/')?E+'web/'+n:E+'scratch/one-exp/'+n+'/dist/static',String(4310+i)],{stdio:'ignore'})));await sleep(4000)
 for(let i=0;i<names.length;i++){const b=await chromium.launch({channel:'chrome'});const c=await b.newContext({viewport:{width:W,height:HH},deviceScaleFactor:3,isMobile:true,hasTouch:true}),p=await c.newPage(),d=await c.newCDPSession(p)

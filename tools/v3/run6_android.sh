@@ -3,7 +3,8 @@
 # seed (20261231): warm-up + 6 shuffled rounds, then the drag
 # block. Start detached:  screen -dmS bench6 zsh tools/v3/run6_android.sh
 cd "${0:A:h}/../.."
-export SERIAL=10BD240ES70011Q INPUT=touch SCREEN_H=2404
+[ -f local.env ] && . ./local.env   # SERIAL=<adb serial of the phone>
+export SERIAL=${SERIAL:?set SERIAL (adb devices), or put it in local.env} INPUT=touch SCREEN_H=2404
 OUT=iqooz6pro-v3-run6; SEED=20261231; LOG=results/v3/android/raw/$OUT-console.log
 ADB=(~/Library/Android/sdk/platform-tools/adb -s $SERIAL)
 # Never add to an existing run.

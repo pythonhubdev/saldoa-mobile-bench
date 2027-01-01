@@ -1,8 +1,8 @@
 #!/bin/bash
 # Release Android builds (arm64-v8a) of the v3 apps, each with its framework's own command (see each app's README),
-# copied to results/builds/v3/<app>.apk. Logs: $LOGS (default $B/../logs/android-build).
+# copied to results/builds/v3/<app>.apk. Logs: $LOGS (default $B/logs/android-build).
 # Usage: tools/build/android_v3.sh [app ...]
-B=$(cd "$(dirname "$0")/../.." && pwd); T=$B/.toolchains; O=$B/results/builds/v3; LOGS=${LOGS:-$B/../logs/android-build}
+B=$(cd "$(dirname "$0")/../.." && pwd); T=$B/.toolchains; O=$B/results/builds/v3; LOGS=${LOGS:-$B/logs/android-build}
 mkdir -p "$LOGS" "$O"; export ANDROID_HOME=$HOME/Library/Android/sdk XDG_CONFIG_HOME=$HOME/.config LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 export NSH_HOME=$T/nsh-0.12.0; NSH=$NSH_HOME/bin/nsh
 run() { n=$1; shift; if "$@" > "$LOGS/$n.log" 2>&1; then echo "ok $n $(date +%H:%M)"; else echo "FAIL $n"; tail -5 "$LOGS/$n.log"; return 1; fi; }

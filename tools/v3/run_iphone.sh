@@ -17,7 +17,8 @@ if [ -f $LOCK ] && kill -0 "$(cat $LOCK)" 2>/dev/null; then echo "another run is
 if pgrep -f "Python -u tools/v3/bench3_iphone[.]py" >/dev/null; then echo "a bench3_iphone.py process is already running"; exit 1; fi
 echo $$ > $LOCK; trap 'rm -f $LOCK; pkill -P $$' EXIT
 caffeinate -dimsu -w $$ &
-D=${DEVICE:-00008130-000C18D63EA0001C}; LOG=results/v3/ios/data/$OUT.log; mkdir -p results/v3/ios/data
+[ -f local.env ] && . ./local.env   # DEVICE=<the iPhone's identifier>
+D=${DEVICE:?set DEVICE (xcrun devicectl list devices), or put it in local.env}; LOG=results/v3/ios/data/$OUT.log; mkdir -p results/v3/ios/data
 ORDER=${ORDER:-"nshrust flutter loom reactnative nsh nitroui one whisker dartnative lynx rune"}
 until xcrun devicectl device process launch --terminate-existing --device $D in.saldoa.bench.runner.SaldoaBenchUITests.xctrunner >/dev/null 2>&1; do
   echo "$(date +%H:%M) waiting: the runner cannot open yet (developer not trusted, or phone locked)" >> $LOG; sleep 120; done
