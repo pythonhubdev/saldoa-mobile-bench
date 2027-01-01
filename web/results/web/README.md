@@ -125,6 +125,14 @@ measures, on the same Mac. Changes from run 7:
 - **Order**: a new shuffle seed, 20261231 (run 7: 2112).
 - **Browser**: unchanged, Chrome 159.0.8154.113 (as stored in run 7's rows), Playwright 1.66.1. Run script: `harness/run8.sh`.
 
+### Amendment, 1 January 2027, 20:50 IST (written before the trial and before any run-8 data)
+
+Versions were checked again before the trial. Changed: **One 3.30.2 → 3.32.0**, **Octane 0.46.0 → 0.46.1**
+(`@octanejs/tanstack-start` 0.2.45 → 0.2.46), tsrs 7.1.1 → 7.1.2. Everything else, NSH 0.12.0 included, had no newer
+release. Six builds were made again (all except NSH) and all seven passed the screen check. One's notes list no change to
+web lists or start-up. The trial (`trial-web8`, one round) checks the harness and gives the run time. Its numbers are not
+used in the results.
+
 ## Setup
 
 | | |

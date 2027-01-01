@@ -9,13 +9,13 @@
   },
   "dependencies": {
     "@octanejs/tanstack-router": "^0.3.32",
-    "@octanejs/tanstack-start": "^0.2.45",
+    "@octanejs/tanstack-start": "^0.2.46",
     "@octanejs/tanstack-virtual": "^0.1.95",
-    "octane": "^0.46.0"
+    "octane": "^0.46.1"
   },
   "devDependencies": {
     "@tsrx/oxc": "^0.26.0",
-    "tsrs": "^7.1.1",
+    "tsrs": "^7.1.2",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
     "vite-plus": "1.12.0"
   },
