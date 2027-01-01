@@ -1,6 +1,6 @@
 # Saldoa benchmark app: TanStack Start (React, web)
 
-SPEC2.md (Welcome, Home, Activity with 10,000 rows) in TanStack Start, ported from `apps/one`, which is already
+SPEC2.md (Welcome, Home, Activity with 10,000 rows) in TanStack Start, ported from the One app, which is already
 React with HTML and CSS. Same components, tokens, data module and markers; only the One-specific pieces changed:
 
 - `UI.Scroll` (Home) became a plain `overflow-y: auto` div.

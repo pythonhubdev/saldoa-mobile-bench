@@ -1,6 +1,0 @@
-[
-  { "name": "octane-tsrx", "url": "http://127.0.0.1:4104/" },
-  { "name": "octane-tsrx-max", "url": "http://127.0.0.1:4113/" },
-  { "name": "one", "url": "http://127.0.0.1:4107/" },
-  { "name": "one-max", "url": "http://127.0.0.1:4114/" }
-]

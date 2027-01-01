@@ -1,6 +1,6 @@
 # Saldoa benchmark app: NSH max (TypeScript, web)
 
-`../nsh` with the same screens and NSH 0.12.0, set up for the smallest first visit. Build: `./build.sh` → `builds/nsh-max`.
+SPEC2.md in NSH 0.12.0 (TSX), set up for the smallest first visit. Build: `./build.sh` → `builds/nsh-max`.
 
 - **Fonts**: the other max builds' subset fonts (as TTF, which NSH reads without loading its WOFF decoder).
 - **Screens as a chunk**: `App.tsx` holds Welcome; `Screens.tsx` holds Home and Activity, the four fonts only they use, and

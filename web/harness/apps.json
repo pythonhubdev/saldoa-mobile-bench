@@ -1,9 +1,7 @@
 [
-  { "name": "tanstack", "url": "http://127.0.0.1:4101/" },
-  { "name": "nsh", "url": "http://127.0.0.1:4102/" },
-  { "name": "octane", "url": "http://127.0.0.1:4103/" },
-  { "name": "octane-tsrx", "url": "http://127.0.0.1:4104/" },
-  { "name": "nshrust", "url": "http://127.0.0.1:4105/" },
-  { "name": "rune", "url": "http://127.0.0.1:4106/" },
-  { "name": "one", "url": "http://127.0.0.1:4107/" }
+  {"name": "tanstack-max", "url": "http://127.0.0.1:4111/"},
+  {"name": "one-max", "url": "http://127.0.0.1:4112/"},
+  {"name": "octane-app-max", "url": "http://127.0.0.1:4113/"},
+  {"name": "nsh-max", "url": "http://127.0.0.1:4114/"},
+  {"name": "flutter-max", "url": "http://127.0.0.1:4115/"}
 ]

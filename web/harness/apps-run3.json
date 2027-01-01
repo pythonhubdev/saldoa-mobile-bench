@@ -1,6 +1,0 @@
-[
-  { "name": "tanstack", "url": "http://127.0.0.1:4101/" },
-  { "name": "nsh", "url": "http://127.0.0.1:4102/" },
-  { "name": "octane-tsrx", "url": "http://127.0.0.1:4104/" },
-  { "name": "one", "url": "http://127.0.0.1:4107/" }
-]

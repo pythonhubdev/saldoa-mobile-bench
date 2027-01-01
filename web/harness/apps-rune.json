@@ -1,5 +1,0 @@
-[
-  { "name": "rune", "url": "http://127.0.0.1:4106/" },
-  { "name": "rune-forge", "url": "http://127.0.0.1:4108/" },
-  { "name": "rune-llvm", "url": "http://127.0.0.1:4109/" }
-]

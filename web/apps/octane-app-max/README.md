@@ -1,6 +1,6 @@
 # Saldoa benchmark app: Octane on its own app layer (web)
 
-The app code of `../octane-tsrx-max` (`src/app`, unchanged) without TanStack Start: Octane's own app layer
+The app code of the earlier Octane port (`src/app`, unchanged) without TanStack Start: Octane's own app layer
 (`octane.config.ts`, one server-rendered route) from `@octanejs/vite-plugin`.
 
 - `prerender.mjs` starts the built server, saves its page for `/` as a static file, puts the CSS inside the page and preloads

@@ -1,1 +1,0 @@
-{ "compilerOptions": { "jsx": "react-jsx", "jsxImportSource": "octane", "moduleResolution": "Bundler", "module": "ESNext", "target": "ES2024", "lib": ["DOM", "DOM.Iterable", "ES2024"], "strict": true, "skipLibCheck": true, "isolatedModules": true, "noEmit": true, "types": ["vite/client"] }, "include": ["src"] }
