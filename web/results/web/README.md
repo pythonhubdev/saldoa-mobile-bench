@@ -8,7 +8,7 @@ The final comparison is **TypeScript only**: TanStack Start (React), TanStack St
 NSH (TS). Rust-based options (NSH Rust, Rune) were measured earlier and are summarised in the appendix. They are out
 of scope because the web app should be written in TypeScript.
 
-**Latest results: [run 8, 1 January 2027](#round-3-results-run-8-1-january-2027-21192329-ist).** Older runs are kept below as they were written.
+**Latest results: [run 9, 2 January 2027](#run-9-results-optimised-max-builds-2-january-2027-00100104-ist)** (the three max builds) and [run 8, 1 January 2027](#round-3-results-run-8-1-january-2027-21192329-ist) (all seven). Older runs are kept below as they were written.
 
 ## Verdict (web): run 6, latest versions (22 December)
 
@@ -228,6 +228,50 @@ apps, so they can't be compared with run 8's seven-app places; run 8 is ranked a
 Tried and not used: One's `skewProtection: false`, `linkPrefetch: false` and `devtools: false` (no change to
 JavaScript size; the first also no change to load time), larger `overscan`, `itemType` and `measurement="exact"`
 (still 12-31% blank on slow or fast flings).
+
+## Run 9 results: optimised max builds (2 January 2027, 00:10–01:04 IST)
+
+TanStack Start max, One max and Octane max, 5 rounds, seed 20270102: 15/15 rows, 42/42 taps in every row, 0 errors, no
+missing values, no run repeated or dropped. Data: `results/mac-run9.jsonl`. Run 8 values are in brackets.
+
+| | TanStack max | One max | Octane max |
+| --- | --- | --- | --- |
+| First paint (FCP), shown | 208 ms (364) | 220 ms (432) | 200 ms (360) |
+| Welcome ready, ranked | **1,484 ms** (1,480) | 1,653 ms (1,720) | 1,714 ms (1,722) |
+| Initial JS, gzip (files), shown | 128 KB (2) | 158 KB (13) | 190 KB (2) |
+| Warm Welcome | 219 ms (216) | 233 ms (227) | 236 ms (233) |
+| First working tap | 164 ms (174) | 152 ms (144) | 171 ms (185) |
+| Log in to Home / Activity opens | 60 / 46 ms (54 / 47) | 65 / 51 ms (62 / 45) | 74 / 52 ms (70 / 52) |
+| Chip tap: first / settled p50 | 23.5 / 23.5 (23.2 / 23.2) | 28.3 / 31.0 (25.7 / 41.7) | 23.3 / 23.3 (23.3 / 23.3) |
+| Blank fling frames (of ~1,785) | 12 (13) | **9** (506) | 14 (9) |
+| Largest blank area in a frame | 14% (17%) | 19% (51%) | 19% (17%) |
+| Blank drag frames | 0 | 0 | 0 |
+| Renderer memory | 348 MB (345) | 351 MB (346) | 379 MB (380) |
+
+**Ranking** (`rank_web.py --method=2`, 8 tests, equal weight; run 8 ranked again for the same three builds):
+
+| App | Run 9 | Run 8, same three | Place range (drop one test) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TanStack Start max | 1.00 | 1.00 | 1–1 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 |
+| One max | 1.25 | 1.31 | 2–2 | 2.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 2.0 |
+| Octane .tsrx max | 1.50 | 1.38 | 3–3 | 3.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 3.0 |
+
+- All three places hold whichever test is dropped. In run 8, One max and Octane max swapped places depending on the test.
+- Six of the eight tests (2 to 7) are three-way ties. Only cold load and memory separate the builds, and One is just 3 MB
+  behind TanStack on memory.
+- **Blank rows: One is fixed**, from about 28% of fling frames to 0.5%, level with the other two.
+- **First paint is 156–212 ms earlier in all three**, because the page no longer waits for a CSS file. Welcome ready (the
+  ranked number, when the page's JavaScript is running) gains 67 ms in One and is within noise in TanStack and Octane.
+- **One's filter tap settles 11 ms sooner**, which puts it back in the tie group of test 5.
+- **What the list fix costs One**: Activity opens about 6 ms later, a filter's first frame comes about 3 ms later, and
+  memory is about 5 MB higher.
+- **Scrolling stays smooth**: One presents fewer frames in the trace during flings (2,461 → 2,091). Checked separately
+  (`harness/diag_fling_frames.cjs`, `results/diag-fling-frames-run9.txt`): TanStack max and both One max builds put 60
+  frames a second on screen in all 6 flings, longest gap 18 ms. The difference is duplicate records per refresh.
+
+Limits: those of run 8, and: One's list has about 30 lines of extra code that the other two don't need; it relies on fixed
+row heights. TanStack's inline CSS option is marked experimental. Two WhatsApp helpers and the Claude app stayed open.
+The as-built One app still has the blank rows. One's larger JavaScript (13 files) is part of 3.32.0 and was not reduced.
 
 ## Setup
 

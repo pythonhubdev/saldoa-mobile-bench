@@ -1,0 +1,21 @@
+## builds/tanstack-max {"NO_UPDATE_DESIRED":506,"PRESENTED_ALL":1323,"PRESENTED_PARTIAL":101}
+   3000 down 60 frames, longest gap 18 ms, gaps over 25 ms: 0
+   3000 up   60 frames, longest gap 18 ms, gaps over 25 ms: 0
+   8000 down 60 frames, longest gap 18 ms, gaps over 25 ms: 0
+   8000 up   60 frames, longest gap 18 ms, gaps over 25 ms: 0
+   15000 down 60 frames, longest gap 17 ms, gaps over 25 ms: 0
+   15000 up   60 frames, longest gap 17 ms, gaps over 25 ms: 0
+## builds/run8/one-max {"NO_UPDATE_DESIRED":683,"PRESENTED_ALL":1130,"PRESENTED_PARTIAL":122}
+   3000 down 60 frames, longest gap 18 ms, gaps over 25 ms: 0
+   3000 up   60 frames, longest gap 18 ms, gaps over 25 ms: 0
+   8000 down 60 frames, longest gap 18 ms, gaps over 25 ms: 0
+   8000 up   60 frames, longest gap 18 ms, gaps over 25 ms: 0
+   15000 down 60 frames, longest gap 18 ms, gaps over 25 ms: 0
+   15000 up   60 frames, longest gap 18 ms, gaps over 25 ms: 0
+## builds/one-max {"NO_UPDATE_DESIRED":887,"PRESENTED_ALL":926,"PRESENTED_PARTIAL":117}
+   3000 down 60 frames, longest gap 18 ms, gaps over 25 ms: 0
+   3000 up   60 frames, longest gap 18 ms, gaps over 25 ms: 0
+   8000 down 60 frames, longest gap 18 ms, gaps over 25 ms: 0
+   8000 up   60 frames, longest gap 18 ms, gaps over 25 ms: 0
+   15000 down 60 frames, longest gap 18 ms, gaps over 25 ms: 0
+   15000 up   60 frames, longest gap 18 ms, gaps over 25 ms: 0
