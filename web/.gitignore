@@ -11,3 +11,6 @@ apps/nsh-rust/target/
 *.orig-2026-12-21
 .DS_Store
 .toolchains/
+apps/*/build/
+apps/*/.dart_tool/
+apps/*/*.iml

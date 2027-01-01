@@ -116,6 +116,40 @@ scored best there, 7–8). Every other build shows blank in under 1% of fling fr
 The pick is unchanged: **TanStack Start (React)**, with One close behind. One's blank rows during fast flings are the
 one visible quality gap the round-1 method missed.
 
+## Flutter builds (added 1 January 2027; checked, not yet measured)
+
+Two Flutter web builds join the 7, from the mobile bench's Flutter app (`apps/flutter`, the same Dart code, already
+written to Flutter's performance pages) with Flutter 3.50.4 stable, the latest on 1 January. Markers come from the
+app's existing `debugPrint('SALDOABENCH …')` after a frame, which Flutter web sends to `console.log`; the list keeps
+its `#FF00FF` background with opaque rows. Same fonts as the other builds (TTF, which Flutter needs).
+
+- **Flutter** (`apps/flutter`): `flutter build web --release --no-web-resources-cdn`: dart2js with CanvasKit. The one
+  change from the plain default is `--no-web-resources-cdn`, so the engine is served from our own server like every
+  other build, not from gstatic's CDN. Port 4115.
+- **Flutter max** (`apps/flutter-max`, `build.sh`): Flutter's documented web guidance: `--wasm` (skwasm, with the
+  dart2js/CanvasKit fallback), `--web-content-hash`, the bootstrap inlined in `index.html`, preloads for the main
+  `.mjs`/`.wasm`, `skwasm.js`/`.wasm` and Welcome's two Geist fonts, a CSS shell in Welcome's background colour, and
+  the max builds' font subset. Served cross-origin isolated (`COI=1`: COOP same-origin, COEP credentialless) so skwasm
+  can run multi-threaded; on the warm server `HASHED=1` makes only content-hashed files immutable. Port 4116.
+  No deferred loading: every screen is needed at once, and it doesn't work with `--web-content-hash`.
+
+Harness check (`harness/check_app.cjs`, untimed; results in `results/checks/`, screenshots `results/shots/flutter*-check-*`),
+Chrome 159, TanStack as the control: on both Flutter builds the three markers fire, first paint is reported, taps on
+Log in, the eye, the tab and all 4 chips land, flings and drags scroll the list, magenta reads 0 at rest and after a
+fling, a magenta band laid over the page is counted in every frame, and memory reads. Flutter max runs the Wasm build
+(`main.dart.*.wasm` and `skwasm.wasm` load; `main.dart.js` doesn't) and `crossOriginIsolated` is true. Flutter's
+self-unregistering service worker causes no reload on first or repeat visits.
+
+Initial download before Welcome, gzip -9 (the harness's own measure; fonts shown separately):
+
+| Build | JS | Wasm (engine + app) | Fonts | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Flutter | 568 KB | 2,022 KB (CanvasKit) | 667 KB | 3,258 KB |
+| Flutter max | 23 KB | 2,060 KB (skwasm 1,508 + app 552) | 330 KB | 2,414 KB |
+| TanStack Start (control) | 127 KB | 0 | 233 KB | 360 KB |
+
+Flutter loads every font in its manifest before the first frame, plus a bundled Roboto fallback (87 KB).
+
 ## Amendment for round 3 (31 December 2026, 21:50 IST, written before measuring)
 
 Round 3 is run 8: all 7 builds, 5 rounds, round 2's method and ranking (`--method=2`) with no change to the harness's

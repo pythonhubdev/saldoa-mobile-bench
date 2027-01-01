@@ -9,7 +9,7 @@ const [dir, port] = [process.argv[2], Number(process.argv[3])]
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
   '.wasm': 'application/wasm', '.json': 'application/json', '.webmanifest': 'application/manifest+json',
-  '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.bin': 'application/octet-stream',
+  '.ttf': 'font/ttf', '.otf': 'font/otf', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.bin': 'application/octet-stream',
 }
 const COMPRESS = new Set(['.html', '.js', '.mjs', '.css', '.wasm', '.json', '.webmanifest', '.ttf', '.svg', '.bin'])
 const cache = new Map()
@@ -37,7 +37,10 @@ createServer(async (req, res) => {
 // static host with hashed assets would serve it. Default: no-store, so every visit is cold.
     const cacheable = process.env.CACHE === '1'
     const headers = { 'content-type': MIME[ext] ?? 'application/octet-stream',
-      'cache-control': !cacheable ? 'no-store' : ext === '.html' ? 'no-cache' : 'public, max-age=31536000, immutable' }
+      'cache-control': !cacheable ? 'no-store' : ext === '.html' || (process.env.HASHED === '1' && !/\.[0-9a-f]{8,}\./i.test(file)) ? 'no-cache' : 'public, max-age=31536000, immutable' }
+    // COI=1 (Flutter max): cross-origin isolated, so skwasm can run multi-threaded (docs.flutter.dev/to/wasm).
+    // HASHED=1 with CACHE=1: only content-hashed files are immutable; unhashed ones revalidate (Flutter's guidance).
+    if (process.env.COI === '1') { headers['cross-origin-opener-policy'] = 'same-origin'; headers['cross-origin-embedder-policy'] = 'credentialless' }
     let body = await readFile(file)
     if (COMPRESS.has(ext) && /\bbr\b/.test(req.headers['accept-encoding'] ?? '')) {
       if (!cache.has(file)) cache.set(file, brotliCompressSync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }))
