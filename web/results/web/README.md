@@ -307,6 +307,50 @@ Limits: those of run 8, and: One's list has about 30 lines of extra code that th
 row heights. TanStack's inline CSS option is marked experimental. Two WhatsApp helpers and the Claude app stayed open.
 The as-built One app still has the blank rows. One's larger JavaScript (13 files) is part of 3.32.0 and was not reduced.
 
+## Builds checked on 2 January 2027 (01:09–01:35 IST): NSH max, Octane options, Flutter (not results)
+
+Exploration with `harness/diag_cold_login.cjs` (bench.cjs's cold load; 1–3 loads each) and `harness/check_app.cjs`. No
+number here is ranked.
+
+**NSH max** (`apps/nsh-max`, new; the NSH skill from longbridge/nsh 04b9466 and its docs were read first):
+
+| Step | Cold Welcome | Downloaded by Welcome |
+| --- | ---: | ---: |
+| NSH as built | 10.80–10.86 s | 1,845 KB |
+| + subset fonts | 9.50–9.53 s | 1,576 KB |
+| + Home and Activity as a chunk | 8.78–8.82 s | 1,440 KB |
+| + start-up scripts preloaded, normal caching headers | **7.71–7.73 s** | 1,440 KB |
+
+- The wasm runtime is 1.2 MB of what is left, and an app in TSX can't make it smaller.
+- Cost: someone who taps Log in the moment Welcome appears, on the slow network, waits about 1.2 s for Home instead of
+  0.12 s. Home still comes earlier overall (8.9 s after opening against 10.9 s).
+- Taps are not faster: a CPU profile puts most of their time in NSH's engine.
+- Check: markers, taps, chips, flings, drags and the magenta count work, 0 page errors. Screens at rest differ from `nsh`
+  in 0.3–0.4% of pixels (text edges).
+
+**The caching header matters.** The harness's cold servers send `no-store`, so NSH's own frame downloads preloaded scripts
+again (8.69 s instead of 7.72 s). Each cold load is a fresh browser with an empty cache, so normal headers (`CACHE=1`) keep it
+cold. TanStack max is the same either way (1,482 ms). If NSH max joins a run, all cold servers should send normal headers; that
+is a method change and needs its own amendment before measuring.
+
+**Octane options** (prototypes in the workspace's `scratch/oct-exp`, not added as builds), from octanejs.dev/llms.txt and its docs:
+
+| Octane 0.46.1, same app code | JS gzip | Cold Welcome |
+| --- | ---: | ---: |
+| Octane max now (TanStack Start on Octane) | 195 KB | 1,705–1,718 ms |
+| Octane's own app layer (`octane.config.ts` with a server-rendered route) | 103 KB | 1,456–1,473 ms |
+| Octane alone: `@octanejs/vite-plugin`, `octane/static` prerender, `hydrateRoot`, no router | 89 KB | 1,233–1,258 ms |
+| The same in strong mode (`.map()` changed to `@for`) | 95 KB | not timed |
+| TanStack Start max (React), for scale | 131 KB | 1,469–1,474 ms |
+
+- The router-free build is not like for like with TanStack Start: it has no router or server functions.
+- Strong mode changed no tap time. Signals, `octane/data`, workers and `<Hydrate>` don't fit this app's costs: its taps already
+  tie for first, and Welcome is all on the first screen.
+- The app-layer build requests its CSS again even though it is inlined, which adds about 0.15 s. Not fixed here.
+
+**Flutter** (commit d1fee48 and both builds copied from the original web repo): both pass the function check here too, 0 errors.
+One cold load each: Flutter 13.4 s (2,530 KB), Flutter max 10.5 s (1,953 KB).
+
 ## Setup
 
 | | |

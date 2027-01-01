@@ -1,0 +1,15 @@
+{
+  "name": "nsh",
+  "version": "1.0.0",
+  "description": "SPEC2.md in NSH (longbridge/nsh), written in TSX (`App.tsx`, `data.ts`).",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "tsrs": "^7.1.0"
+  }
+}
