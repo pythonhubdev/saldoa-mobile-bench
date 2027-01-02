@@ -10,9 +10,11 @@ Each framework has one app here, its fastest build. Older versions and runs are 
 | `apps/octane-app-max` | Octane 0.46.1 on its own app layer | 1 round only (run 10, stopped) |
 | `apps/nsh-max` | NSH 0.12.0, TSX | 1 round only (run 10, stopped) |
 | `apps/flutter-max` | Flutter 3.50.4, WebAssembly | function check only, not measured |
+| `apps/octane-tanstack-max` | Octane 0.46.1 on TanStack Start | measured, run 9 (as `octane-tsrx-max`) |
+| `apps/rune-max` | Rune 53466eb, Rust and WebAssembly | new, not measured |
 
-Octane's app layer replaces the earlier Octane max build, which ran on TanStack Start: the same app code loads in about 1.3 s
-instead of 1.7 s. It has no TanStack router or server functions.
+Octane has two builds on purpose: the same app code on TanStack Start, and on Octane's own app layer, which loads faster but has
+no TanStack router or server functions.
 
 ## Latest numbers
 
@@ -31,6 +33,15 @@ instead of 1.7 s. It has no TanStack router or server functions.
 run 10, which was stopped on purpose at 01:47 IST on 2 January 2027 (second round unfinished, its partial data not written).
 Run 9 and run 10 also differ in the cold servers' caching header (see the run 10 amendment in HISTORY.md). One round is a first
 look, not a result. Data: `results/mac-run9.jsonl`, `results/aborted/mac-run10-stopped.jsonl`.
+
+## Amendment: run 11 (2 January 2027, written before any data was collected)
+
+- Six builds: TanStack max, One max, Octane max on TanStack, Octane max on its own app layer, Rune max, Flutter max. NSH max is
+  left out at the owner's request: nothing has changed in it since run 10, so its numbers above stay a one-round first look.
+- New: Rune max and the restored Octane on TanStack (see their READMEs). Flutter max is timed for the first time.
+- One stays on 3.32.0: 3.32.1 came out today and its notes list no web change. Every other framework is on its latest version.
+- Method as in run 10 (normal caching headers on cold servers), 5 rounds, seed 20270105, ranking `--method=2`. No harness change
+  except the two new entries in `apps.json` and `run.sh`.
 
 ## Method
 
@@ -56,7 +67,7 @@ medians are within one 60 Hz frame or their spreads overlap).
 ## Run it
 
     cd harness && bun install
-    OUT=<new name> SEED=<number> screen -dmS web ./run.sh        # all five; APPS="nsh-max one-max" for some of them
+    OUT=<new name> SEED=<number> screen -dmS web ./run.sh        # the six; APPS="one-max rune-max" for some of them
     node check_app.cjs --url http://127.0.0.1:<port>/ --name <app> --out <dir> --channel chrome   # untimed function check
 
 Write a dated amendment here before collecting data. Builds go to `builds/<app>` (not in git); each app's README has its command.
