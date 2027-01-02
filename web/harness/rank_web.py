@@ -9,8 +9,12 @@ missing-content flag."""
 import json, sys, statistics as st
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 M2 = '--method=2' in sys.argv
+warm = next((a.split('=',1)[1] for a in sys.argv[1:] if a.startswith('--warm=')), None)
 only = next((a.split('=',1)[1].split(',') for a in sys.argv[1:] if a.startswith('--apps=')), None)
 rows = [json.loads(l) for f in args for l in open(f)]
+if warm:  # take test 2 from a separate warm-load run (same apps, same number of rounds)
+    W = {(r['app'], r['round']): r['warm'] for r in map(json.loads, open(warm))}
+    for r in rows: r['warm'] = W[(r['app'], r['round'])]
 if only: rows = [r for r in rows if r['app'] in only]
 def g(r, p):
     for k in p.split('.'): r = r.get(k) if isinstance(r, dict) else None

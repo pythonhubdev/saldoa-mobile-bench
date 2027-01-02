@@ -4,6 +4,7 @@ import { createServer } from 'node:http'
 import { readFile, stat, readdir } from 'node:fs/promises'
 import { brotliCompressSync, constants } from 'node:zlib'
 import { extname, join, normalize } from 'node:path'
+import { createHash } from 'node:crypto'
 
 const [dir, port] = [process.argv[2], Number(process.argv[3])]
 const MIME = {
@@ -12,7 +13,7 @@ const MIME = {
   '.ttf': 'font/ttf', '.otf': 'font/otf', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.bin': 'application/octet-stream',
 }
 const COMPRESS = new Set(['.html', '.js', '.mjs', '.css', '.wasm', '.json', '.webmanifest', '.ttf', '.svg', '.bin'])
-const cache = new Map()
+const cache = new Map(), etags = new Map()
 
 // Compress every compressible file before listening, so no request ever waits on brotli.
 async function warm(d) {
@@ -42,6 +43,12 @@ createServer(async (req, res) => {
     // HASHED=1 with CACHE=1: only content-hashed files are immutable; unhashed ones revalidate (Flutter's guidance).
     if (process.env.COI === '1') { headers['cross-origin-opener-policy'] = 'same-origin'; headers['cross-origin-embedder-policy'] = 'credentialless' }
     let body = await readFile(file)
+    // Validator, as any static host sends: a 'no-cache' file that has not changed is answered 304 without a body.
+    if (cacheable) {
+      if (!etags.has(file)) etags.set(file, `"${createHash('sha256').update(body).digest('hex').slice(0, 16)}"`)
+      headers.etag = etags.get(file)
+      if (req.headers['if-none-match'] === headers.etag) { delete headers['content-type']; res.writeHead(304, headers); return res.end() }
+    }
     if (COMPRESS.has(ext) && /\bbr\b/.test(req.headers['accept-encoding'] ?? '')) {
       if (!cache.has(file)) cache.set(file, brotliCompressSync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }))
       body = cache.get(file)

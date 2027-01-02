@@ -1,10 +1,10 @@
 #!/bin/bash
 # One timed run of the max builds (default: all in apps.json except NSH) (method: results/web/README.md). Write the amendment first.
-#   OUT=mac-run11 SEED=20270104 screen -dmS web harness/run.sh       APPS="nsh-max one-max" runs only those; ROUNDS default 5
+#   OUT=mac-run11 SEED=20270104 screen -dmS web harness/run.sh       APPS="nsh-max one-max" runs only those; ROUNDS default 5; PHASES="warm" for one test
 # Starts its own servers (cold 41xx, warm 42xx, both with normal caching headers), keeps the Mac awake while it runs, and
 # stops the servers at the end.
 set -u; cd "$(dirname "$0")"; W=$(cd ../.. && pwd)
-: "${OUT:?set OUT to a new run name}" "${SEED:?set SEED}"; ROUNDS=${ROUNDS:-5}; APPS=${APPS:-tanstack-max one-max octane-tanstack-max octane-app-max rune-max flutter-max}
+: "${OUT:?set OUT to a new run name}" "${SEED:?set SEED}"; ROUNDS=${ROUNDS:-5}; PHASES=${PHASES:-load,warm,first_tap,interact}; APPS=${APPS:-tanstack-max one-max octane-tanstack-max octane-app-max rune-max flutter-max}
 [ -e "../results/$OUT.jsonl" ] && { echo "$OUT already has data; pick a new name"; exit 1; }
 export PY=$W/.toolchains/venv/bin/python TMPDIR=$W/scratch/web-tmp; L=$W/logs/web-serve; mkdir -p "$TMPDIR" "$L"
 rm -f "$L"/*.log; pids=(); stop() { kill "${pids[@]}" 2>/dev/null; }; trap stop EXIT INT TERM
@@ -19,6 +19,6 @@ for a in $APPS; do
 done
 # Compressing Flutter's engine takes a few minutes; nothing is measured until every server is up.
 for a in $APPS; do for k in cold warm; do f=$L/$a-$k.log; n=0; until grep -qs serving "$f"; do sleep 0.5; n=$((n + 1)); [ $n -gt 800 ] && { echo "server not ready: $a $k"; exit 1; }; done; done; done
-echo "$(date '+%F %T') start $OUT, seed $SEED, $ROUNDS rounds: $APPS" | tee -a "../results/$OUT.log"
-caffeinate -ims node bench.cjs --apps "$TMPDIR/apps.json" --channel chrome --rounds $ROUNDS --cpu 4 --seed $SEED --blank 1 --out "../results/$OUT.jsonl" >> "../results/$OUT.log" 2>&1; rc=$?
+echo "$(date '+%F %T') start $OUT, seed $SEED, $ROUNDS rounds, $PHASES: $APPS" | tee -a "../results/$OUT.log"
+caffeinate -ims node bench.cjs --apps "$TMPDIR/apps.json" --channel chrome --rounds $ROUNDS --cpu 4 --seed $SEED --blank 1 --phases "$PHASES" --out "../results/$OUT.jsonl" >> "../results/$OUT.log" 2>&1; rc=$?
 echo "$(date '+%F %T') end, exit $rc" | tee -a "../results/$OUT.log"

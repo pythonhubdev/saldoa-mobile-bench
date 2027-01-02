@@ -43,6 +43,16 @@ look, not a result. Data: `results/mac-run9.jsonl`, `results/aborted/mac-run10-s
 - Method as in run 10 (normal caching headers on cold servers), 5 rounds, seed 20270105, ranking `--method=2`. No harness change
   except the two new entries in `apps.json` and `run.sh`.
 
+## Amendment: warm load repeated (2 January 2027, 18:00 IST, after run 11 and before the repeat)
+
+- **Fault found in run 11, test 2 (warm load).** `serve.mjs` marked some files `no-cache` but had no validator, so it sent them in
+  full on every repeat visit instead of answering "304 not modified" as a normal host does. Flutter's engine file
+  (`skwasm.wasm`, 1.2 MB) is such a file, so its warm load (6,464 ms) is mostly a second download. The other apps only
+  re-sent `index.html` (1 to 5 KB).
+- Fix: with caching on, `serve.mjs` now sends an `ETag` and answers 304. Nothing else changes, and first visits are unaffected.
+- Repeat: warm load only, all six apps, 5 rounds, seed 20270106, run name `mac-run11-warm`. Its numbers replace test 2 in the
+  ranking (`rank_web.py --warm=`). Run 11's own warm numbers stay in its file and are reported next to the new ones.
+
 ## Method
 
 | | |
