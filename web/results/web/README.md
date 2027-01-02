@@ -12,12 +12,45 @@ Each framework has one app here, its fastest build. Older versions and runs are 
 | `apps/flutter-max` | Flutter 3.50.4, WebAssembly | measured, run 11 |
 | `apps/octane-tanstack-max` | Octane 0.46.1 on TanStack Start | measured, run 11 |
 | `apps/rune-max` | Rune 53466eb, Rust and WebAssembly | measured, run 11 |
-| `apps/tanstack-solid-max` | TanStack Start 2.0.0-rc.12 (Solid 2.0.6) | built and checked, not in a run yet |
+| `apps/tanstack-solid-max` | TanStack Start 2.0.0-rc.12 (Solid 2.0.6) | measured alone, run 12 |
 
 Octane has two builds on purpose: the same app code on TanStack Start, and on Octane's own app layer, which loads faster but has
 no TanStack router or server functions.
 
-## Latest results: run 11 (2 January 2027, 16:09–17:56 IST; warm load repeated 17:59–18:07)
+## Latest results: run 12 (2 January 2027, 20:06–20:25 IST), TanStack Start on Solid 2
+
+One build, 5 rounds, seed 20270107: 5/5 rows, 42/42 taps in every row, 0 errors, nothing dropped or repeated.
+Data: `results/mac-run12.jsonl`. Compared with run 11 from the same day; **the two sides were not timed in the same shuffled run**
+(see the amendment).
+
+| | Solid 2 on TanStack (run 12) | TanStack, React | Octane, own app layer | One | Octane on TanStack |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Average place, all seven builds | **1.25** | 2.00 | 1.75 | 2.00 | 2.25 |
+| Cold load: Welcome ready | 1,176 ms | 1,482 ms | 1,307 ms | 1,665 ms | 1,730 ms |
+| Cold load: download | 194 KB | 219 KB | 193 KB | 254 KB | 272 KB |
+| Warm load | 214 ms | 220 ms | 210 ms | 230 ms | 241 ms |
+| First working tap | 130 ms | 186 ms | 47 ms | 177 ms | 143 ms |
+| Opening the page to Home shown (not ranked) | 162 ms | 214 ms | 163 ms | 218 ms | 223 ms |
+| Log in to Home / Activity opens | 56 / 44 ms | 61 / 46 ms | 70 / 56 ms | 61 / 51 ms | 73 / 52 ms |
+| Hide amounts / filter tap, settled | 28 / 24 ms | 28 / 23 ms | 28 / 24 ms | 27 / 33 ms | 28 / 24 ms |
+| Blank fling frames | 7 | 12 | 13 | 7 | 12 |
+| Renderer memory | 337 MB | 347 MB | 375 MB | 350 MB | 380 MB |
+
+Flutter and Rune stay last (4.59 and 4.66).
+
+- **Solid is first, and stays first whichever test is left out.** Its clear wins are cold load and memory. Warm load, screen
+  changes, taps and dropped frames are ties. Octane on its own app layer has the earlier first working tap; counted to Home on
+  screen the two are level.
+- **Two of its leads are partly choices in this app, not Solid.** Loading Activity from its own file is worth about 110 ms of cold
+  load (1,287 ms without it, in tuning tests), and 10 spare list rows instead of 4 is what lowers the blank frames. The
+  other builds have not been given the same two changes.
+- Places for all seven builds come from run 11 and run 12 rows ranked together:
+  `cat results/mac-run11.jsonl results/mac-run12.jsonl > all.jsonl; cat results/mac-run11-warm.jsonl results/mac-run12.jsonl > warm.jsonl;
+  python3 harness/rank_web.py all.jsonl --method=2 --warm=warm.jsonl`.
+
+**Limits:** two separate runs; the Mac was on battery in run 12 and on AC power in run 11; TanStack Start for Solid 2 is a release candidate.
+
+## Run 11: six builds (2 January 2027, 16:09–17:56 IST; warm load repeated 17:59–18:07)
 
 Six max builds, 5 rounds, seed 20270105: 30/30 rows, 42/42 taps in every row, 0 errors, nothing dropped. One test was repeated:
 the warm load, for all six apps (seed 20270106, 30/30 rows), because of a server fault described in the amendment below.
