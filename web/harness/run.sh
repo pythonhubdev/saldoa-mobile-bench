@@ -4,7 +4,7 @@
 # Starts its own servers (cold 41xx, warm 42xx, both with normal caching headers), keeps the Mac awake while it runs, and
 # stops the servers at the end.
 set -u; cd "$(dirname "$0")"; W=$(cd ../.. && pwd)
-: "${OUT:?set OUT to a new run name}" "${SEED:?set SEED}"; ROUNDS=${ROUNDS:-5}; PHASES=${PHASES:-load,warm,first_tap,interact}; APPS=${APPS:-tanstack-max one-max octane-tanstack-max octane-app-max rune-max flutter-max}
+: "${OUT:?set OUT to a new run name}" "${SEED:?set SEED}"; ROUNDS=${ROUNDS:-5}; PHASES=${PHASES:-load,warm,first_tap,interact}; APPS=${APPS:-tanstack-max one-max octane-tanstack-max octane-app-max rune-max flutter-max tanstack-solid-max}
 [ -e "../results/$OUT.jsonl" ] && { echo "$OUT already has data; pick a new name"; exit 1; }
 export PY=$W/.toolchains/venv/bin/python TMPDIR=$W/scratch/web-tmp; L=$W/logs/web-serve; mkdir -p "$TMPDIR" "$L"
 rm -f "$L"/*.log; pids=(); stop() { kill "${pids[@]}" 2>/dev/null; }; trap stop EXIT INT TERM

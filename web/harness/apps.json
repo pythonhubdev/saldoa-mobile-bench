@@ -5,5 +5,6 @@
   {"name": "nsh-max", "url": "http://127.0.0.1:4114/"},
   {"name": "flutter-max", "url": "http://127.0.0.1:4115/"},
   {"name": "octane-tanstack-max", "url": "http://127.0.0.1:4116/"},
-  {"name": "rune-max", "url": "http://127.0.0.1:4117/"}
+  {"name": "rune-max", "url": "http://127.0.0.1:4117/"},
+  {"name": "tanstack-solid-max", "url": "http://127.0.0.1:4118/"}
 ]

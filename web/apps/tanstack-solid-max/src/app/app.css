@@ -1,0 +1,116 @@
+/* Saldoa benchmark app (SPEC2.md). Every style is a static class or a literal style string, so Solid compiles it into
+   its HTML templates and nothing is computed while the app runs. A state change switches one class.
+   Fonts: the text fonts subset to Latin + Latin-1 + punctuation + ₹ (pyftsubset, layout features kept); the
+   unicode-range says so, so a script outside it (Devanagari) would fall back instead of rendering tofu. */
+@font-face { font-family: Geist; src: url('/fonts/Geist-Regular.woff2') format('woff2'); unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027, U+2030-203A, U+20B9, U+2190-2193, U+2212, U+2500; }
+@font-face { font-family: GeistMedium; src: url('/fonts/Geist-Medium.woff2') format('woff2'); unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027, U+2030-203A, U+20B9, U+2190-2193, U+2212, U+2500; }
+@font-face { font-family: GeistSemiBold; src: url('/fonts/Geist-SemiBold.woff2') format('woff2'); unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027, U+2030-203A, U+20B9, U+2190-2193, U+2212, U+2500; }
+@font-face { font-family: GeistMono; src: url('/fonts/GeistMono-Regular.woff2') format('woff2'); unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027, U+2030-203A, U+20B9, U+2190-2193, U+2212, U+2500; }
+@font-face { font-family: GeistMonoMedium; src: url('/fonts/GeistMono-Medium.woff2') format('woff2'); unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027, U+2030-203A, U+20B9, U+2190-2193, U+2212, U+2500; }
+@font-face { font-family: GeistMonoSemiBold; src: url('/fonts/GeistMono-SemiBold.woff2') format('woff2'); unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027, U+2030-203A, U+20B9, U+2190-2193, U+2212, U+2500; }
+@font-face { font-family: SourceSerif; src: url('/fonts/SourceSerif4Display-Regular.woff2') format('woff2'); unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027, U+2030-203A, U+20B9, U+2190-2193, U+2212, U+2500; }
+@font-face { font-family: SourceSerifItalic; src: url('/fonts/SourceSerif4Display-It.woff2') format('woff2'); unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027, U+2030-203A, U+20B9, U+2190-2193, U+2212, U+2500; }
+@font-face { font-family: SaldoaIcons; src: url('/fonts/SaldoaIcons.woff2') format('woff2'); }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+html, body { margin: 0; padding: 0; height: 100%; background: #F1EFE7; }
+* { -webkit-tap-highlight-color: transparent; }
+p { margin: 0; white-space: nowrap; }
+button { cursor: pointer; font: inherit; border: 0; padding: 0; margin: 0; background-color: transparent; }
+.wrap { white-space: normal; }
+.pager { scrollbar-width: none; margin: 0 -16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 16px; }
+
+/* Text styles: family, size/line, colour, tracking */
+.body12Muted { font-family: Geist; font-size: 12px; line-height: 16px; color: #55524A; }
+.body12Faint { font-family: Geist; font-size: 12px; line-height: 16px; color: #8D897D; }
+.body12w5Muted { font-family: GeistMedium; font-size: 12px; line-height: 16px; color: #55524A; }
+.body12w5Faint { font-family: GeistMedium; font-size: 12px; line-height: 16px; color: #8D897D; }
+.body12w5Brand { font-family: GeistMedium; font-size: 12px; line-height: 16px; color: #00724F; }
+.body12w5Bg { font-family: GeistMedium; font-size: 12px; line-height: 16px; color: #F1EFE7; }
+.body12Warn { font-family: Geist; font-size: 12px; line-height: 16px; color: #77580C; }
+.body13Bg { font-family: Geist; font-size: 13px; line-height: 16px; color: #F1EFE7; }
+.body14Muted { font-family: Geist; font-size: 14px; line-height: 20px; color: #55524A; }
+.body14Prompt { font-family: Geist; font-size: 14px; line-height: 20px; color: #A8A59B; }
+.body14w5 { font-family: GeistMedium; font-size: 14px; line-height: 20px; color: #0E0D0B; }
+.body14w5Brand { font-family: GeistMedium; font-size: 14px; line-height: 20px; color: #00724F; }
+.body14w6 { font-family: GeistSemiBold; font-size: 14px; line-height: 20px; color: #0E0D0B; }
+.body14w6Muted { font-family: GeistSemiBold; font-size: 14px; line-height: 20px; color: #55524A; }
+.body14w6Warn { font-family: GeistSemiBold; font-size: 14px; line-height: 20px; color: #77580C; }
+.body14w6Bg { font-family: GeistSemiBold; font-size: 14px; line-height: 20px; color: #F1EFE7; }
+.body16Muted { font-family: Geist; font-size: 16px; line-height: 24px; color: #55524A; }
+.body16w5 { font-family: GeistMedium; font-size: 16px; line-height: 24px; color: #0E0D0B; }
+.body16w5OnBrand { font-family: GeistMedium; font-size: 16px; line-height: 24px; color: #FFFFFF; }
+.body16w6 { font-family: GeistSemiBold; font-size: 16px; line-height: 24px; color: #0E0D0B; }
+.body18w6 { font-family: GeistSemiBold; font-size: 18px; line-height: 28px; color: #0E0D0B; letter-spacing: -0.18px; }
+.body20w5 { font-family: GeistMedium; font-size: 20px; line-height: 24px; color: #0E0D0B; letter-spacing: -0.4px; }
+.body24w5 { font-family: GeistMedium; font-size: 24px; line-height: 32px; color: #0E0D0B; letter-spacing: -0.48px; }
+.num11Faint { font-family: GeistMono; font-size: 11px; line-height: 16px; color: #8D897D; letter-spacing: 0.66px; }
+.num12Faint { font-family: GeistMono; font-size: 12px; line-height: 16px; color: #8D897D; }
+.num12Date { font-family: GeistMono; font-size: 12px; line-height: 16px; color: #8D897D; letter-spacing: 0.72px; }
+.num12w5Gain { font-family: GeistMonoMedium; font-size: 12px; line-height: 16px; color: #26762F; }
+.num13Muted { font-family: GeistMono; font-size: 13px; line-height: 16px; color: #55524A; }
+.num13w6White { font-family: GeistMonoSemiBold; font-size: 13px; line-height: 16px; color: #FFFFFF; }
+.num14w5 { font-family: GeistMonoMedium; font-size: 14px; line-height: 20px; color: #0E0D0B; }
+.num14w5Gain { font-family: GeistMonoMedium; font-size: 14px; line-height: 20px; color: #26762F; }
+.num16 { font-family: GeistMono; font-size: 16px; line-height: 24px; color: #0E0D0B; }
+.num16w5 { font-family: GeistMonoMedium; font-size: 16px; line-height: 24px; color: #0E0D0B; }
+.num16w5Gain { font-family: GeistMonoMedium; font-size: 16px; line-height: 24px; color: #26762F; }
+.num20Faint { font-family: GeistMono; font-size: 20px; line-height: 24px; color: #8D897D; }
+.num24Faint { font-family: GeistMono; font-size: 24px; line-height: 28px; color: #8D897D; }
+.num32w5 { font-family: GeistMonoMedium; font-size: 32px; line-height: 40px; color: #0E0D0B; letter-spacing: -0.96px; }
+.num40w5 { font-family: GeistMonoMedium; font-size: 40px; line-height: 48px; color: #0E0D0B; letter-spacing: -1.2px; }
+.display32 { font-family: SourceSerif; font-size: 32px; line-height: 40px; color: #0E0D0B; letter-spacing: -0.5px; }
+.display32Brand { font-family: SourceSerifItalic; font-size: 32px; line-height: 40px; color: #00724F; letter-spacing: -0.5px; }
+
+/* Icons and boxes */
+.i { font-family: SaldoaIcons; display: block; line-height: 1; }
+.mark { position: relative; line-height: 1; }
+.mark > .i:last-child { position: absolute; top: 0; left: 0; }
+.row { display: flex; align-items: center; }
+.between { display: flex; align-items: center; justify-content: space-between; }
+.center { display: flex; align-items: center; justify-content: center; }
+.rule { height: 1px; background-color: #D6D2C6; }
+.panel { padding: 20px; border-radius: 24px; background-color: #F8F7F1; border: 1px solid #D6D2C6; }
+.rise { animation: rise 900ms cubic-bezier(.3,.7,.3,1) both; }
+
+/* Shell */
+.app { display: flex; flex-direction: column; height: 100dvh; margin: 0; background-color: #F1EFE7; color-scheme: light; }
+.screen { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.screen[hidden] { display: none; }
+.tabs { display: flex; padding: 8px 4px max(8px, env(safe-area-inset-bottom, 0px)); background-color: #F8F7F1; border-top: 1px solid #D6D2C6; }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.pill { width: 56px; height: 32px; border-radius: 999px; font-size: 24px; color: #8D897D; }
+.tab.on .pill { background-color: #DCEBE3; color: #00724F; }
+.tab.on .body12w5Faint { color: #00724F; }
+.eye { width: 44px; height: 44px; border-radius: 22px; font-size: 20px; color: #55524A; }
+.eye.on { background-color: #DCEBE3; color: #00724F; }
+.dot { width: 6px; height: 6px; border-radius: 3px; background-color: #D6D2C6; }
+.dot.on { width: 18px; background-color: #0E0D0B; }
+
+/* Transaction row (64 tall), on Home and inside a list card */
+.tx { display: flex; align-items: center; height: 64px; box-sizing: border-box; padding: 8px 16px; }
+.avatar { width: 40px; height: 40px; border-radius: 12px; background-color: #E6E3D9; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.txText { flex: 1; min-width: 0; margin: 0 12px; }
+.ell { overflow: hidden; text-overflow: ellipsis; }
+
+/* Activity */
+.chip { display: flex; align-items: center; height: 32px; box-sizing: border-box; padding: 0 12px; gap: 8px; border-radius: 999px; background-color: #F8F7F1; border: 1px solid #D6D2C6; }
+.chip.on { background-color: #0E0D0B; border-color: #0E0D0B; }
+.chip.on > span { color: #F1EFE7; }
+.chip > i { width: 6px; height: 6px; border-radius: 3px; background-color: #00724F; }
+.chip.on > i { display: none; }
+.list { flex: 1; min-height: 0; overflow-y: auto; background-color: #FF00FF; contain: strict; }
+.slot { position: absolute; top: 0; left: 0; width: 100%; box-sizing: border-box; background-color: #F1EFE7; }
+.inset { padding: 0 16px; }
+.summary { display: flex; align-items: flex-start; justify-content: space-between; height: 62px; box-sizing: border-box; padding: 12px 16px; border-radius: 16px; background-color: #E6E3D9; }
+.header { display: flex; align-items: baseline; justify-content: space-between; height: 52px; padding: 24px 20px 8px; }
+.footer { position: absolute; left: 0; width: 100%; height: 32px; background-color: #F1EFE7; }
+.card { display: flex; align-items: center; height: 65px; box-sizing: border-box; padding: 8px 16px; overflow: hidden; background-color: #F8F7F1; border: 1px solid #D6D2C6; border-bottom: 0; }
+.card.review { background-color: #FBF4E4; border-color: #E7D3A6; }
+.card.first { border-top-left-radius: 16px; border-top-right-radius: 16px; }
+.card.last { height: 66px; border-bottom: 1px solid #D6D2C6; border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
+.card.review.last { border-bottom-color: #E7D3A6; }

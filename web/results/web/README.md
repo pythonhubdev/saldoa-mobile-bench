@@ -12,6 +12,7 @@ Each framework has one app here, its fastest build. Older versions and runs are 
 | `apps/flutter-max` | Flutter 3.50.4, WebAssembly | measured, run 11 |
 | `apps/octane-tanstack-max` | Octane 0.46.1 on TanStack Start | measured, run 11 |
 | `apps/rune-max` | Rune 53466eb, Rust and WebAssembly | measured, run 11 |
+| `apps/tanstack-solid-max` | TanStack Start 2.0.0-rc.12 (Solid 2.0.6) | built and checked, not in a run yet |
 
 Octane has two builds on purpose: the same app code on TanStack Start, and on Octane's own app layer, which loads faster but has
 no TanStack router or server functions.
@@ -65,6 +66,15 @@ behind (3.32.0). Octane's own app layer has no TanStack router or server functio
 NSH max is not in this run. Its only numbers are one round of run 10 (stopped on purpose; `results/aborted/mac-run10-stopped.jsonl`):
 cold load 7,722 ms, warm 305 ms, first working tap 265 ms, Home / Activity 122 / 119 ms, filter tap 54 ms, 3 blank fling frames,
 425 MB. That is a first look, not a result.
+
+## Amendment: run 12 (2 January 2027, written before any run 12 data was collected)
+
+- New: TanStack Start on Solid 2 (`apps/tanstack-solid-max`, see its README). Run 12 times it beside TanStack max (React) and
+  Octane max on its own app layer, run 11's first place. The other builds are unchanged and are not repeated.
+- The places from run 12 are among these three builds only. They do not replace run 11's ranking of six.
+- The Solid build loads Activity from a separate file and keeps 10 spare list rows; the other two do neither (4 spare rows).
+  Scratch timings taken while tuning it are in its README and are not results.
+- Method as in run 11 with the corrected server (304 answers), 5 rounds, seed 20270107, `--method=2`. No harness change.
 
 ## Amendment: run 11 (2 January 2027, written before any data was collected)
 
