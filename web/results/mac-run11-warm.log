@@ -1,0 +1,32 @@
+2027-01-02 17:59:43 start mac-run11-warm, seed 20270106, 5 rounds, warm: tanstack-max one-max octane-tanstack-max octane-app-max rune-max flutter-max
+0 rune-max undefined {"welcome_ready_ms":437.69999999552965,"fcp_ms":416,"lcp_ms":null,"bytes":164,"requests":27,"from_cache":16} undefined undefined
+0 octane-tanstack-max undefined {"welcome_ready_ms":244.5,"fcp_ms":196,"lcp_ms":196,"bytes":164,"requests":8,"from_cache":7} undefined undefined
+0 octane-app-max undefined {"welcome_ready_ms":206,"fcp_ms":192,"lcp_ms":192,"bytes":164,"requests":9,"from_cache":8} undefined undefined
+0 tanstack-max undefined {"welcome_ready_ms":226.5,"fcp_ms":196,"lcp_ms":196,"bytes":164,"requests":8,"from_cache":7} undefined undefined
+0 one-max undefined {"welcome_ready_ms":230.29999999701977,"fcp_ms":200,"lcp_ms":200,"bytes":164,"requests":19,"from_cache":18} undefined undefined
+0 flutter-max undefined {"welcome_ready_ms":601.3999999985099,"fcp_ms":817.4200000017881,"lcp_ms":null,"bytes":1004,"requests":18,"from_cache":0} undefined undefined
+1 octane-tanstack-max undefined {"welcome_ready_ms":231.20000000298023,"fcp_ms":200,"lcp_ms":200,"bytes":164,"requests":8,"from_cache":7} undefined undefined
+1 rune-max undefined {"welcome_ready_ms":432.20000000298023,"fcp_ms":408,"lcp_ms":null,"bytes":164,"requests":27,"from_cache":16} undefined undefined
+1 flutter-max undefined {"welcome_ready_ms":611.3299999982119,"fcp_ms":829.1450000032783,"lcp_ms":null,"bytes":1004,"requests":18,"from_cache":0} undefined undefined
+1 one-max undefined {"welcome_ready_ms":224.70000000298023,"fcp_ms":192,"lcp_ms":192,"bytes":164,"requests":19,"from_cache":18} undefined undefined
+1 octane-app-max undefined {"welcome_ready_ms":212,"fcp_ms":212,"lcp_ms":212,"bytes":164,"requests":9,"from_cache":8} undefined undefined
+1 tanstack-max undefined {"welcome_ready_ms":214.89999999850988,"fcp_ms":200,"lcp_ms":200,"bytes":164,"requests":8,"from_cache":7} undefined undefined
+2 octane-app-max undefined {"welcome_ready_ms":230.70000000298023,"fcp_ms":184,"lcp_ms":184,"bytes":164,"requests":9,"from_cache":8} undefined undefined
+2 flutter-max undefined {"welcome_ready_ms":612.7850000038743,"fcp_ms":823.679999999702,"lcp_ms":null,"bytes":1004,"requests":18,"from_cache":0} undefined undefined
+2 octane-tanstack-max undefined {"welcome_ready_ms":241,"fcp_ms":196,"lcp_ms":196,"bytes":164,"requests":8,"from_cache":7} undefined undefined
+2 one-max undefined {"welcome_ready_ms":229.40000000596046,"fcp_ms":196,"lcp_ms":196,"bytes":164,"requests":19,"from_cache":18} undefined undefined
+2 tanstack-max undefined {"welcome_ready_ms":229.5,"fcp_ms":200,"lcp_ms":200,"bytes":164,"requests":8,"from_cache":7} undefined undefined
+2 rune-max undefined {"welcome_ready_ms":445,"fcp_ms":424,"lcp_ms":null,"bytes":164,"requests":27,"from_cache":16} undefined undefined
+3 octane-tanstack-max undefined {"welcome_ready_ms":231.30000000447035,"fcp_ms":184,"lcp_ms":184,"bytes":164,"requests":8,"from_cache":7} undefined undefined
+3 one-max undefined {"welcome_ready_ms":243.10000000149012,"fcp_ms":196,"lcp_ms":196,"bytes":164,"requests":19,"from_cache":18} undefined undefined
+3 octane-app-max undefined {"welcome_ready_ms":209.5,"fcp_ms":180,"lcp_ms":180,"bytes":164,"requests":9,"from_cache":8} undefined undefined
+3 flutter-max undefined {"welcome_ready_ms":617.5400000065565,"fcp_ms":834.265000000596,"lcp_ms":null,"bytes":1004,"requests":18,"from_cache":0} undefined undefined
+3 rune-max undefined {"welcome_ready_ms":446,"fcp_ms":424,"lcp_ms":null,"bytes":164,"requests":27,"from_cache":16} undefined undefined
+3 tanstack-max undefined {"welcome_ready_ms":209.60000000149012,"fcp_ms":196,"lcp_ms":196,"bytes":164,"requests":8,"from_cache":7} undefined undefined
+4 one-max undefined {"welcome_ready_ms":232,"fcp_ms":216,"lcp_ms":216,"bytes":164,"requests":19,"from_cache":18} undefined undefined
+4 rune-max undefined {"welcome_ready_ms":448.79999999701977,"fcp_ms":424,"lcp_ms":null,"bytes":164,"requests":27,"from_cache":16} undefined undefined
+4 octane-tanstack-max undefined {"welcome_ready_ms":241.19999999552965,"fcp_ms":196,"lcp_ms":196,"bytes":164,"requests":8,"from_cache":7} undefined undefined
+4 tanstack-max undefined {"welcome_ready_ms":219.89999999850988,"fcp_ms":188,"lcp_ms":188,"bytes":164,"requests":8,"from_cache":7} undefined undefined
+4 octane-app-max undefined {"welcome_ready_ms":210.39999999850988,"fcp_ms":196,"lcp_ms":196,"bytes":164,"requests":9,"from_cache":8} undefined undefined
+4 flutter-max undefined {"welcome_ready_ms":626.2299999967217,"fcp_ms":833.2299999967217,"lcp_ms":null,"bytes":1004,"requests":18,"from_cache":0} undefined undefined
+2027-01-02 18:07:29 end, exit 0

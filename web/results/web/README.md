@@ -5,34 +5,66 @@ Each framework has one app here, its fastest build. Older versions and runs are 
 
 | App | Framework | Status |
 | --- | --- | --- |
-| `apps/tanstack-max` | TanStack Start 1.170 (React 19.3.1, React Compiler) | measured, run 9 |
-| `apps/one-max` | One 3.32.0 | measured, run 9 |
-| `apps/octane-app-max` | Octane 0.46.1 on its own app layer | 1 round only (run 10, stopped) |
+| `apps/tanstack-max` | TanStack Start 1.170 (React 19.3.1, React Compiler) | measured, run 11 |
+| `apps/one-max` | One 3.32.0 | measured, run 11 |
+| `apps/octane-app-max` | Octane 0.46.1 on its own app layer | measured, run 11 |
 | `apps/nsh-max` | NSH 0.12.0, TSX | 1 round only (run 10, stopped) |
-| `apps/flutter-max` | Flutter 3.50.4, WebAssembly | function check only, not measured |
-| `apps/octane-tanstack-max` | Octane 0.46.1 on TanStack Start | measured, run 9 (as `octane-tsrx-max`) |
-| `apps/rune-max` | Rune 53466eb, Rust and WebAssembly | new, not measured |
+| `apps/flutter-max` | Flutter 3.50.4, WebAssembly | measured, run 11 |
+| `apps/octane-tanstack-max` | Octane 0.46.1 on TanStack Start | measured, run 11 |
+| `apps/rune-max` | Rune 53466eb, Rust and WebAssembly | measured, run 11 |
 
 Octane has two builds on purpose: the same app code on TanStack Start, and on Octane's own app layer, which loads faster but has
 no TanStack router or server functions.
 
-## Latest numbers
+## Latest results: run 11 (2 January 2027, 16:09–17:56 IST; warm load repeated 17:59–18:07)
 
-| | TanStack max | One max | Octane max | NSH max |
-| --- | ---: | ---: | ---: | ---: |
-| Rounds | 5 | 5 | **1** | **1** |
-| Cold load: Welcome ready | 1,484 ms | 1,653 ms | 1,301 ms | 7,722 ms |
-| Warm load: Welcome ready | 219 ms | 233 ms | 210 ms | 305 ms |
-| First working tap | 164 ms | 152 ms | 156 ms | 265 ms |
-| Log in to Home / Activity opens | 60 / 46 ms | 65 / 51 ms | 84 / 54 ms | 122 / 119 ms |
-| Filter tap, settled | 23 ms | 31 ms | 23 ms | 54 ms |
-| Blank fling frames | 12 | 9 | 18 | 3 |
-| Renderer memory | 348 MB | 351 MB | 375 MB | 425 MB |
+Six max builds, 5 rounds, seed 20270105: 30/30 rows, 42/42 taps in every row, 0 errors, nothing dropped. One test was repeated:
+the warm load, for all six apps (seed 20270106, 30/30 rows), because of a server fault described in the amendment below.
+Data: `results/mac-run11.jsonl`, `results/mac-run11-warm.jsonl`.
 
-**There is no ranking of these builds yet.** TanStack and One come from run 9; Octane and NSH from the single finished round of
-run 10, which was stopped on purpose at 01:47 IST on 2 January 2027 (second round unfinished, its partial data not written).
-Run 9 and run 10 also differ in the cold servers' caching header (see the run 10 amendment in HISTORY.md). One round is a first
-look, not a result. Data: `results/mac-run9.jsonl`, `results/aborted/mac-run10-stopped.jsonl`.
+| Place | App | Average place | Place if one test is dropped | 1 Cold | 2 Warm | 3 First tap | 4 Screens | 5 Taps | 6 Blank | 7 Dropped | 8 Memory |
+| --- | --- | ---: | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Octane max, own app layer | 1.44 | 1–3 | 1 | 1 | 1 | 1 | 1 | 2.5 | 1 | 3 |
+| 2 | TanStack max | 1.56 | 1–4 | 2 | 1 | 3 | 1 | 1 | 2.5 | 1 | 1 |
+| 3 | One max | 1.62 | 1–4 | 3 | 1 | 3 | 1 | 1 | 2 | 1 | 1 |
+| 4 | Octane max on TanStack | 1.81 | 2–4 | 4 | 1 | 1 | 1 | 1 | 2.5 | 1 | 3 |
+| 5 | Flutter max | 3.94 | 5–6 | 5 | 6 | 5 | 3 | 2 | 1 | 3.5 | 6 |
+| 6 | Rune max | 4.00 | 5–6 | 6 | 5 | 6 | 6 | 2 | 1 | 1 | 5 |
+
+| | Octane, own app layer | TanStack | One | Octane on TanStack | Flutter | Rune |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cold load: Welcome ready | 1,307 ms | 1,482 ms | 1,665 ms | 1,730 ms | 10,459 ms | 23,956 ms |
+| Cold load: download | 193 KB | 219 KB | 254 KB | 272 KB | 2.0 MB | 4.9 MB |
+| Warm load (repeat run) | 210 ms | 220 ms | 230 ms | 241 ms | 613 ms | 445 ms |
+| First working tap | 47 ms | 186 ms | 177 ms | 143 ms | 351 ms | 732 ms |
+| Opening the page to Home shown (not ranked) | 163 ms | 214 ms | 218 ms | 223 ms | 446 ms | 1,049 ms |
+| Log in to Home / Activity opens | 70 / 56 ms | 61 / 46 ms | 61 / 51 ms | 73 / 52 ms | 82 / 83 ms | 154 / 151 ms |
+| Hide amounts: first / settled | 28 / 28 ms | 28 / 28 ms | 27 / 27 ms | 28 / 28 ms | 44 / 44 ms | 22 / 38 ms |
+| Filter tap: first / settled | 24 / 24 ms | 23 / 23 ms | 29 / 33 ms | 24 / 24 ms | 43 / 59 ms | 36 / 73 ms |
+| Blank fling frames | 13 | 12 | 7 | 12 | 0 | 0 |
+| Dropped frames, fling / drag | 0.0 / 0.0 % | 0.0 / 0.0 % | 0.0 / 0.0 % | 0.0 / 0.0 % | 0.0 / 0.2 % | 0.0 / 0.0 % |
+| Renderer memory | 375 MB | 347 MB | 350 MB | 380 MB | 479 MB | 438 MB |
+
+- **There are two groups, not six clear places.** The first four swap order when one test is left out, and so do Flutter and Rune.
+  No single test moves an app from one group to the other.
+- The first four tie on warm load, screen changes, taps and dropped frames. They differ in cold load (1.31 to 1.73 s), first tap,
+  blank rows while flinging, and memory.
+- **Test 3 is unsteady for Octane.** On TanStack its first working tap was 46, 171, 143, 175 and 46 ms. Counted to Home on screen,
+  that build is level with TanStack and One; Octane on its own app layer stays about 50 ms ahead. Ranked that way, Octane's own
+  layer and TanStack would tie for first. This reading was made after seeing the data, so it does not change the ranking.
+- Flutter and Rune show no blank rows in most or all flings. Their cost is the first visit: 2.0 and 4.9 MB to download.
+- **Warm load repeat:** Flutter went from 6,464 to 613 ms. The other five moved by 15 ms or less, and no place changed.
+
+**Against run 9** (5 rounds, the same three builds): cold loads are within 20 ms (TanStack 1,484 to 1,482, One 1,653 to 1,665,
+Octane on TanStack 1,714 to 1,730). First working tap rose for TanStack (164 to 186 ms) and One (152 to 177 ms), within the
+spread of single rounds. The other tests match.
+
+**Limits:** one Mac with desktop Chrome slowed 4 times, not a phone; a local server with a simulated network; One is one patch
+behind (3.32.0). Octane's own app layer has no TanStack router or server functions.
+
+NSH max is not in this run. Its only numbers are one round of run 10 (stopped on purpose; `results/aborted/mac-run10-stopped.jsonl`):
+cold load 7,722 ms, warm 305 ms, first working tap 265 ms, Home / Activity 122 / 119 ms, filter tap 54 ms, 3 blank fling frames,
+425 MB. That is a first look, not a result.
 
 ## Amendment: run 11 (2 January 2027, written before any data was collected)
 
