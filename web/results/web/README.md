@@ -69,12 +69,16 @@ cold load 7,722 ms, warm 305 ms, first working tap 265 ms, Home / Activity 122 /
 
 ## Amendment: run 12 (2 January 2027, written before any run 12 data was collected)
 
-- New: TanStack Start on Solid 2 (`apps/tanstack-solid-max`, see its README). Run 12 times it beside TanStack max (React) and
-  Octane max on its own app layer, run 11's first place. The other builds are unchanged and are not repeated.
-- The places from run 12 are among these three builds only. They do not replace run 11's ranking of six.
-- The Solid build loads Activity from a separate file and keeps 10 spare list rows; the other two do neither (4 spare rows).
-  Scratch timings taken while tuning it are in its README and are not results.
-- Method as in run 11 with the corrected server (304 answers), 5 rounds, seed 20270107, `--method=2`. No harness change.
+- New: TanStack Start on Solid 2 (`apps/tanstack-solid-max`, see its README). At the owner's request run 12 times this build
+  alone and compares it with run 11 (an earlier plan, committed the same evening and never run, had two other builds beside it).
+- So the comparison is **between two runs**, about two hours apart, not within one shuffled run. Small differences should not be
+  read as real.
+- The Mac is on battery this time (run 11 was on AC power), low power mode off. Control from the tuning tests, also on battery:
+  TanStack max (React) had a first visit of 1,486 ms, against 1,482 ms in run 11.
+- The Solid build loads Activity from a separate file and keeps 10 spare list rows; the builds it is compared with do neither
+  (4 spare rows, One 16). Scratch timings taken while tuning it are in its README and are not results.
+- Method otherwise as in run 11 with the corrected server (304 answers), 5 rounds, seed 20270107, `--method=2`. Run 11's warm load
+  is its repeat run. No harness change.
 
 ## Amendment: run 11 (2 January 2027, written before any data was collected)
 
